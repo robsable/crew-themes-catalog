@@ -1,0 +1,150 @@
+<!doctype html>
+<!-- fuji idle-scene overlay.
+     Scene: fuji. A spring morning at a rural lake: Fuji's snow-capped cone with its notched crater rim stands over green hills and is mirrored in the still water, cherry trees on both sides fill in blossom by blossom, an egret wades at the shore, and the ghost climbs the lakeside path in three steps to take a photo.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Builds up over ~40 s: the morning sky and its soft glow, the cone and its snow cap, the bright rim glow, the lake and the reflection, the green hills, the shore, the cherry trunks, the blossoms cluster by cluster, the egret, the path, a few petals and two far birds, the ghost's three steps (gentle loops: the egret dipping its head, one petal drifting down, the ghost's camera flash and slow bob).
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (a paler blossom-white morning sky, fresher green shore); reducedMotion -> body.reduced (one finished still frame).
+     Performance: the backdrop is one still <svg> that only fades in once; every loop is its own small <svg>, moved with transform and opacity only.
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>fuji idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--s:max(calc(100vw / 1200),calc((100vh - 44px) / 800))}
+#fuji-ov-veil{position:fixed;inset:0;background:var(--veil);animation:fuji-ov-in 3s ease-out both}
+svg{position:fixed;display:block;overflow:hidden}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+#fuji-ov-art{left:0;top:44px;width:100vw;height:calc(100vh - 44px)}
+.fuji-ov-p{left:calc(50vw + (var(--x) - 600) * var(--s));top:calc(100vh - (300 - var(--y)) * var(--s));width:calc(var(--w) * var(--s));height:calc(var(--h) * var(--s));overflow:visible;will-change:transform,opacity}
+.fuji-ov-in{animation:fuji-ov-in 3s ease-out var(--d,0s) both}
+@keyframes fuji-ov-in{from{opacity:0}to{opacity:1}}
+.fuji-ov-tw{animation:fuji-ov-in 1.6s ease-out var(--d,0s) both}
+.fuji-ov-rise{animation:fuji-ov-rise 4s cubic-bezier(.2,.8,.3,1) var(--d,0s) both}
+@keyframes fuji-ov-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fuji-ov-pop{transform-box:fill-box;transform-origin:50% 90%;animation:fuji-ov-pop 2s cubic-bezier(.3,1.35,.6,1) var(--d,0s) both}
+@keyframes fuji-ov-pop{from{opacity:0;transform:scale(.35)}to{opacity:1;transform:scale(1)}}
+.fuji-ov-lw{opacity:0}body.light .fuji-ov-lw{opacity:1}
+body.light .fuji-ov-dk{display:none}
+/* the ghost: three steps up the trail, then a slow bob */
+.fuji-ov-steps{animation:fuji-ov-steps 12s ease-in-out var(--d,0s) both}
+@keyframes fuji-ov-steps{0%{opacity:0;transform:translate(calc(var(--s) * var(--ax1)),calc(var(--s) * var(--ay1)))}
+12%{opacity:1;transform:translate(calc(var(--s) * var(--ax1)),calc(var(--s) * var(--ay1)))}
+32%,50%{opacity:1;transform:translate(calc(var(--s) * var(--ax2)),calc(var(--s) * var(--ay2)))}
+72%,100%{opacity:1;transform:translate(0,0)}}
+.fuji-ov-bob{animation:fuji-ov-bob 6s ease-in-out calc(var(--d,0s) + 12s) infinite}
+@keyframes fuji-ov-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+body{--veil:rgba(10,14,22,.3)}body.light{--veil:rgba(255,246,249,.22)}
+body.light #fuji-ov-art [fill="#3E5E44"],body.light .fuji-ov-p [fill="#3E5E44"]{fill:#7EA474}
+body.light #fuji-ov-art stop[stop-color="#3E5E44"]{stop-color:#7EA474}
+body.light #fuji-ov-art [fill="#4A3038"],body.light .fuji-ov-p [fill="#4A3038"]{fill:#6E5058}
+body.light #fuji-ov-art stop[stop-color="#4A3038"]{stop-color:#6E5058}
+/* loops, each in its own small svg */
+.fuji-ov-pop2{animation:fuji-ov-in 2.5s ease-out var(--d,0s) both}
+.fuji-ov-dip{transform-box:fill-box;transform-origin:10% 100%;animation:fuji-ov-dip 11s ease-in-out calc(var(--d,0s) + 4s) infinite}
+@keyframes fuji-ov-dip{0%,70%,100%{transform:rotate(0)}78%,86%{transform:rotate(38deg)}}
+.fuji-ov-fall{opacity:0;animation:fuji-ov-fall 15s linear var(--d,0s) infinite}
+@keyframes fuji-ov-fall{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.95}
+50%{transform:translate(calc(var(--s) * 60),calc(var(--s) * 60)) rotate(160deg)}85%{opacity:.9}
+100%{opacity:0;transform:translate(calc(var(--s) * 90),calc(var(--s) * 120)) rotate(300deg)}}
+body.reduced .fuji-ov-fall{opacity:.9}
+.fuji-ov-flash{opacity:0;animation:fuji-ov-flash 9s ease-out calc(var(--d,0s) + 13s) infinite}
+@keyframes fuji-ov-flash{0%,90%,100%{opacity:0}92%{opacity:.95}}
+body.done #fuji-ov-art *,body.done #fuji-ov-veil{animation:none!important}
+</style></head>
+<body>
+<div class="veil" id="fuji-ov-veil"></div>
+<svg id="fuji-ov-art" viewBox="0 -500 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="fuji-ov-sky" gradientUnits="userSpaceOnUse" x1="0" y1="-500" x2="0" y2="300"><stop offset="0.000" stop-color="#5A80B0"/><stop offset="0.310" stop-color="#7198C4"/><stop offset="0.620" stop-color="#7FA6D0"/><stop offset="0.667" stop-color="#81A7D0"/><stop offset="0.715" stop-color="#88AAD2"/><stop offset="0.762" stop-color="#92AFD3"/><stop offset="0.810" stop-color="#A0B5D6"/><stop offset="0.857" stop-color="#B2BDD9"/><stop offset="0.905" stop-color="#C6C6DD"/><stop offset="0.953" stop-color="#DED0E1"/><stop offset="1.000" stop-color="#F8DCE6"/></linearGradient><radialGradient id="fuji-ov-sky-hl" gradientUnits="userSpaceOnUse" cx="180" cy="-500" r="1000"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".08"/><stop offset=".7" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient><linearGradient id="fuji-ov-skyl" gradientUnits="userSpaceOnUse" x1="0" y1="-500" x2="0" y2="300"><stop offset="0.000" stop-color="#BCD4EC"/><stop offset="0.310" stop-color="#CADDF1"/><stop offset="0.620" stop-color="#D2E3F4"/><stop offset="0.667" stop-color="#D3E3F4"/><stop offset="0.715" stop-color="#D5E4F4"/><stop offset="0.762" stop-color="#D9E5F4"/><stop offset="0.810" stop-color="#DEE6F4"/><stop offset="0.857" stop-color="#E5E8F4"/><stop offset="0.905" stop-color="#EDE9F4"/><stop offset="0.953" stop-color="#F5ECF4"/><stop offset="1.000" stop-color="#FFEEF4"/></linearGradient><radialGradient id="fuji-ov-skyl-hl" gradientUnits="userSpaceOnUse" cx="180" cy="-500" r="1000"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".08"/><stop offset=".7" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient><linearGradient id="fj-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7486BA"/><stop offset="0.6" stop-color="#5E72A6"/><stop offset="1" stop-color="#4A5C90"/></linearGradient><linearGradient id="fj-coneh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient><linearGradient id="fj-lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFD3EA"/><stop offset="0.5" stop-color="#86A6CC"/><stop offset="1" stop-color="#5E7FAA"/></linearGradient><linearGradient id="fj-hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB08A"/><stop offset="1" stop-color="#5C8064"/></linearGradient><linearGradient id="fj-shore" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E9A66"/><stop offset="1" stop-color="#3E5E44"/></linearGradient><clipPath id="fj-lk"><rect x="0" y="192" width="1200" height="80"/></clipPath><radialGradient id="fj-sun"><stop offset="0" stop-color="#FFF4E8"/><stop offset="1" stop-color="#FFF4E8" stop-opacity="0"/></radialGradient><radialGradient id="fj-rim"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs>
+<rect x="0" y="-500" width="1200" height="800" fill="url(#fuji-ov-sky)"/><rect class="fuji-ov-lw" x="0" y="-500" width="1200" height="800" fill="url(#fuji-ov-skyl)"/><rect x="0" y="-500" width="1200" height="800" fill="url(#fuji-ov-sky-hl)"/><g class="fuji-ov-in" style="--d:1s"><circle cx="200" cy="40" r="220" fill="url(#fj-sun)" opacity="0.55"/></g><g class="fuji-ov-rise" style="--d:5s"><g transform="translate(0 0) scale(1.0)"><path d="M300 192 Q450 150 530 72 Q552 50 562 46 L578 50 L590 44 L606 49 L622 44 L638 48 Q648 52 670 72 Q750 150 900 192Z" fill="url(#fj-cone)"/><path d="M590 44 Q650 110 900 192 H600Z" fill="#2E3A66" opacity=".22"/><path d="M530 72 Q552 50 562 46 L578 50 L590 44 L606 49 L622 44 L638 48 Q648 52 670 72 L690 88 L678 94 L668 88 L660 110 L646 94 L636 118 L624 96 L610 122 L598 98 L586 120 L574 96 L562 116 L550 94 L540 108 L532 90 L512 94Z" fill="#FFFFFF"/><path d="M590 44 L606 49 L622 44 L638 48 Q648 52 670 72 L690 88 L678 94 L668 88 L660 110 L646 94 L636 118 L624 96 L610 122 L598 98Z" fill="#DCE4F2"/><path d="M550 98 L532 134" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity=".55"/><path d="M600 102 L598 146" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity=".55"/><path d="M636 120 L654 156" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity=".55"/><path d="M574 100 L564 140" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity=".55"/></g></g><g class="fuji-ov-in" style="--d:9s"><circle cx="600" cy="70" r="90" fill="url(#fj-rim)" opacity="0.35"/></g><g class="fuji-ov-in" style="--d:11s"><g><rect x="0" y="192" width="1200" height="80" fill="url(#fj-lake)"/><g clip-path="url(#fj-lk)" opacity=".42"><g transform="translate(0 192) scale(1 -.55) translate(0 -192)"><path d="M300 192 Q450 150 530 72 Q552 50 562 46 L578 50 L590 44 L606 49 L622 44 L638 48 Q648 52 670 72 Q750 150 900 192Z" fill="#4A5C90"/><path d="M530 72 Q552 50 562 46 L578 50 L590 44 L606 49 L622 44 L638 48 Q648 52 670 72 L690 88 L678 94 L668 88 L660 110 L646 94 L636 118 L624 96 L610 122 L598 98 L586 120 L574 96 L562 116 L550 94 L540 108 L532 90 L512 94Z" fill="#F4F6FC"/></g></g><path d="M380 210 h60" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity=".5"/><path d="M560 222 h90" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity=".5"/><path d="M720 214 h50" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity=".5"/><path d="M480 240 h70" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity=".5"/><path d="M820 236 h60" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity=".5"/><path d="M620 252 h80" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity=".5"/><path d="M200 230 h40" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity=".5"/></g></g><g class="fuji-ov-rise" style="--d:13s"><path d="M0 198 Q120 160 260 186 Q330 196 380 192 V200 H0Z" fill="url(#fj-hill)"/><path d="M820 194 Q940 166 1060 180 Q1140 188 1200 176 V200 H820Z" fill="url(#fj-hill)"/><path d="M0 198 Q120 160 260 186" fill="none" stroke="#C6DDB8" stroke-width="1.4" opacity=".6"/></g><g class="fuji-ov-rise" style="--d:16s"><path d="M0 300 V262 Q200 252 420 262 Q640 272 860 260 Q960 250 1000 220 Q1060 200 1200 196 V300Z" fill="url(#fj-shore)"/><path d="M0 262 Q200 252 420 262 Q640 272 860 260" stroke="#FFFFFF" stroke-width="1.4" fill="none" opacity=".45"/><circle cx="300" cy="276" r="2.4" fill="#F4A6C8"/><circle cx="520" cy="284" r="2.4" fill="#FFFFFF"/><circle cx="760" cy="278" r="2.4" fill="#FFE0EC"/><circle cx="900" cy="270" r="2.4" fill="#F4A6C8"/><circle cx="440" cy="292" r="2.4" fill="#FFFFFF"/></g><g class="fuji-ov-in" style="--d:18s"><g transform="translate(70 0)"><path d="M0 300 Q40 240 30 200 Q24 160 70 120 Q110 90 190 70 Q140 96 100 130 Q70 160 76 200 Q84 250 60 300Z" fill="#4A3038"/><path d="M70 124 Q150 40 300 26" fill="none" stroke="#4A3038" stroke-width="8" stroke-linecap="round"/><path d="M120 86 Q200 70 250 90" fill="none" stroke="#4A3038" stroke-width="5" stroke-linecap="round"/><path d="M30 200 Q36 170 64 136" fill="none" stroke="#7A5560" stroke-width="3" opacity=".6"/></g><path d="M1200 300 V180 Q1150 190 1130 240 Q1120 270 1130 300Z" fill="#4A3038"/><path d="M1140 220 Q1100 170 1040 150" fill="none" stroke="#4A3038" stroke-width="6" stroke-linecap="round"/></g><g class="fuji-ov-pop" style="--d:20.0s"><g transform="translate(70 0)"><circle cx="40" cy="110" r="7" fill="#F4A6C8"/><circle cx="16" cy="128" r="8" fill="#FFE0EC"/><circle cx="30" cy="140" r="9" fill="#EE94BC"/><circle cx="6" cy="96" r="9" fill="#F4A6C8"/><circle cx="50" cy="76" r="7" fill="#F7B8D3"/><circle cx="38" cy="108" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="41" cy="111" r="1.3" fill="#C9628E"/><circle cx="14" cy="126" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="17" cy="129" r="1.3" fill="#C9628E"/><circle cx="4" cy="94" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="7" cy="97" r="1.3" fill="#C9628E"/></g></g><g class="fuji-ov-pop" style="--d:21.2s"><g transform="translate(70 0)"><circle cx="60" cy="96" r="8" fill="#F7B8D3"/><circle cx="84" cy="84" r="9" fill="#FFE0EC"/><circle cx="110" cy="70" r="7" fill="#EE94BC"/><circle cx="96" cy="104" r="7" fill="#F4A6C8"/><circle cx="78" cy="62" r="8" fill="#FFE0EC"/><circle cx="112" cy="46" r="9" fill="#EE94BC"/><circle cx="90" cy="140" r="9" fill="#F4A6C8"/><circle cx="82" cy="82" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="85" cy="85" r="1.3" fill="#C9628E"/><circle cx="94" cy="102" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="97" cy="105" r="1.3" fill="#C9628E"/><circle cx="76" cy="60" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="79" cy="63" r="1.3" fill="#C9628E"/><circle cx="88" cy="138" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="91" cy="141" r="1.3" fill="#C9628E"/></g></g><g class="fuji-ov-pop" style="--d:22.4s"><g transform="translate(70 0)"><circle cx="140" cy="56" r="8" fill="#F4A6C8"/><circle cx="170" cy="44" r="9" fill="#F7B8D3"/><circle cx="126" cy="90" r="8" fill="#F7B8D3"/><circle cx="152" cy="76" r="9" fill="#FFE0EC"/><circle cx="150" cy="30" r="7" fill="#F4A6C8"/><circle cx="120" cy="120" r="8" fill="#EE94BC"/><circle cx="138" cy="54" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="141" cy="57" r="1.3" fill="#C9628E"/><circle cx="150" cy="74" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="153" cy="77" r="1.3" fill="#C9628E"/><circle cx="148" cy="28" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="151" cy="31" r="1.3" fill="#C9628E"/></g></g><g class="fuji-ov-pop" style="--d:23.6s"><g transform="translate(70 0)"><circle cx="200" cy="36" r="7" fill="#FFE0EC"/><circle cx="230" cy="30" r="8" fill="#EE94BC"/><circle cx="186" cy="62" r="7" fill="#EE94BC"/><circle cx="216" cy="54" r="8" fill="#F4A6C8"/><circle cx="190" cy="18" r="8" fill="#F7B8D3"/><circle cx="230" cy="12" r="9" fill="#FFE0EC"/><circle cx="220" cy="86" r="8" fill="#F4A6C8"/><circle cx="196" cy="80" r="7" fill="#FFE0EC"/><circle cx="198" cy="34" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="201" cy="37" r="1.3" fill="#C9628E"/><circle cx="214" cy="52" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="217" cy="55" r="1.3" fill="#C9628E"/><circle cx="228" cy="10" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="231" cy="13" r="1.3" fill="#C9628E"/><circle cx="218" cy="84" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="221" cy="87" r="1.3" fill="#C9628E"/><circle cx="194" cy="78" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="197" cy="81" r="1.3" fill="#C9628E"/></g></g><g class="fuji-ov-pop" style="--d:24.8s"><g transform="translate(70 0)"><circle cx="262" cy="24" r="9" fill="#F4A6C8"/><circle cx="292" cy="22" r="7" fill="#F7B8D3"/><circle cx="246" cy="46" r="9" fill="#F7B8D3"/><circle cx="276" cy="40" r="7" fill="#FFE0EC"/><circle cx="306" cy="34" r="8" fill="#EE94BC"/><circle cx="270" cy="8" r="7" fill="#EE94BC"/><circle cx="250" cy="96" r="9" fill="#F7B8D3"/><circle cx="260" cy="22" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="263" cy="25" r="1.3" fill="#C9628E"/><circle cx="274" cy="38" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="277" cy="41" r="1.3" fill="#C9628E"/></g></g><g class="fuji-ov-pop" style="--d:26.0s"><circle cx="1040" cy="146" r="6" fill="#F4A6C8"/><circle cx="1060" cy="140" r="7" fill="#F7B8D3"/><circle cx="1050" cy="130" r="6" fill="#F7B8D3"/><circle cx="1074" cy="128" r="7" fill="#FFE0EC"/><circle cx="1038" cy="144" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="1041" cy="147" r="1.3" fill="#C9628E"/><circle cx="1078" cy="148" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="1072" cy="126" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="1075" cy="129" r="1.3" fill="#C9628E"/></g><g class="fuji-ov-pop" style="--d:27.2s"><circle cx="1080" cy="150" r="8" fill="#FFE0EC"/><circle cx="1100" cy="160" r="6" fill="#EE94BC"/><circle cx="1120" cy="172" r="7" fill="#F4A6C8"/><circle cx="1098" cy="138" r="8" fill="#EE94BC"/><circle cx="1124" cy="146" r="6" fill="#F4A6C8"/><circle cx="1110" cy="120" r="7" fill="#F4A6C8"/><circle cx="1081" cy="151" r="1.3" fill="#C9628E"/><circle cx="1118" cy="170" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="1121" cy="173" r="1.3" fill="#C9628E"/><circle cx="1122" cy="144" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="1125" cy="147" r="1.3" fill="#C9628E"/><circle cx="1108" cy="118" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="1111" cy="121" r="1.3" fill="#C9628E"/></g><g class="fuji-ov-pop" style="--d:28.4s"><circle cx="1140" cy="164" r="8" fill="#F7B8D3"/><circle cx="1160" cy="158" r="6" fill="#FFE0EC"/><circle cx="1180" cy="150" r="7" fill="#EE94BC"/><circle cx="1196" cy="160" r="8" fill="#F4A6C8"/><circle cx="1150" cy="140" r="7" fill="#F7B8D3"/><circle cx="1176" cy="132" r="8" fill="#FFE0EC"/><circle cx="1196" cy="136" r="6" fill="#EE94BC"/><circle cx="1140" cy="118" r="8" fill="#F7B8D3"/><circle cx="1170" cy="112" r="6" fill="#FFE0EC"/><circle cx="1158" cy="156" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="1161" cy="159" r="1.3" fill="#C9628E"/><circle cx="1194" cy="158" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="1197" cy="161" r="1.3" fill="#C9628E"/><circle cx="1174" cy="130" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="1177" cy="133" r="1.3" fill="#C9628E"/><circle cx="1168" cy="110" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="1171" cy="113" r="1.3" fill="#C9628E"/></g><g class="fuji-ov-in" style="--d:30s"><path d="M760 300 Q840 282 880 262 Q940 240 960 226 Q990 210 1010 206" fill="none" stroke="#F7E3C8" stroke-width="2.2" stroke-dasharray="5 6" stroke-linecap="round" opacity=".8"/><ellipse cx="820" cy="288" rx="5" ry="2" fill="#FFFFFF" opacity=".5"/><ellipse cx="884" cy="260" rx="5" ry="2" fill="#FFFFFF" opacity=".5"/><ellipse cx="950" cy="232" rx="5" ry="2" fill="#FFFFFF" opacity=".5"/></g><g class="fuji-ov-in" style="--d:31s"><ellipse cx="430" cy="160" rx="4" ry="2.4" fill="#FFE0EC" transform="rotate(-20 430 160)"/><ellipse cx="720" cy="110" rx="4" ry="2.4" fill="#F4A6C8" transform="rotate(50 720 110)"/><ellipse cx="300" cy="200" rx="4" ry="2.4" fill="#F7B8D3" transform="rotate(10 300 200)"/><ellipse cx="840" cy="150" rx="4" ry="2.4" fill="#FFE0EC" transform="rotate(-40 840 150)"/><path d="M760 70 q6 -5 12 0 q6 -5 12 0" fill="none" stroke="#3E4E80" stroke-width="1.6" stroke-linecap="round"/><path d="M800 40 q5 -4 10 0 q5 -4 10 0" fill="none" stroke="#3E4E80" stroke-width="1.4" stroke-linecap="round"/></g>
+</svg>
+<svg class="fuji-ov-p fuji-ov-pop2" style="--x:344;--y:226;--w:30;--h:42;--d:26s;" viewBox="344 226 30 42" aria-hidden="true"><g transform="translate(360 266) scale(1.0)"><path d="M-2 0 v-12 M4 0 v-12" stroke="#2A2A30" stroke-width="1.4"/><path d="M-12 -14 Q-4 -24 8 -20 Q12 -18 10 -12 Q0 -8 -12 -14Z" fill="#FFFFFF" stroke="#7A8AA8" stroke-width=".8"/><g class="fuji-ov-dip"><path d="M8 -20 Q12 -30 8 -36 Q12 -40 16 -36" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><path d="M16 -36 l8 2" stroke="#F2C94C" stroke-width="1.6" stroke-linecap="round"/></g></g></svg><svg class="fuji-ov-p fuji-ov-fall" style="--x:356;--y:114;--w:16;--h:12;--d:32s;" viewBox="356 114 16 12" aria-hidden="true"><ellipse cx="364" cy="120" rx="4" ry="2.4" fill="#F4A6C8" transform="rotate(30 364 120)"/></svg><svg class="fuji-ov-p fuji-ov-steps" style="--x:972;--y:136;--w:72.0;--h:76.8;--d:26s;--ax1:-90;--ay1:70;--ax2:-44;--ay2:34" viewBox="972 136 72.0 76.8" aria-hidden="true"><g class="fuji-ov-bob"><g transform="translate(972 140) scale(0.12) translate(-230 -330)"><ellipse cx="450" cy="900" rx="190" ry="26" fill="#000" opacity=".18"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#14121C" stroke-opacity=".38" stroke-width="16" stroke-linejoin="round"/><ellipse cx="469" cy="520" rx="25" ry="40" fill="#14121C"/><ellipse cx="556" cy="520" rx="25" ry="40" fill="#14121C"/><circle cx="420" cy="600" r="22" fill="#FF9AAE" opacity=".35"/><circle cx="600" cy="600" r="20" fill="#FF9AAE" opacity=".35"/><g stroke="#14121C" stroke-opacity=".45" stroke-width="10" stroke-linejoin="round"><path d="M420 470 Q470 640 560 650" fill="none" stroke="#C9628E" stroke-width="14" stroke-opacity="1"/><rect x="520" y="610" width="230" height="150" rx="26" fill="#3A3F4C"/><rect x="560" y="584" width="70" height="40" rx="10" fill="#3A3F4C"/><rect x="520" y="650" width="230" height="22" fill="#2A2E38" stroke="none"/><circle cx="635" cy="688" r="54" fill="#22252E"/><circle cx="635" cy="688" r="34" fill="#5E72A6"/><circle cx="622" cy="674" r="10" fill="#FFFFFF" stroke="none" opacity=".75"/><circle cx="714" cy="632" r="10" fill="#F4A6C8" stroke="none"/></g></g><circle class="fuji-ov-flash" cx="1030.08" cy="176.24" r="7" fill="#FFFFFF"/></g></svg>
+<script>
+(function(){
+  var reduced = false;
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced);
+  });
+  // once the build-up has finished, drop its one-shot animations: held fades still made the big picture redraw
+  var art = document.getElementById('fuji-ov-art'), left = art.querySelectorAll(':scope > g[class]').length;
+  art.addEventListener('animationend', function(e){
+    if (e.target.parentNode === art && --left <= 0) document.body.classList.add('done'); });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

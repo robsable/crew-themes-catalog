@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<g transform="translate(12 12.5)"><g><g transform="rotate(38)">
+<g stroke="#0F1528" stroke-width="1.2" stroke-linejoin="round"><rect x="-1.1" y="-11.6" width="2.2" height="8" fill="#8A5A3A"/><rect x="-1.9" y="-13.6" width="3.8" height="3" rx=".7" fill="#3A2238"/>
+<circle cx="0" cy="-1.6" r="3.9" fill="#FFC46B"/><circle cx="0" cy="3.6" r="5.2" fill="#FFC46B"/></g>
+<circle cx="0" cy="-1.6" r="3.3" fill="#FFC46B"/><circle cx="0" cy="1" r="1.6" fill="#0F1528"/><rect x="-1.8" y="5.2" width="3.6" height="1.2" rx=".4" fill="#8A5A3A"/>
+<g stroke="#FFFFFF" stroke-width=".35"><path d="M-.5 -11.6 V5.6 M.5 -11.6 V5.6"/><animateTransform attributeName="transform" type="translate" values="0 0;.25 0;-.25 0;0 0" dur=".2s" repeatCount="indefinite"/></g></g>
+<animateTransform attributeName="transform" type="rotate" values="0;-6;0;4;0" dur="1.2s" repeatCount="indefinite"/></g></g>
+<g fill="none" stroke="#FF6C9C" stroke-width="1.1" stroke-linecap="round"><path d="M19.5 15 q1.6 -2 0 -4"><animate attributeName="opacity" values="0;1;0" dur="1.2s" repeatCount="indefinite"/></path><path d="M21.6 16.4 q2.4 -3.4 0 -6.8"><animate attributeName="opacity" values="0;1;0" dur="1.2s" begin="-.4s" repeatCount="indefinite"/></path></g>
+</svg>

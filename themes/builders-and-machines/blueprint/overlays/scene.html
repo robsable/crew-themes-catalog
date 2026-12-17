@@ -1,0 +1,226 @@
+<!doctype html>
+<!-- blueprint idle-scene overlay.
+     Scene: a drafting table at rest. Over ~35 s a building elevation is inked along the bottom in white lines
+     (ground line, walls, roof, windows, door, annex), then dashed construction lines, dimension marks and a title block appear;
+     a compass in the top-left sweeps its arc, a scale ruler slides in top-right. The pencil ghost floats in and inks the
+     next wall, then keeps lightly hatching with its pencil; it bobs and blinks, the compass gently re-swings over the dashed arc.
+     The drafting grid itself is NOT drawn here (overlays/grid.html already draws it).
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (blue ink instead of white, lighter veil); reducedMotion -> body.reduced (one finished still frame).
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>blueprint idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;
+  --u:calc(min(100vw / 384, 100vh / 216) * .82);
+  --ink:#FFFFFF;--ink2:#BFD9FF;--ink3:#E4EEFB;--gsh:#071A33;--gsho:.4;--gline:transparent;--pout:transparent}
+body.light{--ink:#1D5FBF;--ink2:#3A7FDB;--ink3:#1D5FBF;--gsh:#1D5FBF;--gsho:.14;--gline:rgba(29,95,191,.55);--pout:rgba(11,37,69,.45)}
+.blueprint-ov-veil{position:fixed;inset:0;background:rgba(4,14,30,.3);animation:blueprint-ov-fade 3s ease-out both}
+body.light .blueprint-ov-veil{background:rgba(11,37,69,.07)}
+svg{position:fixed;display:block;overflow:visible}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+
+/* placement: scene coordinates (384x216 viewBox of the mockup) scaled by --u, pinned to the nearest edges */
+#blueprint-ov-house{left:calc(var(--u)*14);bottom:0;width:calc(var(--u)*300);height:calc(var(--u)*126)}
+#blueprint-ov-title{right:calc(var(--u)*8);bottom:calc(var(--u)*28);width:calc(var(--u)*64);height:calc(var(--u)*32)}
+#blueprint-ov-ruler{right:calc(var(--u)*10);top:calc(var(--u)*12);width:calc(var(--u)*78);height:calc(var(--u)*16)}
+#blueprint-ov-compass{left:calc(var(--u)*20);top:calc(var(--u)*20);width:calc(var(--u)*96);height:calc(var(--u)*60)}
+.blueprint-ov-ground,.blueprint-ov-dots{position:fixed;left:calc(var(--u)*14);right:calc(var(--u)*12);transform-origin:left center}
+.blueprint-ov-ground{bottom:calc(var(--u)*27.2);height:calc(var(--u)*1.6);border-radius:9px;background:var(--ink);opacity:.9;
+  animation:blueprint-ov-sx 4s ease-in-out .5s both}
+.blueprint-ov-dots{bottom:calc(var(--u)*23.7);height:calc(var(--u)*.6);opacity:.5;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 var(--u),transparent var(--u) calc(var(--u)*4));
+  animation:blueprint-ov-sx 4s ease-in-out 1.2s both}
+
+.blueprint-ov-k{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+.blueprint-ov-f{fill:var(--ink)}
+.blueprint-ov-d{stroke-dasharray:1 1.02;animation:blueprint-ov-draw var(--dur,4s) ease-in-out var(--del) both}
+.blueprint-ov-in{animation:blueprint-ov-fade var(--dur,2.5s) ease-out var(--del) both}
+.blueprint-ov-bar{transform-box:fill-box;transform-origin:left center;animation:blueprint-ov-sx 1.6s ease-out var(--del) both}
+@keyframes blueprint-ov-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes blueprint-ov-fade{from{opacity:0}}
+@keyframes blueprint-ov-sx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* the new wall the ghost is inking: drawn in step with the pencil */
+.blueprint-ov-wall{stroke-dasharray:1 1.02;animation:blueprint-ov-draw 6s linear 25s both}
+.blueprint-ov-trk{animation:blueprint-ov-trk 6s linear 25s both}
+@keyframes blueprint-ov-trk{from{transform:translateY(-28px)}to{transform:translateY(0)}}
+.blueprint-ov-enter{animation:blueprint-ov-enter 3s ease-out 18s both}
+@keyframes blueprint-ov-enter{from{opacity:0;transform:translate(14px,-8px)}to{opacity:1;transform:none}}
+.blueprint-ov-bob{animation:blueprint-ov-bob 4.2s ease-in-out infinite}
+@keyframes blueprint-ov-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.blueprint-ov-blink{transform-box:fill-box;transform-origin:50% 50%;animation:blueprint-ov-blink 5.5s ease-in-out infinite 2s}
+@keyframes blueprint-ov-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.blueprint-ov-hatch{animation:blueprint-ov-hatch 4s ease-in-out 31s infinite}
+@keyframes blueprint-ov-hatch{0%,45%,100%{transform:translate(0,0)}9%,27%{transform:translate(-.5px,-2px)}18%,36%{transform:translate(.3px,.4px)}}
+.blueprint-ov-tip{fill:var(--ink2);opacity:.5;transform-box:fill-box;transform-origin:50% 50%;animation:blueprint-ov-tip 2s ease-in-out infinite}
+@keyframes blueprint-ov-tip{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:.6;transform:scale(1.15)}}
+.blueprint-ov-gbody{fill:#FFFFFF;stroke:var(--gline);stroke-width:12}
+.blueprint-ov-gsh{fill:var(--gsh);opacity:var(--gsho)}
+.blueprint-ov-pencil{stroke:var(--pout);stroke-width:.5}
+
+/* compass: sweeps its arc around the needle point (70,70), then idles over the dashed part */
+.blueprint-ov-sweep{transform-origin:70px 70px;animation:blueprint-ov-sweep 10s linear 5s both}
+@keyframes blueprint-ov-sweep{from{transform:rotate(-130deg)}to{transform:rotate(0)}}
+.blueprint-ov-swing{transform-origin:70px 70px;animation:blueprint-ov-swing 11s ease-in-out 17s infinite}
+@keyframes blueprint-ov-swing{0%,100%{transform:rotate(0)}45%,55%{transform:rotate(26deg)}}
+.blueprint-ov-arc{stroke-dasharray:1 1.02;animation:blueprint-ov-draw 10s linear 5s both}
+.blueprint-ov-ruler{animation:blueprint-ov-slide 2.4s ease-out 1.5s both}
+@keyframes blueprint-ov-slide{from{opacity:0;transform:translateX(24px)}to{opacity:.75;transform:none}}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#blueprint-ov-compass{translate:92px 0}
+</style></head>
+<body>
+<div class="blueprint-ov-veil"></div>
+<div class="blueprint-ov-ground"></div><div class="blueprint-ov-dots"></div>
+
+<svg id="blueprint-ov-house" viewBox="14 90 300 126" aria-hidden="true">
+<defs><path id="blueprint-ov-gp" d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z"/></defs>
+<g class="blueprint-ov-k" stroke-width="1.4">
+  <path d="M40 188V132H150V188" pathLength="1" class="blueprint-ov-d" style="--del:3s;--dur:6s"/>
+  <path d="M34 132L95 104L156 132" pathLength="1" class="blueprint-ov-d" style="--del:8s;--dur:4s"/>
+  <path d="M150 188V118H226" pathLength="1" class="blueprint-ov-d" style="--del:11s;--dur:4s"/>
+  <path d="M55 146H69Q70 146 70 147V165Q70 166 69 166H55Q54 166 54 165V147Q54 146 55 146ZM62 146V166M54 156H70" pathLength="1" class="blueprint-ov-d" style="--del:13s;--dur:2.5s"/>
+  <path d="M121 146H135Q136 146 136 147V165Q136 166 135 166H121Q120 166 120 165V147Q120 146 121 146ZM128 146V166M120 156H136" pathLength="1" class="blueprint-ov-d" style="--del:14.5s;--dur:2.5s"/>
+  <path d="M86 188V160A9 9 0 0 1 104 160V188" pathLength="1" class="blueprint-ov-d" style="--del:15.5s;--dur:3s"/>
+  <path d="M100 120A5 5 0 1 1 90 120A5 5 0 1 1 100 120" pathLength="1" class="blueprint-ov-d" style="--del:17s;--dur:2s"/>
+  <path d="M165 130H177Q178 130 178 131V143Q178 144 177 144H165Q164 144 164 143V131Q164 130 165 130Z" pathLength="1" class="blueprint-ov-d" style="--del:18.5s;--dur:2s"/>
+  <path d="M191 130H203Q204 130 204 131V143Q204 144 203 144H191Q190 144 190 143V131Q190 130 191 130Z" pathLength="1" class="blueprint-ov-d" style="--del:19.5s;--dur:2s"/>
+  <path d="M165 156H177Q178 156 178 157V169Q178 170 177 170H165Q164 170 164 169V157Q164 156 165 156Z" pathLength="1" class="blueprint-ov-d" style="--del:20.5s;--dur:2s"/>
+</g>
+<g class="blueprint-ov-k blueprint-ov-in" stroke-width=".6" style="--del:21s;--dur:2s"><g opacity=".45"><path d="M50 128l6 3M60 123.4l6 3M70 118.8l6 3M80 114.2l6 3"/></g></g>
+<g class="blueprint-ov-in" style="--del:22s;--dur:3s"><g class="blueprint-ov-k" stroke-width="1" stroke-dasharray="3 3" opacity=".45"><path d="M226 118V188"/><path d="M226 150H300V188"/><rect x="190" y="156" width="14" height="14"/><rect x="244" y="162" width="14" height="14"/><rect x="272" y="162" width="14" height="14"/></g></g>
+<path d="M226 118V146" pathLength="1" class="blueprint-ov-k blueprint-ov-wall" stroke-width="1.6"/>
+<g class="blueprint-ov-in" style="--del:27s;--dur:3s"><g class="blueprint-ov-k" stroke-width=".9" opacity=".85">
+  <path d="M40 200H86M104 200H178M190 200H226M40 196V204M150 196V204M226 196V204"/>
+  <path d="M40 200l4-2M40 200l4 2M150 200l-4-2M150 200l-4 2M150 200l4-2M150 200l4 2M226 200l-4-2M226 200l-4 2"/>
+  <path d="M88 200h3M94 200h3M100 200h2M180 200h3M186 200h2" stroke-width="1.2"/>
+  <path d="M24 132V152M24 162V188M20 132H28M20 188H28M24 132l-2 4M24 132l2 4M24 188l-2-4M24 188l2-4"/>
+  <path d="M24 154v3M24 159v2" stroke-width="1.2"/>
+</g></g>
+<g class="blueprint-ov-enter"><g class="blueprint-ov-trk">
+  <g class="blueprint-ov-bob">
+    <g transform="translate(230 96) scale(0.082) translate(-230 -330)"><use href="#blueprint-ov-gp" class="blueprint-ov-gsh"/></g>
+    <g transform="translate(228 94) scale(0.082) translate(-230 -330) rotate(-6 450 600)">
+      <use href="#blueprint-ov-gp" class="blueprint-ov-gbody"/>
+      <use href="#blueprint-ov-gp" fill="none" stroke="#1D5FBF" stroke-width="10" stroke-dasharray="26 18" opacity=".55" transform="translate(470 590) scale(.82) translate(-470 -590)"/>
+      <g class="blueprint-ov-blink"><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="#0B2545"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#0B2545"/></g>
+    </g>
+  </g>
+  <g class="blueprint-ov-hatch">
+    <g transform="translate(221.5 136) rotate(-24)" class="blueprint-ov-pencil"><rect x="-3" y="-18" width="6" height="22" rx="1" fill="#FFD37A"/><rect x="-3" y="-18" width="2" height="22" fill="#FFFFFF" opacity=".45" stroke="none"/><rect x="-3" y="-21" width="6" height="4" rx="1.4" fill="#BFD9FF"/><path d="M-3 4L0 11L3 4Z" fill="#FFFFFF"/><path d="M-1 8.6L0 11L1 8.6Z" fill="#0B2545" stroke="none"/></g>
+    <circle cx="226" cy="146" r="2.4" class="blueprint-ov-tip"/>
+  </g>
+</g></g>
+</svg>
+
+<svg id="blueprint-ov-title" viewBox="312 156 64 32" aria-hidden="true">
+<g class="blueprint-ov-k" stroke-width=".9" opacity=".7"><path d="M317 160H371Q372 160 372 161V183Q372 184 371 184H317Q316 184 316 183V161Q316 160 317 160ZM316 170H372M344 170V184" pathLength="1" class="blueprint-ov-d" style="--del:30s;--dur:3.5s"/></g>
+<g class="blueprint-ov-f" opacity=".45"><rect x="320" y="163.5" width="30" height="3" rx="1" class="blueprint-ov-bar" style="--del:33s"/><rect x="320" y="175" width="18" height="2.4" rx="1" class="blueprint-ov-bar" style="--del:34.2s"/><rect x="348" y="175" width="18" height="2.4" rx="1" class="blueprint-ov-bar" style="--del:35.2s"/></g>
+</svg>
+
+<svg id="blueprint-ov-ruler" viewBox="296 12 78 16" aria-hidden="true">
+<g class="blueprint-ov-ruler" style="stroke:var(--ink2)"><rect x="300" y="16" width="70" height="8" rx="1.5" fill="none" stroke-width="1.2"/><path d="M304 16v5M310 16v3M316 16v5M322 16v3M328 16v5M334 16v3M340 16v5M346 16v3M352 16v5M358 16v3M364 16v5" stroke-width=".8"/></g>
+</svg>
+
+<svg id="blueprint-ov-compass" viewBox="20 20 96 60" aria-hidden="true">
+<g class="blueprint-ov-in" style="--del:3s;--dur:2s">
+<path d="M28 70A42 42 0 0 1 97 37.8" pathLength="1" class="blueprint-ov-k blueprint-ov-arc" stroke-width="1.2"/>
+<g class="blueprint-ov-in" style="--del:15s;--dur:3s"><path d="M97 37.8A42 42 0 0 1 109.5 55.6" class="blueprint-ov-k" stroke-width="1" stroke-dasharray="2 3" opacity=".45"/></g>
+<path d="M64 70H76M70 64V76" class="blueprint-ov-k" stroke-width=".6" opacity=".7"/>
+<g class="blueprint-ov-sweep"><g class="blueprint-ov-swing"><g stroke-linecap="round">
+  <path d="M70 70L67 40L97 37.8" fill="none" stroke-width="2.4" stroke-linejoin="round" style="stroke:var(--ink2)"/>
+  <path d="M97 37.8l-3-1.8" stroke="#FFD37A" stroke-width="2.4"/>
+  <circle cx="97" cy="37.8" r="1.4" class="blueprint-ov-f"/>
+  <circle cx="67" cy="40" r="3.6" style="fill:var(--ink3)"/>
+  <path d="M67 36.4V29" stroke-width="2.4" style="stroke:var(--ink3)"/>
+</g></g></g>
+</g>
+</svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

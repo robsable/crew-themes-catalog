@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "kind": "theme-changes",
+  "about": "What changed in each theme version, shown by the Crew Themes app next to an update. Add a line here when you bump a version in _build/versions.json.",
+  "themes": {
+    "austin": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "bangalore": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "chicago": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "cleveland": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "denver": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "dublin": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "london": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "madrid": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "melbourne": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "nashville": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "new-york": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "seattle": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "seoul": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "sydney": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "sao-paulo": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "tokyo": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "toronto": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    },
+    "vancouver": {
+      "1.0.1": "New scene-style icon in the menu and on the card."
+    }
+  }
+}

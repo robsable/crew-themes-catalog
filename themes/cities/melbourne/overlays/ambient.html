@@ -1,0 +1,156 @@
+<!doctype html>
+<!-- melbourne always-on ambient overlay (layer: behind).
+Scene: In the upper-right corner the weather slowly flips between a soft sun and a small rain cloud with a light shower, a little patch of laneway brick with a painted flower and heart sits in the bottom-left corner, and in the bottom-right the ghost stands with its paint can beside a gently steaming flat white.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives in the bottom corners and the upper-right corner, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (brighter daytime: lighter brick, softer glow); reducedMotion -> body.reduced (one still frame, no motion; the sun shows).
+     CSS animation only (sun/cloud crossfade, rain fall, paint glow, steam, ghost bob); transforms and opacity only.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>melbourne ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--glow:111,195,142;--glow-a:.08;--sun-a:.14;--art:.68}
+body.light{--glow:111,195,142;--glow-a:.12;--sun-a:.22;--art:.78}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+.warm{position:fixed;bottom:0;width:34vw;height:26vh}
+.warm.l{left:0;background:radial-gradient(ellipse 80% 70% at 0% 100%,rgba(230,160,216,var(--glow-a)),rgba(230,160,216,0) 75%)}
+.warm.r{right:0;background:radial-gradient(ellipse 80% 70% at 100% 100%,rgba(var(--glow),var(--glow-a)),rgba(var(--glow),0) 75%)}
+.sun{position:fixed;right:clamp(40px,7vw,120px);top:58px;width:clamp(130px,14vw,210px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(242,209,107,calc(var(--sun-a)*3)) 0 22%,rgba(242,209,107,var(--sun-a)) 36%,rgba(242,209,107,0));animation:melbourne-am-sun 40s ease-in-out infinite}
+@keyframes melbourne-am-sun{0%,38%,100%{opacity:1}50%,88%{opacity:.15}}
+svg{position:fixed;display:block;overflow:visible}
+#melbourne-am-cloud{right:clamp(40px,7vw,120px);top:70px;width:clamp(130px,14vw,210px);aspect-ratio:100/70;opacity:0;animation:melbourne-am-cloud 40s ease-in-out infinite}
+@keyframes melbourne-am-cloud{0%,38%,100%{opacity:0;transform:translateX(30px)}50%,88%{opacity:var(--art);transform:translateX(0)}}
+body.reduced #melbourne-am-cloud{opacity:0}
+.rain{animation:melbourne-am-rain 1.4s linear infinite}
+.rain.b{animation-delay:-.7s}
+@keyframes melbourne-am-rain{from{transform:translate(0,-8px);opacity:0}30%{opacity:1}to{transform:translate(-3px,14px);opacity:0}}
+body.light .cl{fill:#B8C4CC}body.light .dr{stroke:#7FA6C4}
+#melbourne-am-lane{left:0;bottom:0;height:clamp(80px,13vh,136px);aspect-ratio:100/90;opacity:var(--art)}
+body.light #melbourne-am-lane .br{fill:#B9806C}
+.paint{transform-box:fill-box;transform-origin:50% 50%;animation:melbourne-am-paint 9s ease-in-out infinite}
+@keyframes melbourne-am-paint{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(.96)}}
+#melbourne-am-nook{right:clamp(8px,1.6vw,28px);bottom:4px;height:clamp(66px,11vh,112px);aspect-ratio:116/72;opacity:var(--art)}
+.bob{animation:melbourne-am-bob 7s ease-in-out infinite}
+@keyframes melbourne-am-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4px)}}
+.steam{animation:melbourne-am-steam 5s ease-in-out infinite}
+@keyframes melbourne-am-steam{0%{opacity:0;transform:translateY(2px)}50%{opacity:.8}100%{opacity:0;transform:translateY(-5px)}}
+body.light .st{stroke:#9AA8A0}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#melbourne-am-lane{translate:136px 0}
+</style></head>
+<body>
+<div class="warm l"></div><div class="warm r"></div>
+<div class="sun"></div>
+<svg id="melbourne-am-cloud" viewBox="0 0 100 70" aria-hidden="true">
+ <g class="dr" fill="none" stroke="#B8D4E6" stroke-width="1.2" stroke-linecap="round" opacity=".8"><g class="rain"><path d="M28 40 l-2 6"/><path d="M40 46 l-2 6"/><path d="M52 38 l-2 6"/><path d="M64 44 l-2 6"/><path d="M34 56 l-2 6"/><path d="M58 54 l-2 6"/><path d="M46 62 l-2 6"/><path d="M70 58 l-2 6"/></g><g class="rain b" transform="translate(6 8)"><path d="M28 40 l-2 6"/><path d="M40 46 l-2 6"/><path d="M52 38 l-2 6"/><path d="M64 44 l-2 6"/><path d="M34 56 l-2 6"/><path d="M58 54 l-2 6"/><path d="M46 62 l-2 6"/><path d="M70 58 l-2 6"/></g></g>
+ <g class="cl" fill="#8E9CA6"><circle cx="34" cy="28" r="14"/><circle cx="54" cy="20" r="18"/><circle cx="74" cy="30" r="12"/><rect x="20" y="28" width="66" height="14" rx="7"/></g>
+</svg>
+<svg id="melbourne-am-lane" viewBox="0 0 100 90" aria-hidden="true"><defs>
+ <pattern id="melbourne-am-brick" width="14" height="8" patternUnits="userSpaceOnUse"><rect class="br" width="14" height="8" fill="#6A4034"/><path d="M0 .5 H14 M0 4.5 H14 M.5 0 V4 M7.5 4 V8" stroke="#4A2A22" stroke-width="1" opacity=".8"/></pattern></defs>
+ <path d="M0 14 H62 Q76 30 78 90 H0Z" fill="url(#melbourne-am-brick)"/>
+ <g class="paint"><g transform="translate(-12 -54)"><ellipse cx="44" cy="74" rx="7" ry="14" fill="#E6A0D8" transform="rotate(0 44 90)"/><ellipse cx="44" cy="74" rx="7" ry="14" fill="#E6A0D8" transform="rotate(60 44 90)"/><ellipse cx="44" cy="74" rx="7" ry="14" fill="#E6A0D8" transform="rotate(120 44 90)"/><ellipse cx="44" cy="74" rx="7" ry="14" fill="#E6A0D8" transform="rotate(180 44 90)"/><ellipse cx="44" cy="74" rx="7" ry="14" fill="#E6A0D8" transform="rotate(240 44 90)"/><ellipse cx="44" cy="74" rx="7" ry="14" fill="#E6A0D8" transform="rotate(300 44 90)"/><circle cx="44" cy="90" r="8" fill="#F2D16B" stroke="#3A1E2E" stroke-width="1"/><circle cx="41" cy="88" r="1.2" fill="#3A1E2E"/><circle cx="47" cy="88" r="1.2" fill="#3A1E2E"/><path d="M40.6 92 Q44 95 47.4 92" fill="none" stroke="#3A1E2E" stroke-width="1" stroke-linecap="round"/></g></g><g class="paint" style="animation-delay:-4s"><g transform="translate(-20 8) scale(.7)"><path d="M112 98 C96 88 94 76 102 72 C107 70 112 74 112 78 C112 74 117 70 122 72 C130 76 128 88 112 98Z" fill="#FF8A80" stroke="#3A1E2E" stroke-width="1"/><path d="M101 78 Q102 74 106 74" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/></g></g>
+</svg>
+<svg id="melbourne-am-nook" viewBox="0 0 116 72" aria-hidden="true"><defs>
+ <linearGradient id="melbourne-am-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCEEE2"/></linearGradient></defs>
+ <ellipse cx="34" cy="70" rx="18" ry="1.8" fill="#000" opacity=".3"/>
+ <g class="bob"><g transform="translate(-20 -22) scale(0.1)"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#melbourne-am-body)" stroke="#062012" stroke-opacity=".2" stroke-width="9"/><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="#062012"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#062012"/><ellipse cx="420" cy="578" rx="22" ry="12" fill="#E6A0D8" opacity=".4"/><ellipse cx="606" cy="576" rx="20" ry="11" fill="#E6A0D8" opacity=".4"/></g></g>
+ <g transform="translate(54 68) scale(1.2)"><path d="M-6 -10 Q0 -18 6 -10" fill="none" stroke="#1E2226" stroke-width="1"/>
+<rect x="-6" y="-10" width="12" height="11" rx="1.4" fill="#9AA3AA" stroke="#062012" stroke-width=".8"/><rect x="-6" y="-7" width="12" height="4" fill="#E6A0D8"/>
+<ellipse cx="0" cy="-10" rx="6" ry="1.6" fill="#6FC38E" stroke="#062012" stroke-width=".6"/><path d="M4 -9.6 V-6" stroke="#6FC38E" stroke-width="1.4" stroke-linecap="round"/></g>
+ <path d="M92 52 V70 M84 71 H100" stroke="#1E2226" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="92" cy="51" rx="18" ry="3.6" fill="#E8E2D6" stroke="#062012" stroke-width=".8"/>
+ <g class="st" fill="none" stroke="#E8E2D6" stroke-width="1.3" stroke-linecap="round" opacity=".55"><path class="steam" d="M87 34 q-2 -2.6 0 -5.2 q2 -2.6 0 -5.2"/><path class="steam" style="animation-delay:-1.7s" d="M91 34 q-2 -2.6 0 -5.2 q2 -2.6 0 -5.2"/><path class="steam" style="animation-delay:-3.4s" d="M95 34 q-2 -2.6 0 -5.2 q2 -2.6 0 -5.2"/></g>
+ <g transform="translate(91 49)"><ellipse cx="0" cy="0" rx="10" ry="2" fill="#E8E2D8" stroke="#062012" stroke-width=".6"/>
+<path d="M6.4 -8.6 Q10 -8.6 9.6 -5.8 Q9.2 -3.4 6 -4" fill="none" stroke="#062012" stroke-width="2.4"/><path d="M6.4 -8.6 Q10 -8.6 9.6 -5.8 Q9.2 -3.4 6 -4" fill="none" stroke="#F7F3EC" stroke-width="1.1"/>
+<path d="M-7.4 -10 H7.4 Q7 -1.4 0 -1 Q-7 -1.4 -7.4 -10Z" fill="#F7F3EC" stroke="#062012" stroke-width=".8"/>
+<ellipse cx="0" cy="-10" rx="7.4" ry="2.2" fill="#C98E5A" stroke="#062012" stroke-width=".6"/>
+<path d="M0 -8.8 C-2 -9.8 -2 -11 -1 -11.2 C-.4 -11.3 0 -10.9 0 -10.5 C0 -10.9 .4 -11.3 1 -11.2 C2 -11 2 -9.8 0 -8.8Z" fill="#FBF3E6"/></g>
+</svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

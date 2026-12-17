@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- clockwork always-on ambient overlay (layer: behind).
+Scene: Two faint brass gears rest meshed in the bottom-right corner, half off the edge; now and then a small brass glint twinkles by them; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives at the edges.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (the gears turn deep aged brass on the ivory background.); reducedMotion -> body.reduced (one still frame).
+     Performance: the gears are one still <svg>; one glint is its own small <svg> (1 fade). Moved with transform and opacity only.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>clockwork ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--g:#D9A93E;--hub:#18100F;--ao:.14;--gl:#F6D98A}
+body.light{--g:#8C6215;--hub:#F6F0E3;--ao:.13;--gl:#8C6215}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+#cw-amb-art{right:0;bottom:0;width:clamp(190px,17vw,280px)}.cw-amb-tw{right:calc(clamp(190px,17vw,280px) * .62);bottom:calc(clamp(190px,17vw,280px) * .62);width:9px;animation:cw-amb-tw 12s ease-in-out infinite}@keyframes cw-amb-tw{0%,100%{opacity:.4}50%{opacity:.05}}
+</style></head>
+<body>
+<svg id="cw-amb-art" viewBox="410 190 180 130" aria-hidden="true"><g style="opacity:var(--ao)"><g transform="translate(540 280) rotate(4) translate(-540 -280)" opacity="1"><polygon points="600.2,280 609.9,283.3 609.4,289.1 599.2,290.7 598.1,295.6 606.7,301.3 604.7,306.8 594.5,305.6 592.1,310.1 598.9,317.8 595.5,322.6 586,318.9 582.6,322.6 587.1,331.8 582.6,335.5 574.4,329.4 570.1,332.1 572.1,342.2 566.8,344.7 560.4,336.6 555.6,338.1 554.9,348.4 549.1,349.4 545,340 540,340.2 536.7,349.9 530.9,349.4 529.3,339.2 524.4,338.1 518.7,346.7 513.2,344.7 514.4,334.5 509.9,332.1 502.2,338.9 497.4,335.5 501.1,326 497.4,322.6 488.2,327.1 484.5,322.6 490.6,314.4 487.9,310.1 477.8,312.1 475.3,306.8 483.4,300.4 481.9,295.6 471.6,294.9 470.6,289.1 480,285 479.8,280 470.1,276.7 470.6,270.9 480.8,269.3 481.9,264.4 473.3,258.7 475.3,253.2 485.5,254.4 487.9,249.9 481.1,242.2 484.5,237.4 494,241.1 497.4,237.4 492.9,228.2 497.4,224.5 505.6,230.6 509.9,227.9 507.9,217.8 513.2,215.3 519.6,223.4 524.4,221.9 525.1,211.6 530.9,210.6 535,220 540,219.8 543.3,210.1 549.1,210.6 550.7,220.8 555.6,221.9 561.3,213.3 566.8,215.3 565.6,225.5 570.1,227.9 577.8,221.1 582.6,224.5 578.9,234 582.6,237.4 591.8,232.9 595.5,237.4 589.4,245.6 592.1,249.9 602.2,247.9 604.7,253.2 596.6,259.6 598.1,264.4 608.4,265.1 609.4,270.9 600,275" style="fill:var(--g)" /><g transform="translate(540 280)"><path d="M0 -15.4 L-21 -43.4 A46.2 46.2 0 0 1 21 -43.4Z" style="fill:var(--hub)" opacity=".85" transform="rotate(36)"/><path d="M0 -15.4 L-21 -43.4 A46.2 46.2 0 0 1 21 -43.4Z" style="fill:var(--hub)" opacity=".85" transform="rotate(108)"/><path d="M0 -15.4 L-21 -43.4 A46.2 46.2 0 0 1 21 -43.4Z" style="fill:var(--hub)" opacity=".85" transform="rotate(180)"/><path d="M0 -15.4 L-21 -43.4 A46.2 46.2 0 0 1 21 -43.4Z" style="fill:var(--hub)" opacity=".85" transform="rotate(252)"/><path d="M0 -15.4 L-21 -43.4 A46.2 46.2 0 0 1 21 -43.4Z" style="fill:var(--hub)" opacity=".85" transform="rotate(324)"/><circle r="11.2" style="fill:var(--g)" opacity=".9"/><circle r="4.9" style="fill:var(--hub)"/><path d="M-42 -35 A54.6 54.6 0 0 1 14 -54.6" stroke="#FFFFFF" stroke-opacity=".25" stroke-width="3.5" fill="none"/></g></g><g transform="translate(452 232) rotate(8) translate(-452 -232)" opacity="1"><polygon points="483,232 487.9,234.9 487.1,240 481.5,241.3 479.9,245.4 483.1,250.2 480.1,254.4 474.6,253.2 471.3,256.2 472.1,261.9 467.6,264.4 463.1,260.9 458.9,262.2 457.2,267.6 452,268 449.5,262.9 445.1,262.2 441.2,266.3 436.4,264.4 436.4,258.7 432.7,256.2 427.4,258.2 423.9,254.4 426.3,249.3 424.1,245.4 418.4,245 416.9,240 421.4,236.4 421,232 416.1,229.1 416.9,224 422.5,222.7 424.1,218.6 420.9,213.8 423.9,209.6 429.4,210.8 432.7,207.8 431.9,202.1 436.4,199.6 440.9,203.1 445.1,201.8 446.8,196.4 452,196 454.5,201.1 458.9,201.8 462.8,197.7 467.6,199.6 467.6,205.3 471.3,207.8 476.6,205.8 480.1,209.6 477.7,214.7 479.9,218.6 485.6,219 487.1,224 482.6,227.6" style="fill:var(--g)" /><g transform="translate(452 232)"><circle r="5.8" style="fill:var(--g)" opacity=".9"/><circle r="2.5" style="fill:var(--hub)"/><path d="M-21.6 -18 A28.1 28.1 0 0 1 7.2 -28.1" stroke="#FFFFFF" stroke-opacity=".25" stroke-width="1.8" fill="none"/></g></g></g></svg><svg class="cw-amb-tw" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L13.6 10.4 L22 12 L13.6 13.6 L12 22 L10.4 13.6 L2 12 L10.4 10.4Z" fill="var(--gl)"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

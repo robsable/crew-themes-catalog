@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <!-- Coral Reef ghost hero: the Kiro ghost in a floppy coral sun hat and a turquoise snorkel mask with a sunny yellow snorkel, wading in a bright shallow lagoon: pale sky, high sun, turquoise shallows over pale sand, a coral head with a peeking clownfish and a starfish. Frame 1 is the complete still. -->
+  <defs>
+    <linearGradient id="coral-reef-hg-body" x1=".2" y1="0" x2=".9" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E2F3F5"/>
+    </linearGradient>
+    <linearGradient id="coral-reef-hg-rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset=".62" stop-color="#FFD27A" stop-opacity="0"/><stop offset="1" stop-color="#FFD27A" stop-opacity=".35"/>
+    </linearGradient>
+    <radialGradient id="coral-reef-hg-hl" cx=".22" cy=".12" r=".75">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".3"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="coral-reef-hg-clip"><rect x="4" y="4" width="88" height="88" rx="22"/></clipPath>
+    <linearGradient id="coral-reef-hg-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BEEAF5"/><stop offset=".6" stop-color="#E4F6F8"/><stop offset="1" stop-color="#FFF5F1"/>
+    </linearGradient>
+    <linearGradient id="coral-reef-hg-sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3FBFC0"/><stop offset=".45" stop-color="#7BD8CF"/><stop offset="1" stop-color="#E9E3C4"/>
+    </linearGradient>
+    <radialGradient id="coral-reef-hg-sun" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FFE7A6"/><stop offset="1" stop-color="#FFD27A"/></radialGradient>
+    <radialGradient id="coral-reef-hg-glow" cx=".5" cy=".5" r=".5"><stop offset=".3" stop-color="#FFE7A6" stop-opacity=".7"/><stop offset="1" stop-color="#FFE7A6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="coral-reef-hg-hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9F8A"/><stop offset="1" stop-color="#FF7F6B"/></linearGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="22" fill="#E4F6F8"/>
+  <g clip-path="url(#coral-reef-hg-clip)">
+    <rect x="4" y="4" width="88" height="88" fill="url(#coral-reef-hg-sky)"/>
+    <circle cx="76" cy="18" r="16" fill="url(#coral-reef-hg-glow)"><animate attributeName="r" values="16;19;16" dur="6s" repeatCount="indefinite"/></circle>
+    <circle cx="76" cy="18" r="7" fill="url(#coral-reef-hg-sun)"/>
+    <g fill="#FFFFFF" opacity=".95">
+      <path d="M10 26 q2-4 6-3 q2-3 6-1 q4 0 4 4 z"/>
+      <path d="M44 14 q1.5-3 4.5-2 q2-2.5 5-.5 q3 0 3 2.5 z" opacity=".8"/>
+    </g>
+    <path d="M4 52 H92 V92 H4Z" fill="url(#coral-reef-hg-sea)"/>
+    <path d="M4 52 H92" stroke="#FFFFFF" stroke-width="1" opacity=".7"/>
+    <path d="M4 80 Q24 76 48 79 T92 77 V92 H4Z" fill="#F6E3C4"/>
+    <path d="M4 80 Q24 76 48 79 T92 77" fill="none" stroke="#FFFFFF" stroke-width=".8" opacity=".7"/>
+    <g fill="none" stroke="#FFFFFF" stroke-width=".9" stroke-linecap="round" opacity=".75">
+      <path d="M8 60 q4 -1.6 8 0 t8 0"><animate attributeName="opacity" values=".8;.3;.8" dur="3s" repeatCount="indefinite"/></path>
+      <path d="M58 58 q4 -1.6 8 0 t8 0"/>
+      <path d="M12 71 q5 -2 10 0 t10 0"><animate attributeName="opacity" values=".3;.9;.3" dur="4s" repeatCount="indefinite"/></path>
+      <path d="M62 68 q4 -1.6 8 0"/>
+    </g>
+    <g stroke="#1C2E36" stroke-opacity=".35" stroke-width=".8" stroke-linejoin="round">
+      <path d="M70 82 C66 78 66 72 70 70 C70 66 75 64 77 67 C79 63 85 64 85 69 C89 70 90 77 86 82Z" fill="#FF7F6B"/>
+      <circle cx="73" cy="72" r="1.2" fill="#FFD27A"/><circle cx="80" cy="70" r="1" fill="#FFD27A"/><circle cx="84" cy="75" r="1.1" fill="#FFD27A"/>
+      <path d="M86 82 C85 77 88 74 91 75 L92 82Z" fill="#D6A8E8"/>
+    </g>
+    <g transform="translate(74 76)">
+      <path d="M0 0 C2 -2.4 6 -2.4 8 0 C6 2.4 2 2.4 0 0Z M8 0 L10.4 -2 L10.4 2Z" fill="#FF8A3D" stroke="#1C2E36" stroke-width=".6" stroke-linejoin="round"/>
+      <path d="M3 -1.8 V1.8 M6 -1.6 V1.6" stroke="#FFFFFF" stroke-width="1"/>
+      <circle cx="1.6" cy="-.4" r=".5" fill="#1C2E36"/>
+      <animateTransform attributeName="transform" type="translate" values="74 76;72.6 75.6;74 76" dur="3s" repeatCount="indefinite"/>
+    </g>
+    <g transform="translate(14 85) rotate(12)">
+      <path d="M0 -5 L1.3 -1.6 L4.8 -1.5 L2 .8 L3 4.2 L0 2.2 L-3 4.2 L-2 .8 L-4.8 -1.5 L-1.3 -1.6Z" fill="#FFD27A" stroke="#1C2E36" stroke-opacity=".5" stroke-width=".6" stroke-linejoin="round"/>
+      <g fill="#FF9F8A"><circle cy="-2" r=".4"/><circle cx="1.4" cy="0" r=".4"/><circle cx="-1.4" cy="0" r=".4"/></g>
+    </g>
+    <ellipse cx="40" cy="78" rx="15" ry="2" fill="#1A7A70" opacity=".18"/>
+    <g><g transform="translate(-7 -12) scale(0.1)">
+      <path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#coral-reef-hg-body)" stroke="#1C2E36" stroke-opacity=".22" stroke-width="9"/>
+      <path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#coral-reef-hg-rim)"/>
+      <path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.040 469.28 561.04H469.12Z" fill="#1C2E36"/>
+      <path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#1C2E36"/>
+      <!-- snorkel mask: strap, frame, glass -->
+      <path d="M286 506 Q350 492 420 500 M612 500 Q632 498 648 504" fill="none" stroke="#1A7A70" stroke-width="22" stroke-linecap="round"/>
+      <rect x="420" y="464" width="194" height="112" rx="46" fill="#DFF7F5" fill-opacity=".45" stroke="#1C2E36" stroke-opacity=".35" stroke-width="34"/>
+      <rect x="420" y="464" width="194" height="112" rx="46" fill="none" stroke="#7BD3C9" stroke-width="22"/>
+      <path d="M446 548 L484 480 M466 556 L496 504" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" opacity=".75"/>
+      <!-- snorkel tube -->
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M612 548 Q668 552 674 506 L684 318 Q686 290 712 282" stroke="#1C2E36" stroke-opacity=".35" stroke-width="50"/>
+        <path d="M612 548 Q668 552 674 506 L684 318 Q686 290 712 282" stroke="#FFD27A" stroke-width="34"/>
+        <path d="M668 480 L676 330" stroke="#FFF4DC" stroke-width="9" opacity=".85"/>
+        <path d="M694 286 L726 278" stroke="#FF7F6B" stroke-width="40"/>
+      </g>
+      <!-- floppy sun hat -->
+      <g transform="rotate(-7 462 392)">
+        <ellipse cx="462" cy="430" rx="230" ry="26" fill="#1C2E36" opacity=".12"/>
+        <path d="M206 408 Q236 366 336 376 Q462 356 594 374 Q700 372 726 410 Q700 452 596 440 Q462 458 334 442 Q222 452 206 408Z" fill="url(#coral-reef-hg-hat)" stroke="#1C2E36" stroke-opacity=".3" stroke-width="10" stroke-linejoin="round"/>
+        <path d="M250 412 Q300 396 360 402 Q462 390 566 400 Q650 398 690 414" fill="none" stroke="#FFF5F1" stroke-width="7" stroke-dasharray="22 18" opacity=".7"/>
+        <path d="M350 398 C344 326 390 288 462 286 C536 288 580 326 574 394 Q462 412 350 398Z" fill="url(#coral-reef-hg-hat)" stroke="#1C2E36" stroke-opacity=".3" stroke-width="10" stroke-linejoin="round"/>
+        <path d="M384 330 Q404 310 436 302" fill="none" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="12" stroke-linecap="round"/>
+        <path d="M348 368 Q462 384 576 364 L574 394 Q462 412 350 398Z" fill="#7BD3C9"/>
+        <g transform="translate(548 378)">
+          <g fill="#FFFFFF" stroke="#1C2E36" stroke-opacity=".25" stroke-width="5">
+            <circle cx="0" cy="-22" r="17"/><circle cx="21" cy="-7" r="17"/><circle cx="13" cy="18" r="17"/><circle cx="-13" cy="18" r="17"/><circle cx="-21" cy="-7" r="17"/>
+          </g>
+          <circle r="11" fill="#FFD27A"/>
+        </g>
+      </g>
+    </g><animateTransform attributeName="transform" type="translate" values="0 0;0 -1.4;0 0" dur="4s" repeatCount="indefinite"/></g>
+    <path d="M4 66 Q20 64 40 66 T92 65 V92 H4Z" fill="#7BD8CF" opacity=".28"/>
+    <path d="M18 67 q5 -2 10 0 t10 0 t10 0" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <rect x="4" y="4" width="88" height="88" rx="22" fill="url(#coral-reef-hg-hl)"/>
+  <rect x="4.75" y="4.75" width="86.5" height="86.5" rx="21.25" fill="none" stroke="#1C2E36" stroke-opacity=".12" stroke-width="1.5"/>
+</svg>

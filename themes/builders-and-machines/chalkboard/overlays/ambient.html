@@ -1,0 +1,212 @@
+<!doctype html>
+<!-- chalkboard always-on ambient overlay (layer: behind).
+Scene: Faint chalk dust motes drift up slowly from a thin wooden chalk ledge along the bottom edge, where the chalk ghost rests in the bottom-right corner beside a few chalk sticks and the eraser, idly redrawing a little squiggle; a small chalk doodle (a sun, 1+1=2 with a tick, a star) sits in the bottom-left corner; in light mode the ledge becomes a cream notebook page with faint blue ruled lines and a red margin only at the very bottom, and the doodle turns to pencil-dark crayon.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives along the bottom edge and bottom corners, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (notebook ruled lines instead of the ledge, crayon-dark doodle, graphite motes); reducedMotion -> body.reduced (one still frame, no motion).
+     Canvas (dust motes) redraws at most 30 fps from the clock; CSS animation for the ghost, its squiggle and the star twinkle.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>chalkboard ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;
+  --wh:#F1EFE3; --ye:#F7E08A; --gr:#A8E6B0; --pk:#F7B7C4; --bl:#A7D8F0; --pu:#C9B6F2; --doodle-op:.34;
+  --glow:241,239,227; --glow-a:.045; --ink:#12201A}
+body.light{--wh:#1E2A24; --ye:#8A5D00; --gr:#2E7A3A; --pk:#A63A5A; --bl:#2A5F96; --pu:#6B3FC4; --doodle-op:.3;
+  --glow:47,90,70; --glow-a:.03; --ink:#1E2A24}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.haze{position:fixed;left:0;right:0;bottom:0;height:22vh;background:linear-gradient(to top,rgba(var(--glow),var(--glow-a)),rgba(var(--glow),0))}
+#chalkboard-am-ledge{position:fixed;left:0;bottom:0;width:100%;height:9px;opacity:.55}
+#chalkboard-am-rules{position:fixed;left:0;bottom:0;width:100%;height:64px;display:none}
+body.light #chalkboard-am-ledge{display:none}
+body.light #chalkboard-am-rules{display:block}
+#chalkboard-am-doodle{position:fixed;left:18px;bottom:20px;width:clamp(150px,15vw,210px);aspect-ratio:120/60;opacity:var(--doodle-op);overflow:visible}
+#chalkboard-am-corner{position:fixed;right:0;bottom:0;height:clamp(100px,15vh,150px);aspect-ratio:200/110;overflow:visible}
+.ch{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.twk{animation:chalkboard-am-twk 9s ease-in-out infinite}
+@keyframes chalkboard-am-twk{0%,100%{opacity:1}50%{opacity:.45}}
+.squig{stroke-dasharray:1;animation:chalkboard-am-squig 11s ease-in-out infinite}
+@keyframes chalkboard-am-squig{0%,8%{stroke-dashoffset:0}14%,30%{stroke-dashoffset:1}70%,100%{stroke-dashoffset:0}}
+.bob{animation:chalkboard-am-bob 7s ease-in-out infinite}
+@keyframes chalkboard-am-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#chalkboard-am-doodle{translate:118px 0}
+</style></head>
+<body>
+<div class="haze"></div>
+<canvas id="chalkboard-am-c"></canvas>
+<svg id="chalkboard-am-ledge" viewBox="0 0 400 10" preserveAspectRatio="none" aria-hidden="true">
+ <defs><linearGradient id="chalkboard-am-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B88A55"/><stop offset="1" stop-color="#6E4C2E"/></linearGradient></defs>
+ <rect width="400" height="10" fill="url(#chalkboard-am-wood)"/>
+ <path d="M0 .5 H400" stroke="#E2C08A" stroke-width="1" opacity=".7" vector-effect="non-scaling-stroke"/>
+</svg>
+<svg id="chalkboard-am-rules" aria-hidden="true">
+ <g stroke="#2A5F96" stroke-opacity=".13" stroke-width="1"><line x1="0" y1="10" x2="100%" y2="10"/><line x1="0" y1="32" x2="100%" y2="32"/><line x1="0" y1="54" x2="100%" y2="54"/></g>
+ <line x1="64" y1="0" x2="64" y2="64" stroke="#B3261E" stroke-opacity=".14" stroke-width="1"/>
+</svg>
+<svg id="chalkboard-am-doodle" class="ch" viewBox="0 0 120 60" aria-hidden="true">
+ <g style="stroke:var(--ye)" stroke-width="1.5"><circle cx="18" cy="22" r="7"/><path d="M18 11 V8 M18 33 V36 M7 22 H4 M29 22 H32 M10.2 14.2 L8.2 12.2 M25.8 29.8 L27.8 31.8 M25.8 14.2 L27.8 12.2 M10.2 29.8 L8.2 31.8"/><path d="M15 20.6 Q15.5 19.6 16 20.6 M20 20.6 Q20.5 19.6 21 20.6 M15.2 24 Q18 26.4 20.8 24" stroke-width="1.1"/></g>
+ <g transform="translate(26 30) scale(1.55)" stroke-width=".9"><g style="stroke:var(--wh)"><path d="M13 12.6 L14.3 11 V18"/><path d="M18.4 14.5 H22.6 M20.5 12.4 V16.6"/><path d="M25.6 12.6 L26.9 11 V18"/><path d="M31 13.6 H35 M31 15.8 H35"/><path d="M38 12.6 Q40 10.2 42 12.4 Q42.4 14.4 38 18 H42.4"/></g><path d="M45 15.6 L46.6 17.4 L50 12.4" style="stroke:var(--gr)"/><path d="M14 21 Q30 19.6 49 20.6" style="stroke:var(--pk)" stroke-width=".6"/></g>
+ <path class="twk" d="M62 6 L63.6 9.8 L67.6 10 L64.6 12.6 L65.6 16.4 L62 14.2 L58.4 16.4 L59.4 12.6 L56.4 10 L60.4 9.8Z" style="stroke:var(--pu)" stroke-width="1.2"/>
+</svg>
+<svg id="chalkboard-am-corner" viewBox="0 0 200 110" aria-hidden="true">
+ <defs>
+  <linearGradient id="chalkboard-am-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCEFE0"/></linearGradient>
+  <linearGradient id="chalkboard-am-rim" x1="0" y1="0" x2="1" y2="0"><stop offset=".62" stop-color="#F7E08A" stop-opacity="0"/><stop offset="1" stop-color="#F7E08A" stop-opacity=".35"/></linearGradient>
+  <linearGradient id="chalkboard-am-chalk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4C2"/><stop offset="1" stop-color="#F7E08A"/></linearGradient>
+ </defs>
+ <g stroke="#12201A" stroke-opacity=".55" stroke-width=".7">
+  <rect x="12" y="96" width="13" height="4" rx="1.8" fill="#F7B7C4"/>
+  <rect x="28" y="96.4" width="9" height="3.6" rx="1.6" fill="#F1EFE3"/>
+  <rect x="158" y="90" width="30" height="7" rx="2.2" fill="#A7D8F0"/>
+  <rect x="158" y="95.6" width="30" height="4.4" rx="1.3" fill="#6E7A72"/>
+ </g>
+ <path d="M161 91.8 H185" stroke="#FFFFFF" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round"/>
+ <path class="squig" pathLength="1" d="M144 54 Q150 47 156 53 T168 52 T180 48" fill="none" style="stroke:var(--ye)" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+ <ellipse cx="104" cy="100" rx="22" ry="1.8" style="fill:var(--ink)" opacity=".3"/>
+ <g class="bob"><g transform="translate(50 -6) scale(0.12)">
+  <path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#chalkboard-am-body)" stroke="#12201A" stroke-opacity=".25" stroke-width="12"/>
+  <path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#chalkboard-am-rim)"/>
+  <path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="#12201A"/>
+  <path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#12201A"/>
+  <g transform="rotate(-14 400 598)"><ellipse cx="400" cy="598" rx="46" ry="20" fill="#F7E08A" opacity=".55"/><ellipse cx="392" cy="594" rx="26" ry="10" fill="#F7E08A" opacity=".5"/></g>
+  <g fill="#B9C6BC"><circle cx="372" cy="580" r="7"/><circle cx="420" cy="612" r="6"/><circle cx="430" cy="586" r="5"/></g>
+  <ellipse cx="600" cy="590" rx="26" ry="14" fill="#F7B7C4" opacity=".55"/>
+  <g stroke="#12201A" stroke-opacity=".4" stroke-width="12" stroke-linejoin="round"><rect x="615" y="552" width="170" height="46" rx="14" fill="url(#chalkboard-am-chalk)" transform="rotate(-42 700 575)"/><ellipse cx="640" cy="636" rx="38" ry="30" fill="#FFFFFF" transform="rotate(-30 640 636)"/></g>
+  <path d="M664 598 L744 526" stroke="#FFFFFF" stroke-opacity=".65" stroke-width="9" stroke-linecap="round"/>
+ </g></g>
+</svg>
+<script>
+(function(){
+  var cv = document.getElementById('chalkboard-am-c'), ctx = cv.getContext('2d');
+  var W = 0, H = 0, dpr = 1, light = false, reduced = false, raf = 0, last = -1e9;
+  var t0 = performance.now(), pausedAt = t0, pausedTotal = 0;
+  function now(){ return ((document.hidden ? pausedAt : performance.now()) - t0 - pausedTotal) / 1000; }
+  function rnd(i){ var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  var DARK = ['241,239,227', '241,239,227', '241,239,227', '247,224,138', '247,183,196', '167,216,240'];
+  var LIGHT = ['90,106,96', '90,106,96', '90,106,96', '138,93,0', '166,58,90', '42,95,150'];
+  var motes = [];
+  for (var i = 0; i < 42; i++){
+    motes.push({x: rnd(i), r: .6 + rnd(i + 50) * (rnd(i + 9) > .85 ? 1.4 : .8), life: 14 + rnd(i + 100) * 14,
+      ph: rnd(i + 150), rise: .1 + rnd(i + 200) * .12, sway: 6 + rnd(i + 250) * 14, sp: .15 + rnd(i + 300) * .25,
+      a: .12 + rnd(i + 350) * .2, c: Math.floor(rnd(i + 400) * DARK.length)});
+  }
+  function resize(){
+    dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    frame();
+  }
+  function drawMotes(t){
+    var cols = light ? LIGHT : DARK, k = light ? .7 : 1;
+    for (var i = 0; i < motes.length; i++){
+      var m = motes[i], p = ((t / m.life) + m.ph) % 1;
+      var y = H - 6 - p * m.rise * H, x = m.x * W + Math.sin(t * m.sp + i) * m.sway + p * 18;
+      var a = m.a * k * Math.sin(p * Math.PI);
+      ctx.fillStyle = 'rgba(' + cols[m.c] + ',' + a.toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(x, y, m.r, 0, 6.283); ctx.fill();
+      if (m.r > 1.3){ ctx.fillStyle = 'rgba(' + cols[m.c] + ',' + (a * .18).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(x, y, m.r * 3.2, 0, 6.283); ctx.fill(); }
+    }
+  }
+  function frame(){
+    var t = reduced ? 9.3 : now();
+    ctx.clearRect(0, 0, W, H);
+    drawMotes(t);
+  }
+  function loop(ts){
+    raf = 0; if (document.hidden || reduced) return;
+    if (ts - last >= 33){ last = ts; frame(); }
+    raf = requestAnimationFrame(loop);
+  }
+  function start(){ if (!raf && !document.hidden && !reduced) raf = requestAnimationFrame(loop); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+    if (document.hidden){ pausedAt = performance.now(); if (raf){ cancelAnimationFrame(raf); raf = 0; } }
+    else { pausedTotal += performance.now() - pausedAt; start(); }
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    light = d.mode === 'light'; document.body.classList.toggle('light', light);
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced);
+    frame(); if (reduced && raf){ cancelAnimationFrame(raf); raf = 0; } else start();
+  });
+  window.addEventListener('resize', resize);
+  document.body.classList.toggle('paused', document.hidden);
+  resize(); start();
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

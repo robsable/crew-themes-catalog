@@ -1,0 +1,108 @@
+<!doctype html>
+<!-- aoraki always-on ambient overlay (layer: behind).
+Scene: Aoraki's snowy summit ridge sits faint in the bottom-right corner under a scatter of small stars, and one star twinkles softly; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives at the bottom-right edge.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (slate-blue snow ridge and soft blue-grey stars on the icy morning background); reducedMotion -> body.reduced (one still frame).
+     Performance: the corner picture is one still <svg>; one star is its own small <svg>, faded with opacity only (1 twinkle).
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>aoraki ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--snow:#A9BEDD;--so:.18;--star:#FFFFFF;--sto:.18;--tw:#FFFFFF}
+body.light{--snow:#5E7398;--so:.14;--star:#5E7398;--sto:.22;--tw:#0A7A88}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+#aoraki-ov-amb-art{right:0;bottom:0;width:clamp(300px,32vw,540px)}
+#aoraki-ov-amb-tw{right:clamp(150px,18vw,320px);bottom:clamp(170px,26vh,300px);width:12px;opacity:.5;animation:aoraki-ov-amb-tw 9s ease-in-out infinite}@keyframes aoraki-ov-amb-tw{0%,100%{opacity:.5}50%{opacity:.08}}
+</style></head>
+<body>
+<svg id="aoraki-ov-amb-art" viewBox="300 140 290 180" aria-hidden="true"><g style="opacity:var(--sto)"><circle cx="453" cy="211" r="0.8" fill="var(--star)" opacity="1.00"/><circle cx="584" cy="178" r="1.25" fill="var(--star)" opacity="0.86"/><circle cx="425" cy="245" r="1.7000000000000002" fill="var(--star)" opacity="0.72"/><circle cx="556" cy="212" r="0.8" fill="var(--star)" opacity="0.58"/><circle cx="397" cy="179" r="1.25" fill="var(--star)" opacity="1.00"/><circle cx="528" cy="246" r="1.7000000000000002" fill="var(--star)" opacity="0.86"/><circle cx="369" cy="213" r="0.8" fill="var(--star)" opacity="0.72"/><circle cx="500" cy="180" r="1.25" fill="var(--star)" opacity="0.58"/><circle cx="341" cy="247" r="1.7000000000000002" fill="var(--star)" opacity="1.00"/><circle cx="472" cy="214" r="0.8" fill="var(--star)" opacity="0.86"/><circle cx="313" cy="181" r="1.25" fill="var(--star)" opacity="0.72"/><circle cx="444" cy="248" r="1.7000000000000002" fill="var(--star)" opacity="0.58"/><circle cx="575" cy="215" r="0.8" fill="var(--star)" opacity="1.00"/><circle cx="416" cy="182" r="1.25" fill="var(--star)" opacity="0.86"/></g><path d="M360 320 L450 250 L480 226 L494 234 L506 232 L560 280 L590 320Z" fill="var(--snow)" style="opacity:var(--so)"/></svg>
+<svg id="aoraki-ov-amb-tw" viewBox="-3 -3 6 6" aria-hidden="true"><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="var(--tw)"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

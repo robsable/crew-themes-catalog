@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- flying-car always-on ambient overlay (layer: behind).
+Scene: A faint striped sunset sun sits half-set on a low plum skyline in the bottom-right corner, a soft sky road line arches along the bottom edge, and now and then a little bubble-top car glides slowly across the upper right; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives at the edges.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (a deeper burnt-orange sun cut by apricot bands and a soft plum skyline and road line on the warm apricot background.); reducedMotion -> body.reduced (one still frame).
+     Performance: the road line, the skyline and the sun are still <svg>s; the car is its own small <svg> (1 drift). Moved with transform and opacity only.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>flying-car ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--sun:#FF8A3D;--sun-o:.3;--cut:#1C1226;--sky:#4A2E5C;--sky-o:.45;--road:#FFC48A;--road-o:.12;--car:#FFC48A;--car-o:.22}
+body.light{--sun:#C9561A;--sun-o:.22;--cut:#FFF5EC;--sky:#7A5490;--sky-o:.14;--road:#7A5490;--road-o:.12;--car:#7A5490;--car-o:.2}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+#fc-amb-road{left:0;bottom:0;width:100vw;height:clamp(30px,5vh,50px)}#fc-amb-sun{right:clamp(16px,1.5vw,30px);bottom:clamp(10px,1.6vh,20px);width:clamp(96px,7vw,130px);opacity:var(--sun-o)}#fc-amb-sun .sun{fill:var(--sun)}#fc-amb-sun .cut{fill:var(--cut)}#fc-amb-city{right:0;bottom:0;width:clamp(200px,18vw,300px)}#fc-amb-car{right:clamp(160px,16vw,300px);top:clamp(80px,13vh,140px);width:clamp(34px,2.8vw,48px);opacity:0;will-change:transform,opacity;animation:fc-amb-glide 70s ease-in-out infinite}@keyframes fc-amb-glide{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}55%{opacity:1;transform:translate(-140px,10px)}70%,100%{opacity:0;transform:translate(-190px,6px)}}body.reduced #fc-amb-car{opacity:0}
+</style></head>
+<body>
+<svg id="fc-amb-road" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q600 6 1200 34" fill="none" stroke="var(--road)" stroke-width="2" style="opacity:var(--road-o)" vector-effect="non-scaling-stroke"/></svg><svg id="fc-amb-sun" viewBox="0 0 84 42" aria-hidden="true"><path class="sun" d="M2 42 A40 40 0 0 1 82 42Z"/><rect class="cut" x="0" y="22" width="84" height="2.4"/><rect class="cut" x="0" y="29" width="84" height="3.2"/><rect class="cut" x="0" y="36" width="84" height="4"/></svg><svg id="fc-amb-city" viewBox="0 0 200 30" aria-hidden="true"><path d="M0 30 V20 H20 V12 H34 V22 H60 V8 H70 V18 H100 V14 H130 V22 H150 V6 H162 V16 H200 V30Z" fill="var(--sky)" style="opacity:var(--sky-o)"/></svg><svg id="fc-amb-car" viewBox="-4 -20 224 90" aria-hidden="true"><g style="opacity:var(--car-o)"><path d="M18 40 L-2 8 Q-2 4 4 6 L40 34Z" fill="var(--car)"/><path d="M12 52 Q6 40 22 36 L60 32 Q100 28 150 32 L196 40 Q218 44 216 54 Q212 64 192 66 H32 Q14 64 12 52Z" fill="var(--car)"/><path d="M50 40 Q52 -16 100 -18 Q148 -16 152 40Z" fill="var(--car)" opacity=".5"/></g></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

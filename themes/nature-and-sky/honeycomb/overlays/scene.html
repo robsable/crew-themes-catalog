@@ -1,0 +1,193 @@
+<!doctype html>
+<!-- honeycomb idle-scene overlay.
+     Scene: honeycomb. Hex cells pop in one by one in the upper-right corner under a warm honey glow; after ~12 s a fuzzy bee flies in from the left and fills seven of them with honey, one at a time; then a honey drip slowly runs down from the lowest cell and drops fall; the ghost in its bee-antennae headband watches from the meadow beside a honey pot and dipper.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (lighter veil, beeswax meadow and wax walls); reducedMotion -> body.reduced (one finished still frame).
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>honeycomb idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.30);animation:honeycomb-ov-veil 3s ease-out both}
+body.light .veil{background:rgba(120,84,10,.08)}
+@keyframes honeycomb-ov-veil{from{opacity:0}to{opacity:1}}
+svg{position:fixed;display:block;overflow:hidden}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+
+:root{--h:min(32vh,300px)}
+#honeycomb-ov-glow{position:fixed;right:-8vw;top:-10vh;width:min(70vw,820px);height:min(80vh,700px);
+  background:radial-gradient(closest-side,rgba(242,183,5,.26),rgba(242,183,5,.08) 55%,rgba(242,183,5,0));animation:honeycomb-ov-glowin 14s ease-out both,honeycomb-ov-breathe 8s ease-in-out 14s infinite}
+body.light #honeycomb-ov-glow{background:radial-gradient(closest-side,rgba(242,183,5,.24),rgba(242,183,5,.07) 55%,rgba(242,183,5,0))}
+@keyframes honeycomb-ov-glowin{from{opacity:0}to{opacity:1}}
+@keyframes honeycomb-ov-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#honeycomb-ov-meadow{position:fixed;left:0;right:0;bottom:0;height:24vh;background:linear-gradient(to top,rgba(242,183,5,.07),rgba(242,183,5,0))}
+.st{position:fixed;display:block;animation:honeycomb-ov-in 6s ease-in var(--sd) both}
+@keyframes honeycomb-ov-in{from{opacity:0}to{opacity:1}}
+.st b{display:block;border-radius:50%;background:#FFCF5C;box-shadow:0 0 4px rgba(255,207,92,.7);animation:honeycomb-ov-twk var(--tw) ease-in-out infinite}
+body.light .st b{background:#C98A00;box-shadow:none;opacity:.6}
+@keyframes honeycomb-ov-twk{0%,100%{opacity:1}50%{opacity:.3}}
+#honeycomb-ov-bghex{left:3vw;top:max(64px,9vh);width:min(34vw,420px);aspect-ratio:170/110;animation:honeycomb-ov-in 10s ease-in 2s both}
+body.light #honeycomb-ov-bghex g{stroke:#E6D8B4}
+#honeycomb-ov-comb{right:2vw;top:max(48px,6vh);width:min(44vw,540px);aspect-ratio:240/130;overflow:visible}
+.cell{transform-box:fill-box;transform-origin:50% 50%;animation:honeycomb-ov-pop 1.4s cubic-bezier(.3,1.5,.6,1) var(--d) both}
+@keyframes honeycomb-ov-pop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}
+.fill{transform-box:fill-box;transform-origin:50% 100%;animation:honeycomb-ov-fill 2.4s ease-out var(--f) both}
+@keyframes honeycomb-ov-fill{0%{opacity:0;transform:scaleY(.1)}40%{opacity:1}100%{opacity:1;transform:scaleY(1)}}
+body.light .wall{fill:#E9C766;stroke:#9A6A00}
+body.light .rim{stroke:#FFF1C2}
+body.light .pit{fill:#F3DFA6}
+.bee{transform:translate(96px,58px);animation:honeycomb-ov-fly 24s ease-in-out 12s both}
+@keyframes honeycomb-ov-fly{0.00%{transform:translate(-400.0px,150.0px)}3.75%{transform:translate(-220.0px,96.0px)}7.50%{transform:translate(-70.0px,120.0px)}10.42%{transform:translate(122.0px,25.0px)}16.25%{transform:translate(122.0px,27.0px)}22.92%{transform:translate(144.5px,25.0px)}28.75%{transform:translate(144.5px,27.0px)}35.42%{transform:translate(167.0px,25.0px)}41.25%{transform:translate(167.0px,27.0px)}47.92%{transform:translate(189.6px,25.0px)}53.75%{transform:translate(189.6px,27.0px)}60.42%{transform:translate(133.3px,44.5px)}66.25%{transform:translate(133.3px,46.5px)}72.92%{transform:translate(155.8px,44.5px)}78.75%{transform:translate(155.8px,46.5px)}85.42%{transform:translate(178.3px,44.5px)}91.25%{transform:translate(178.3px,46.5px)}100.00%{transform:translate(96.0px,58.0px)}}
+.hover{animation:honeycomb-ov-hover 5s ease-in-out infinite}
+@keyframes honeycomb-ov-hover{0%,100%{transform:translate(0,0)}35%{transform:translate(-3px,2.5px)}70%{transform:translate(1px,-2px)}}
+.wing{transform-box:fill-box;transform-origin:50% 100%;animation:honeycomb-ov-flap .32s ease-in-out infinite}
+@keyframes honeycomb-ov-flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.5)}}
+.drip{transform-box:fill-box;transform-origin:50% 0;animation:honeycomb-ov-drip 8s ease-in 36s both}
+@keyframes honeycomb-ov-drip{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.stretch{transform-box:fill-box;transform-origin:50% 0;animation:honeycomb-ov-stretch 9s ease-in-out 44s infinite}
+@keyframes honeycomb-ov-stretch{0%,100%{transform:scaleY(1)}45%{transform:scaleY(1.55)}55%{transform:scaleY(.9)}}
+.drop{opacity:0;animation:honeycomb-ov-drop 9s ease-in 44s infinite}
+@keyframes honeycomb-ov-drop{0%,44%{opacity:0;transform:translateY(0)}48%{opacity:1;transform:translateY(4px)}75%{opacity:.9;transform:translateY(70px)}82%,100%{opacity:0;transform:translateY(84px)}}
+.strip{left:0;bottom:0;width:100vw;height:calc(var(--h)*56/108)}
+.cl{left:0;bottom:0;height:var(--h);aspect-ratio:230/108}
+.cr{right:0;bottom:0;height:var(--h);aspect-ratio:134/108}
+body.light .g1{fill:#EADCB8}
+body.light .g2{fill:#F4E9CC}
+body.light .gl{stroke:#CDB98A}
+body.light .shadow{fill:#6B5B3E;opacity:.22}
+.bob{animation:honeycomb-ov-bob 4s ease-in-out infinite}
+@keyframes honeycomb-ov-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.antl{transform-origin:408px 384px;animation:honeycomb-ov-antl 2.4s ease-in-out infinite}
+.antr{transform-origin:532px 380px;animation:honeycomb-ov-antr 2.4s ease-in-out infinite}
+@keyframes honeycomb-ov-antl{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg)}}
+@keyframes honeycomb-ov-antr{0%,100%{transform:rotate(0)}50%{transform:rotate(6deg)}}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:honeycomb-ov-sway var(--sw) ease-in-out infinite}
+@keyframes honeycomb-ov-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#honeycomb-ov-bghex{translate:105px 0}
+</style></head>
+<body>
+<div class="veil" id="honeycomb-ov-veil"></div>
+<div id="honeycomb-ov-glow"></div>
+<div id="honeycomb-ov-meadow"></div>
+<i class="st" style="left:8vw;top:30vh;--sd:4.0s"><b style="width:2px;height:2px;--tw:4.5s;animation-delay:0.0s"></b></i>
+<i class="st" style="left:21vw;top:52vh;--sd:6.5s"><b style="width:1.6px;height:1.6px;--tw:5.4s;animation-delay:0.7s"></b></i>
+<i class="st" style="left:37vw;top:22vh;--sd:9.0s"><b style="width:2.4px;height:2.4px;--tw:6.3s;animation-delay:1.4s"></b></i>
+<i class="st" style="left:52vw;top:46vh;--sd:11.5s"><b style="width:1.6px;height:1.6px;--tw:7.2s;animation-delay:2.1s"></b></i>
+<i class="st" style="left:63vw;top:30vh;--sd:14.0s"><b style="width:2px;height:2px;--tw:4.5s;animation-delay:2.8s"></b></i>
+<i class="st" style="left:71vw;top:58vh;--sd:16.5s"><b style="width:1.6px;height:1.6px;--tw:5.4s;animation-delay:0.5s"></b></i>
+<i class="st" style="left:46vw;top:14vh;--sd:19.0s"><b style="width:1.6px;height:1.6px;--tw:6.3s;animation-delay:1.2s"></b></i>
+<i class="st" style="left:15vw;top:18vh;--sd:21.5s"><b style="width:1.6px;height:1.6px;--tw:7.2s;animation-delay:1.9s"></b></i>
+<i class="st" style="left:29vw;top:40vh;--sd:24.0s"><b style="width:2px;height:2px;--tw:4.5s;animation-delay:2.6s"></b></i>
+<svg id="honeycomb-ov-bghex" viewBox="0 0 170 110" aria-hidden="true"><g fill="none" stroke="#2E2614" stroke-width="1.2"><polygon points="30.00,24.00 43.86,32.00 43.86,48.00 30.00,56.00 16.14,48.00 16.14,32.00"/><polygon points="58.00,24.00 71.86,32.00 71.86,48.00 58.00,56.00 44.14,48.00 44.14,32.00"/><polygon points="44.00,48.00 57.86,56.00 57.86,72.00 44.00,80.00 30.14,72.00 30.14,56.00"/><polygon points="150.00,18.00 160.39,24.00 160.39,36.00 150.00,42.00 139.61,36.00 139.61,24.00"/><polygon points="110.00,82.00 118.66,87.00 118.66,97.00 110.00,102.00 101.34,97.00 101.34,87.00"/></g></svg>
+<svg id="honeycomb-ov-comb" viewBox="0 0 240 130" aria-hidden="true"><defs><linearGradient id="honeycomb-ov-honey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFCF5C"/><stop offset="1" stop-color="#E09A00"/></linearGradient><linearGradient id="honeycomb-ov-dripg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E09A00"/><stop offset="1" stop-color="#FFCF5C"/></linearGradient></defs>
+<g class="cell" style="--d:1.5s"><polygon class="wall" points="120.00,17.80 130.57,23.90 130.57,36.10 120.00,42.20 109.43,36.10 109.43,23.90" fill="#3A2A08" stroke="#2A1A00" stroke-width="2.2" stroke-linejoin="round"/><polygon class="rim" points="120.00,17.80 130.57,23.90 130.57,36.10 120.00,42.20 109.43,36.10 109.43,23.90" fill="none" stroke="#8A6A1E" stroke-width="1" stroke-linejoin="round"/><polygon class="pit" points="120.00,20.60 128.14,25.30 128.14,34.70 120.00,39.40 111.86,34.70 111.86,25.30" fill="#241A06"/><g class="fill" style="--f:14.8s"><polygon points="120.00,20.60 128.14,25.30 128.14,34.70 120.00,39.40 111.86,34.70 111.86,25.30" fill="url(#honeycomb-ov-honey)"/><path d="M115.0 25.0 Q118.5 22.4 122.6 23.0" stroke="#FFF6D6" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".75"/></g></g><g class="cell" style="--d:2.6s"><polygon class="wall" points="142.52,17.80 153.09,23.90 153.09,36.10 142.52,42.20 131.95,36.10 131.95,23.90" fill="#3A2A08" stroke="#2A1A00" stroke-width="2.2" stroke-linejoin="round"/><polygon class="rim" points="142.52,17.80 153.09,23.90 153.09,36.10 142.52,42.20 131.95,36.10 131.95,23.90" fill="none" stroke="#8A6A1E" stroke-width="1" stroke-linejoin="round"/><polygon class="pit" points="142.52,20.60 150.66,25.30 150.66,34.70 142.52,39.40 134.38,34.70 134.38,25.30" fill="#241A06"/><g class="fill" style="--f:17.8s"><polygon points="142.52,20.60 150.66,25.30 150.66,34.70 142.52,39.40 134.38,34.70 134.38,25.30" fill="url(#honeycomb-ov-honey)"/><path d="M137.5 25.0 Q141.0 22.4 145.1 23.0" stroke="#FFF6D6" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".75"/></g></g><g class="cell" style="--d:3.7s"><polygon class="wall" points="165.04,17.80 175.61,23.90 175.61,36.10 165.04,42.20 154.47,36.10 154.47,23.90" fill="#3A2A08" stroke="#2A1A00" stroke-width="2.2" stroke-linejoin="round"/><polygon class="rim" points="165.04,17.80 175.61,23.90 175.61,36.10 165.04,42.20 154.47,36.10 154.47,23.90" fill="none" stroke="#8A6A1E" stroke-width="1" stroke-linejoin="round"/><polygon class="pit" points="165.04,20.60 173.18,25.30 173.18,34.70 165.04,39.40 156.90,34.70 156.90,25.30" fill="#241A06"/><g class="fill" style="--f:20.8s"><polygon points="165.04,20.60 173.18,25.30 173.18,34.70 165.04,39.40 156.90,34.70 156.90,25.30" fill="url(#honeycomb-ov-honey)"/><path d="M160.0 25.0 Q163.5 22.4 167.6 23.0" stroke="#FFF6D6" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".75"/></g></g><g class="cell" style="--d:4.8s"><polygon class="wall" points="187.56,17.80 198.13,23.90 198.13,36.10 187.56,42.20 176.99,36.10 176.99,23.90" fill="#3A2A08" stroke="#2A1A00" stroke-width="2.2" stroke-linejoin="round"/><polygon class="rim" points="187.56,17.80 198.13,23.90 198.13,36.10 187.56,42.20 176.99,36.10 176.99,23.90" fill="none" stroke="#8A6A1E" stroke-width="1" stroke-linejoin="round"/><polygon class="pit" points="187.56,20.60 195.70,25.30 195.70,34.70 187.56,39.40 179.42,34.70 179.42,25.30" fill="#241A06"/><g class="fill" style="--f:23.8s"><polygon points="187.56,20.60 195.70,25.30 195.70,34.70 187.56,39.40 179.42,34.70 179.42,25.30" fill="url(#honeycomb-ov-honey)"/><path d="M182.6 25.0 Q186.1 22.4 190.2 23.0" stroke="#FFF6D6" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".75"/></g></g><g class="cell" style="--d:5.9s"><polygon class="wall" points="131.26,37.30 141.83,43.40 141.83,55.60 131.26,61.70 120.69,55.60 120.69,43.40" fill="#3A2A08" stroke="#2A1A00" stroke-width="2.2" stroke-linejoin="round"/><polygon class="rim" points="131.26,37.30 141.83,43.40 141.83,55.60 131.26,61.70 120.69,55.60 120.69,43.40" fill="none" stroke="#8A6A1E" stroke-width="1" stroke-linejoin="round"/><polygon class="pit" points="131.26,40.10 139.40,44.80 139.40,54.20 131.26,58.90 123.12,54.20 123.12,44.80" fill="#241A06"/><g class="fill" style="--f:26.8s"><polygon points="131.26,40.10 139.40,44.80 139.40,54.20 131.26,58.90 123.12,54.20 123.12,44.80" fill="url(#honeycomb-ov-honey)"/><path d="M126.3 44.5 Q129.8 41.9 133.9 42.5" stroke="#FFF6D6" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".75"/></g></g><g class="cell" style="--d:7.0s"><polygon class="wall" points="153.78,37.30 164.35,43.40 164.35,55.60 153.78,61.70 143.21,55.60 143.21,43.40" fill="#3A2A08" stroke="#2A1A00" stroke-width="2.2" stroke-linejoin="round"/><polygon class="rim" points="153.78,37.30 164.35,43.40 164.35,55.60 153.78,61.70 143.21,55.60 143.21,43.40" fill="none" stroke="#8A6A1E" stroke-width="1" stroke-linejoin="round"/><polygon class="pit" points="153.78,40.10 161.92,44.80 161.92,54.20 153.78,58.90 145.64,54.20 145.64,44.80" fill="#241A06"/><g class="fill" style="--f:29.8s"><polygon points="153.78,40.10 161.92,44.80 161.92,54.20 153.78,58.90 145.64,54.20 145.64,44.80" fill="url(#honeycomb-ov-honey)"/><path d="M148.8 44.5 Q152.3 41.9 156.4 42.5" stroke="#FFF6D6" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".75"/></g></g><g class="cell" style="--d:8.1s"><polygon class="wall" points="176.30,37.30 186.87,43.40 186.87,55.60 176.30,61.70 165.73,55.60 165.73,43.40" fill="#3A2A08" stroke="#2A1A00" stroke-width="2.2" stroke-linejoin="round"/><polygon class="rim" points="176.30,37.30 186.87,43.40 186.87,55.60 176.30,61.70 165.73,55.60 165.73,43.40" fill="none" stroke="#8A6A1E" stroke-width="1" stroke-linejoin="round"/><polygon class="pit" points="176.30,40.10 184.44,44.80 184.44,54.20 176.30,58.90 168.16,54.20 168.16,44.80" fill="#241A06"/><g class="fill" style="--f:32.8s"><polygon points="176.30,40.10 184.44,44.80 184.44,54.20 176.30,58.90 168.16,54.20 168.16,44.80" fill="url(#honeycomb-ov-honey)"/><path d="M171.3 44.5 Q174.8 41.9 178.9 42.5" stroke="#FFF6D6" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".75"/></g></g><g class="cell" style="--d:9.2s"><polygon class="wall" points="142.52,56.80 153.09,62.90 153.09,75.10 142.52,81.20 131.95,75.10 131.95,62.90" fill="#3A2A08" stroke="#2A1A00" stroke-width="2.2" stroke-linejoin="round"/><polygon class="rim" points="142.52,56.80 153.09,62.90 153.09,75.10 142.52,81.20 131.95,75.10 131.95,62.90" fill="none" stroke="#8A6A1E" stroke-width="1" stroke-linejoin="round"/><polygon class="pit" points="142.52,59.60 150.66,64.30 150.66,73.70 142.52,78.40 134.38,73.70 134.38,64.30" fill="#241A06"/></g><g class="cell" style="--d:10.3s"><polygon class="wall" points="165.04,56.80 175.61,62.90 175.61,75.10 165.04,81.20 154.47,75.10 154.47,62.90" fill="#3A2A08" stroke="#2A1A00" stroke-width="2.2" stroke-linejoin="round"/><polygon class="rim" points="165.04,56.80 175.61,62.90 175.61,75.10 165.04,81.20 154.47,75.10 154.47,62.90" fill="none" stroke="#8A6A1E" stroke-width="1" stroke-linejoin="round"/><polygon class="pit" points="165.04,59.60 173.18,64.30 173.18,73.70 165.04,78.40 156.90,73.70 156.90,64.30" fill="#241A06"/></g><g class="cell" style="--d:11.4s"><polygon class="wall" points="153.78,76.30 164.35,82.40 164.35,94.60 153.78,100.70 143.21,94.60 143.21,82.40" fill="#3A2A08" stroke="#2A1A00" stroke-width="2.2" stroke-linejoin="round"/><polygon class="rim" points="153.78,76.30 164.35,82.40 164.35,94.60 153.78,100.70 143.21,94.60 143.21,82.40" fill="none" stroke="#8A6A1E" stroke-width="1" stroke-linejoin="round"/><polygon class="pit" points="153.78,79.10 161.92,83.80 161.92,93.20 153.78,97.90 145.64,93.20 145.64,83.80" fill="#241A06"/></g>
+<g transform="translate(153.8 100.1)"><g class="drip"><g class="stretch"><path d="M-3 0 Q-3.4 14 0 20 Q3.4 14 3 0Z" fill="url(#honeycomb-ov-dripg)" stroke="#2A1A00" stroke-width="1"/><path d="M-1.2 3 V12" stroke="#FFF6D6" stroke-width=".9" stroke-linecap="round" opacity=".7"/></g></g><circle class="drop" cx="0" cy="22" r="2.4" fill="#FFCF5C" stroke="#2A1A00" stroke-width=".6"/></g>
+<g class="bee"><g class="hover"><g transform="scale(-1 1)"><g class="wing"><ellipse cx="1" cy="-7.5" rx="5.2" ry="7" fill="#EAF4FF" stroke="#2A1A00" stroke-width="1" transform="rotate(-18 1 -7.5)" opacity=".85"/><ellipse cx="6.5" cy="-6.5" rx="4.2" ry="6" fill="#DCEBFA" stroke="#2A1A00" stroke-width="1" transform="rotate(16 6.5 -6.5)" opacity=".85"/></g><ellipse cx="3" cy="1" rx="9.5" ry="7" fill="#FFCF5C" stroke="#2A1A00" stroke-width="1.2"/><path d="M1 -5.6 Q-1 1 1 7.6 M6.4 -5.8 Q4.4 1 6.4 7.6" stroke="#2A1A00" stroke-width="2.6" fill="none"/><path d="M12.4 1 L14.4 1.6 L12.3 2.6" fill="#2A1A00"/><circle cx="-5.6" cy="0" r="5" fill="#FFCF5C" stroke="#2A1A00" stroke-width="1.2"/><circle cx="-7.4" cy="-.8" r="1.1" fill="#2A1A00"/><circle cx="-7.7" cy="-1.2" r=".35" fill="#FFFFFF"/><path d="M-8.6 2 Q-7.2 3.2 -5.6 2.4" stroke="#2A1A00" stroke-width=".7" fill="none" stroke-linecap="round"/><circle cx="-4.4" cy="1.8" r="1" fill="#FF9F5A" opacity=".7"/><path d="M-6.6 -4.6 Q-8 -8.4 -10.4 -9" stroke="#2A1A00" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="-10.6" cy="-9" r="1" fill="#2A1A00"/><path d="M-4.6 -4.8 Q-4.6 -8.8 -6.6 -10.4" stroke="#2A1A00" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="-6.8" cy="-10.6" r="1" fill="#2A1A00"/></g></g></g>
+</svg>
+<svg id="honeycomb-ov-ground" class="strip" viewBox="0 160 384 56" preserveAspectRatio="none" aria-hidden="true"><path class="g1" d="M0 188 Q96 180 192 186 T384 184 V216 H0Z" fill="#221C11"/><path class="g2" d="M0 200 Q100 194 200 199 T384 197 V216 H0Z" fill="#1A160D"/><path class="gl" d="M0 188 Q96 180 192 186 T384 184" fill="none" stroke="#3A311E" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>
+<svg id="honeycomb-ov-left" class="cl" viewBox="0 108 230 108" aria-hidden="true"><defs><linearGradient id="honeycomb-ov-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFDF4"/><stop offset="1" stop-color="#F6E6B8"/></linearGradient><linearGradient id="honeycomb-ov-pot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C98A00"/><stop offset=".45" stop-color="#F2B705"/><stop offset="1" stop-color="#9A6A00"/></linearGradient></defs>
+<g class="sway" style="--sw:6s"><path d="M30 190 Q28 178 32 170 M44 192 Q46 180 42 174" stroke="#5E7A2E" stroke-width="1.4" stroke-linecap="round" fill="none"/><g stroke="#2A1A00" stroke-width=".9"><g fill="#FFFDF6"><circle cx="32" cy="166" r="2.6"/><circle cx="35.4" cy="169" r="2.6"/><circle cx="28.6" cy="169" r="2.6"/><circle cx="32" cy="172" r="2.6"/></g><circle cx="32" cy="169" r="2.0" fill="#F2B705"/></g></g>
+<g class="sway" style="--sw:7.5s"><path d="M210 188 Q208 176 212 168" stroke="#5E7A2E" stroke-width="1.4" stroke-linecap="round" fill="none"/><g stroke="#2A1A00" stroke-width=".9"><g fill="#D6A8E8"><circle cx="212" cy="164" r="2.4"/><circle cx="215.4" cy="167" r="2.4"/><circle cx="208.6" cy="167" r="2.4"/><circle cx="212" cy="170" r="2.4"/></g><circle cx="212" cy="167" r="1.8" fill="#F2B705"/></g></g>
+<ellipse class="shadow" cx="148" cy="196" rx="18" ry="2.6" fill="#000" opacity=".4"/>
+<g stroke="#2A1A00" stroke-width="1.6" stroke-linejoin="round"><path d="M132 168 Q128 194 140 196 H156 Q168 194 164 168Z" fill="url(#honeycomb-ov-pot)"/><rect x="130" y="162" width="36" height="7" rx="3" fill="#9A6A00"/><path d="M131 164 Q140 158 148 162 Q156 158 165 164" fill="#FFCF5C"/><path d="M136 169 Q136 176 138.5 177 Q141 176 141 169" fill="#FFCF5C"/></g>
+<path d="M137 175 Q138 186 144 192" stroke="#FFF6D6" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".55"/>
+<g transform="translate(158 160) scale(1.5) rotate(28) translate(-158 -160)"><rect x="156.5" y="136" width="3" height="24" rx="1.4" fill="#B97A3A" stroke="#2A1A00" stroke-width="1.1"/><g fill="#D89A52" stroke="#2A1A00" stroke-width="1.1"><rect x="153.5" y="134" width="9" height="3.2" rx="1.4"/><rect x="154" y="130.4" width="8" height="3.2" rx="1.4"/><rect x="154.6" y="126.8" width="6.8" height="3.2" rx="1.4"/></g></g>
+<ellipse class="shadow" cx="96" cy="198" rx="16" ry="2.2" fill="#000" opacity=".4"/>
+<g class="bob"><g transform="translate(50 104) scale(0.1)"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#honeycomb-ov-body)" stroke="#2A1A00" stroke-opacity=".25" stroke-width="12"/><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="#2A1A00"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#2A1A00"/><ellipse cx="416" cy="590" rx="30" ry="16" fill="#FF9F5A" opacity=".45"/><ellipse cx="612" cy="588" rx="26" ry="15" fill="#FF9F5A" opacity=".45"/><g class="antl"><path d="M408 384 C396 310 352 270 344 236" fill="none" stroke="#2A1A00" stroke-width="18" stroke-linecap="round"/><circle cx="344" cy="236" r="32" fill="#F2B705" stroke="#2A1A00" stroke-width="13.5"/><path d="M315.2 240.8 H372.8" stroke="#2A1A00" stroke-width="11.2" stroke-linecap="round"/><circle cx="332.8" cy="223.2" r="7.0" fill="#FFF6D6"/></g><g class="antr"><path d="M532 380 C548 306 594 266 606 232" fill="none" stroke="#2A1A00" stroke-width="18" stroke-linecap="round"/><circle cx="606" cy="232" r="32" fill="#F2B705" stroke="#2A1A00" stroke-width="13.5"/><path d="M577.2 236.8 H634.8" stroke="#2A1A00" stroke-width="11.2" stroke-linecap="round"/><circle cx="594.8" cy="219.2" r="7.0" fill="#FFF6D6"/></g><path d="M300 478 C318 360 616 352 640 466" fill="none" stroke="#2A1A00" stroke-width="52" stroke-linecap="round"/><path d="M300 478 C318 360 616 352 640 466" fill="none" stroke="#F2B705" stroke-width="34" stroke-linecap="round"/><path d="M300 478 C318 360 616 352 640 466" fill="none" stroke="#2A1A00" stroke-width="11" stroke-dasharray="31 37" opacity=".55"/></g></g>
+</svg>
+<svg id="honeycomb-ov-right" class="cr" viewBox="250 108 134 108" aria-hidden="true">
+<g class="sway" style="--sw:6.8s"><path d="M352 186 Q350 174 354 166 M364 188 Q366 178 362 172" stroke="#5E7A2E" stroke-width="1.4" stroke-linecap="round" fill="none"/><g stroke="#2A1A00" stroke-width=".9"><g fill="#FFFDF6"><circle cx="354" cy="162" r="2.4"/><circle cx="357.4" cy="165" r="2.4"/><circle cx="350.6" cy="165" r="2.4"/><circle cx="354" cy="168" r="2.4"/></g><circle cx="354" cy="165" r="1.8" fill="#F2B705"/></g></g>
+<g class="sway" style="--sw:8s"><path d="M300 190 Q298 182 301 176" stroke="#5E7A2E" stroke-width="1.3" stroke-linecap="round" fill="none"/><g stroke="#2A1A00" stroke-width=".8"><g fill="#FF9F5A"><circle cx="301" cy="171" r="2"/><circle cx="304.4" cy="174" r="2"/><circle cx="297.6" cy="174" r="2"/><circle cx="301" cy="177" r="2"/></g><circle cx="301" cy="174" r="1.5" fill="#F2B705"/></g></g>
+</svg>
+<script>
+(function(){
+  var svgs = function(){ return Array.prototype.slice.call(document.querySelectorAll('svg')); };
+  var reduced = false;
+  function smil(){ svgs().forEach(function(s){ if (!s.pauseAnimations) return;
+    if (document.hidden || reduced) s.pauseAnimations(); else s.unpauseAnimations(); }); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); smil(); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced); smil();
+  });
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<!-- glow-cave always-on ambient overlay (layer: behind).
+Scene: A quiet cave roof in the upper-right corner where a few glow-worm threads hang with soft cyan lights (three of them pulse slowly), limestone rocks and little stalagmites in both bottom corners, and in the bottom-right the headlamp ghost sits by a tiny dark pool that holds the glow-worms' reflections; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives in the corners, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (a pale sunlit cave mouth: light limestone, deeper teal lights, a warm daylight wash); reducedMotion -> body.reduced (one still frame, no motion).
+     Performance: the corner pictures and glows are still; each pulsing light is its own tiny <svg>, animated with opacity only (3 loops). No filters, masks or blend modes.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>glow-cave ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--art:.6;--core:#62E0FF;--silk:#9AF4FF;--rk1:#2A231D;--rk2:#342C24;--pool:#0E1A1E}
+body.light{--art:.75;--core:#0A8FB4;--silk:#6A8A96;--rk1:#D9CFC2;--rk2:#C9BCAB;--pool:#A9CCD4}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{display:block;overflow:visible}
+#gc-am-glow{position:fixed;right:0;top:44px;width:40vw;height:36vh;background:radial-gradient(ellipse 70% 62% at 88% 0%,rgba(98,224,255,.05),rgba(98,224,255,.015) 55%,rgba(98,224,255,0) 80%)}
+body.light #gc-am-glow{background:radial-gradient(ellipse 70% 62% at 88% 0%,rgba(255,236,190,.35),rgba(255,236,190,.1) 55%,rgba(255,236,190,0) 80%)}
+#gc-am-low{position:fixed;left:0;right:0;bottom:0;height:22vh;background:linear-gradient(to top,rgba(98,224,255,.035),rgba(98,224,255,0))}
+body.light #gc-am-low{background:linear-gradient(to top,rgba(201,188,171,.22),rgba(201,188,171,0))}
+#gc-am-roof{position:fixed;right:0;top:44px;width:clamp(240px,24vw,340px);aspect-ratio:300/130;opacity:var(--art)}
+#gc-am-roof>svg{position:absolute}
+#gc-am-left{position:fixed;left:0;bottom:0;height:clamp(52px,8vh,90px);aspect-ratio:220/70;opacity:var(--art)}
+#gc-am-nook{position:fixed;right:clamp(4px,1vw,18px);bottom:0;height:clamp(96px,15vh,160px);aspect-ratio:200/130;opacity:var(--art)}
+.gc-am-tw{animation:gc-am-tw var(--t,8s) ease-in-out var(--k,0s) infinite}
+@keyframes gc-am-tw{0%,100%{opacity:1}50%{opacity:.3}}
+body.light .gc-am-gb{stroke-opacity:.5}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 120px. */
+#gc-am-left{translate:136px 0}
+</style></head>
+<body>
+<div id="gc-am-glow"></div>
+<div id="gc-am-low"></div>
+<div id="gc-am-roof"><svg style="left:0;top:0;width:100%;height:100%" viewBox="0 0 300 130" aria-hidden="true"><defs><radialGradient id="gc-am-h" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#62E0FF" stop-opacity="0.6"/><stop offset=".45" stop-color="#62E0FF" stop-opacity="0.210"/><stop offset="1" stop-color="#62E0FF" stop-opacity="0"/></radialGradient></defs>
+<path d="M0 0 H306 V12 L292 13 L284 32 L276 13 L250 11 L240 22 L232 10 L196 8 L188 34 L180 8 L150 6 L144 14 L136 6 L104 4 L98 20 L90 4 L60 2.5 L52 9 L44 2 L14 1 Q6 .6 0 0Z" fill="var(--rk1)"/>
+<path d="M28 6 V46" stroke="var(--silk)" stroke-width="1" opacity=".45"/><path d="M60 4 V80" stroke="var(--silk)" stroke-width="1" opacity=".45"/><path d="M92 8 V34" stroke="var(--silk)" stroke-width="1" opacity=".45"/><path d="M128 6 V64" stroke="var(--silk)" stroke-width="1" opacity=".45"/><path d="M170 4 V98" stroke="var(--silk)" stroke-width="1" opacity=".45"/><path d="M206 8 V40" stroke="var(--silk)" stroke-width="1" opacity=".45"/><path d="M240 6 V72" stroke="var(--silk)" stroke-width="1" opacity=".45"/><path d="M276 6 V52" stroke="var(--silk)" stroke-width="1" opacity=".45"/><circle cx="28" cy="46" r="8" fill="url(#gc-am-h)"/><circle cx="28" cy="46" r="2.2" fill="var(--core)"/><circle cx="92" cy="34" r="8" fill="url(#gc-am-h)"/><circle cx="92" cy="34" r="2.2" fill="var(--core)"/><circle cx="128" cy="64" r="8" fill="url(#gc-am-h)"/><circle cx="128" cy="64" r="2.2" fill="var(--core)"/><circle cx="206" cy="40" r="8" fill="url(#gc-am-h)"/><circle cx="206" cy="40" r="2.2" fill="var(--core)"/><circle cx="276" cy="52" r="8" fill="url(#gc-am-h)"/><circle cx="276" cy="52" r="2.2" fill="var(--core)"/></svg><svg class="gc-am-tw" style="left:16.000%;top:52.308%;width:8.000%;height:18.462%;--t:7s;--k:-1s" viewBox="48 68 24 24" aria-hidden="true"><defs><radialGradient id="gc-am-hp1" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#62E0FF" stop-opacity="0.7"/><stop offset=".45" stop-color="#62E0FF" stop-opacity="0.245"/><stop offset="1" stop-color="#62E0FF" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="80" r="11" fill="url(#gc-am-hp1)"/><circle cx="60" cy="80" r="2.6" fill="var(--core)"/></svg><svg class="gc-am-tw" style="left:52.667%;top:66.154%;width:8.000%;height:18.462%;--t:9s;--k:-4s" viewBox="158 86 24 24" aria-hidden="true"><defs><radialGradient id="gc-am-hp4" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#62E0FF" stop-opacity="0.7"/><stop offset=".45" stop-color="#62E0FF" stop-opacity="0.245"/><stop offset="1" stop-color="#62E0FF" stop-opacity="0"/></radialGradient></defs><circle cx="170" cy="98" r="11" fill="url(#gc-am-hp4)"/><circle cx="170" cy="98" r="2.6" fill="var(--core)"/></svg><svg class="gc-am-tw" style="left:76.000%;top:46.154%;width:8.000%;height:18.462%;--t:8s;--k:-6s" viewBox="228 60 24 24" aria-hidden="true"><defs><radialGradient id="gc-am-hp6" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#62E0FF" stop-opacity="0.7"/><stop offset=".45" stop-color="#62E0FF" stop-opacity="0.245"/><stop offset="1" stop-color="#62E0FF" stop-opacity="0"/></radialGradient></defs><circle cx="240" cy="72" r="11" fill="url(#gc-am-hp6)"/><circle cx="240" cy="72" r="2.6" fill="var(--core)"/></svg></div>
+<svg id="gc-am-left" viewBox="0 0 220 70" aria-hidden="true"><path d="M0 70 Q8 62 16 56 L30 46 L46 30 L66 44 L96 48 Q140 50 180 58 Q205 64 220 70Z" fill="var(--rk1)"/><path d="M40 70 L46 30 L54 70Z M120 70 L126 42 L132 70Z" fill="var(--rk2)"/><path d="M150 70 L154 52 L158 70Z" fill="var(--rk2)"/><circle cx="80" cy="58" r="1.4" fill="var(--core)" opacity=".5"/></svg>
+<svg id="gc-am-nook" viewBox="0 0 200 130" aria-hidden="true"><defs><linearGradient id="gc-am-beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF1B0" stop-opacity="0.32"/><stop offset="1" stop-color="#FFF1B0" stop-opacity="0"/></linearGradient><radialGradient id="gc-am-lampglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF1B0" stop-opacity=".55"/><stop offset="1" stop-color="#FFF1B0" stop-opacity="0"/></radialGradient></defs><path d="M0 130 Q6 116 20 106 L40 108 L70 104 Q120 100 160 104 L178 86 L190 98 L210 92 V130Z" fill="var(--rk1)"/><path d="M178 130 L178 86 L188 130Z M150 130 L156 96 L162 130Z" fill="var(--rk2)"/><ellipse cx="88" cy="118" rx="54" ry="6" fill="var(--pool)"/><circle cx="62" cy="118" r="1.3" fill="var(--core)" opacity=".55"/><circle cx="92" cy="119" r="1.3" fill="var(--core)" opacity=".55"/><circle cx="118" cy="117" r="1.3" fill="var(--core)" opacity=".55"/><ellipse cx="34" cy="108" rx="20" ry="2.4" fill="#05070E" opacity=".4"/><g transform="translate(-14 28) scale(0.096)"><path d="M586 424 L930 330 Q960 430 930 530 Z" fill="url(#gc-am-beam)"/><circle cx="566" cy="428" r="80" fill="url(#gc-am-lampglow)"/><path class="gc-am-gb" d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#0A0B10" stroke-opacity=".3" stroke-width="10" stroke-linejoin="round"/><ellipse cx="470" cy="525" rx="25" ry="40" fill="#0D1620"/><ellipse cx="557" cy="525" rx="25" ry="40" fill="#0D1620"/><circle cx="478" cy="510" r="8" fill="#FFFFFF"/><circle cx="565" cy="510" r="8" fill="#FFFFFF"/><ellipse cx="420" cy="590" rx="24" ry="13" fill="#FF9FB0" opacity=".45"/><ellipse cx="606" cy="588" rx="21" ry="12" fill="#FF9FB0" opacity=".45"/><path d="M492 598 Q514 616 536 598" fill="none" stroke="#0D1620" stroke-width="11" stroke-linecap="round"/><path d="M300 474 Q470 384 640 462" fill="none" stroke="#3E5C78" stroke-width="30" stroke-linecap="round"/><path d="M300 474 Q470 384 640 462" fill="none" stroke="#6E8EAE" stroke-width="8" stroke-linecap="round" opacity=".6"/><rect x="512" y="396" width="34" height="60" rx="10" fill="#3E5C78"/><circle cx="566" cy="428" r="44" fill="#F2C94C" stroke="#7A5C14" stroke-width="10"/><circle cx="566" cy="428" r="25" fill="#FFF6CC"/><circle cx="557" cy="419" r="8" fill="#FFFFFF"/></g></svg>
+<script>
+(function(){
+  var svgs = function(){ return Array.prototype.slice.call(document.querySelectorAll('svg')); };
+  var reduced = false;
+  function smil(){ svgs().forEach(function(s){ if (!s.pauseAnimations) return;
+    if (document.hidden || reduced) s.pauseAnimations(); else s.unpauseAnimations(); }); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); smil(); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced); smil();
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

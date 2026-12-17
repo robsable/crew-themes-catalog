@@ -1,0 +1,174 @@
+<!doctype html>
+<!-- stargazer idle-scene overlay.
+     Scene: a little violet hill rises in the bottom-left corner (~3 s), the tripod legs draw in, the telescope swings up
+     onto its mount, then the night-cap ghost floats up behind the eyepiece (~12 s). After that it loops gently: the ghost
+     bobs and blinks, the night-cap pompom sways, the telescope slowly scans the sky, its gold lens ring glints and the
+     cap star twinkles. Stars, constellation lines and shooting stars are NOT drawn here (the stars / constell / shooting
+     overlays already do that), and there is no veil (constell already dims the window).
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (lighter hill tints for the light background); reducedMotion -> body.reduced (one finished still frame).
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network, no sound. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>stargazer idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+svg{position:fixed;display:block;overflow:hidden}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+
+#stargazer-ov-hill{left:0;bottom:0;height:clamp(220px,42vh,460px);aspect-ratio:156/112}
+.stargazer-ov-rim{stroke:#B9A6FF}
+body.light .stargazer-ov-rim{stroke:#5A43C9}
+body.light #stargazer-ov-hill-g0{stop-color:#CFC4F7}
+body.light #stargazer-ov-hill-g1{stop-color:#ECE8FB}
+body.light .stargazer-ov-dot{fill:#5A43C9}
+body.light .stargazer-ov-out{stroke-opacity:.32}
+body.light .stargazer-ov-leg{stroke:#7A7CA8}
+
+/* build-up */
+.stargazer-ov-rise{animation:stargazer-ov-rise 3.5s cubic-bezier(.2,.7,.3,1) .3s both}
+@keyframes stargazer-ov-rise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.stargazer-ov-draw{stroke-dasharray:1 1.02;animation:stargazer-ov-draw 2.6s ease-out var(--del) both}
+@keyframes stargazer-ov-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.stargazer-ov-mount{animation:stargazer-ov-mount 3s cubic-bezier(.3,1.4,.5,1) 6s both}
+@keyframes stargazer-ov-mount{from{transform:rotate(30deg);opacity:0}25%{opacity:1}to{transform:none;opacity:1}}
+.stargazer-ov-pop{animation:stargazer-ov-pop 1.2s ease-out var(--del) both}
+@keyframes stargazer-ov-pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.stargazer-ov-arrive{animation:stargazer-ov-arrive 4.5s cubic-bezier(.25,.8,.35,1) 9s both}
+@keyframes stargazer-ov-arrive{from{transform:translateY(34px);opacity:0}40%{opacity:1}to{transform:none;opacity:1}}
+
+/* loops */
+.stargazer-ov-bob{animation:stargazer-ov-bob 4s ease-in-out 14s infinite}
+@keyframes stargazer-ov-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.stargazer-ov-blink{transform-box:fill-box;transform-origin:center;animation:stargazer-ov-blink 6.5s ease-in-out 15s infinite}
+@keyframes stargazer-ov-blink{0%,90%,100%{transform:scaleY(1)}93%{transform:scaleY(.1)}96%{transform:scaleY(1)}}
+.stargazer-ov-pom{transform-box:fill-box;transform-origin:85% 15%;animation:stargazer-ov-pom 5s ease-in-out 14s infinite}
+@keyframes stargazer-ov-pom{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}70%{transform:rotate(6deg)}}
+.stargazer-ov-scan{animation:stargazer-ov-scan 16s ease-in-out 12s infinite}
+@keyframes stargazer-ov-scan{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}45%{transform:rotate(-4deg)}75%{transform:rotate(2.5deg)}}
+.stargazer-ov-glint{animation:stargazer-ov-glint 4s ease-in-out 12s infinite}
+@keyframes stargazer-ov-glint{0%,100%{opacity:.9}50%{opacity:.35}}
+.stargazer-ov-spark{transform-box:fill-box;transform-origin:center;animation:stargazer-ov-spark 3.2s ease-in-out 13s infinite}
+@keyframes stargazer-ov-spark{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.8);opacity:.6}}
+.stargazer-ov-tw{animation:stargazer-ov-tw var(--d) ease-in-out var(--del) infinite}
+@keyframes stargazer-ov-tw{0%,100%{opacity:.5}50%{opacity:.12}}
+</style></head>
+<body>
+<svg id="stargazer-ov-hill" viewBox="-4 104 156 112" aria-hidden="true"><defs>
+<linearGradient id="stargazer-ov-hillg" x1="0" y1="0" x2="0" y2="1"><stop id="stargazer-ov-hill-g0" offset="0" stop-color="#2A2560"/><stop id="stargazer-ov-hill-g1" offset="1" stop-color="#0B0C22"/></linearGradient>
+<linearGradient id="stargazer-ov-tube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCD2FF"/><stop offset=".45" stop-color="#B9A6FF"/><stop offset="1" stop-color="#6E5AD0"/></linearGradient>
+<linearGradient id="stargazer-ov-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9C86F5"/><stop offset="1" stop-color="#5A43C9"/></linearGradient>
+<linearGradient id="stargazer-ov-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DAD3F5"/></linearGradient>
+</defs>
+<!-- hill -->
+<g class="stargazer-ov-rise">
+<path d="M-4 216 V176 Q30 158 74 162 Q112 166 136 192 Q144 202 150 216Z" fill="url(#stargazer-ov-hillg)"/>
+<path d="M-4 176 Q30 158 74 162 Q112 166 136 192 Q144 202 150 216" fill="none" class="stargazer-ov-rim" stroke-width="1.2" opacity=".45"/>
+<g class="stargazer-ov-dot" fill="#B9A6FF"><circle cx="110" cy="178" r="1" class="stargazer-ov-tw" style="--d:5s;--del:4s"/><circle cx="18" cy="190" r=".8" class="stargazer-ov-tw" style="--d:7s;--del:5s"/><circle cx="62" cy="184" r=".7" class="stargazer-ov-tw" style="--d:6s;--del:6s"/></g>
+</g>
+<!-- tripod -->
+<g class="stargazer-ov-leg" stroke="#9597C2" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M86 140 L76 166" pathLength="1" class="stargazer-ov-draw" style="--del:3s"/><path d="M86 140 L98 168" pathLength="1" class="stargazer-ov-draw" style="--del:3.4s"/></g>
+<path d="M86 140 L88 168" stroke="#575A85" stroke-width="2" stroke-linecap="round" fill="none" pathLength="1" class="stargazer-ov-draw" style="--del:3.8s"/>
+<!-- night-cap ghost (accessory exactly as hero-ghost.svg) -->
+<g class="stargazer-ov-arrive"><g class="stargazer-ov-bob"><g transform="translate(14.78 107.66) scale(0.07)">
+<path class="stargazer-ov-out" d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#stargazer-ov-body)" stroke="#070818" stroke-opacity=".2" stroke-width="12"/>
+<g class="stargazer-ov-blink" fill="#070818"><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z"/></g>
+<g stroke="#070818" stroke-opacity=".3" stroke-width="10" stroke-linejoin="round">
+<path d="M232 352 C300 250 430 238 520 300 C580 330 630 370 642 424 L298 428 C300 400 290 380 262 366 Z" fill="url(#stargazer-ov-cap)"/>
+<path d="M300 300 Q360 262 430 262" fill="none" stroke="#DCD2FF" stroke-opacity=".6" stroke-width="12" stroke-linecap="round"/>
+<path class="stargazer-ov-spark" d="M500 340 l9 20 l22 3 l-16 15 l4 22 l-19 -11 l-19 11 l4 -22 l-16 -15 l22 -3z" fill="#F2D27A" stroke="none"/>
+<rect x="278" y="400" width="386" height="58" rx="28" fill="#DCD2FF"/>
+<g class="stargazer-ov-pom"><circle cx="234" cy="360" r="38" fill="#F2D27A"/><circle cx="222" cy="348" r="12" fill="#FFF6DA" opacity=".8" stroke="none"/></g>
+</g>
+</g></g></g>
+<!-- telescope -->
+<g class="stargazer-ov-mount" style="transform-origin:86px 140.5px"><g class="stargazer-ov-scan" style="transform-origin:86px 140.5px">
+<g transform="translate(74 140) rotate(-34)"><rect x="-3" y="-2.6" width="6" height="5.2" rx="1.4" fill="#7B67D9"/><rect x="2" y="-4.8" width="30" height="9.6" rx="3" fill="url(#stargazer-ov-tube)"/><rect x="30" y="-6.6" width="8" height="13.2" rx="2.4" fill="url(#stargazer-ov-tube)"/><rect class="stargazer-ov-glint" x="37" y="-5.4" width="2" height="10.8" rx="1" fill="#F2D27A" opacity=".9"/><rect x="14" y="-4.8" width="2.8" height="9.6" fill="#F2D27A"/><path d="M4 -3.2 H28" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity=".5"/></g>
+</g></g>
+<circle cx="86" cy="140.5" r="2.8" fill="#F2D27A" class="stargazer-ov-pop" style="--del:5.6s;transform-origin:86px 140.5px"/>
+</svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

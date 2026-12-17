@@ -1,0 +1,184 @@
+<!doctype html>
+<!-- monsoon idle-scene overlay.
+     Scene: monsoon. A warm rain puddle in a green courtyard: the puddle fills ring by ring between two big banana leaves, lily pads float up, the ghost drifts in under a leaf umbrella, a paper boat sails in from the left and drifts across, a lotus opens petal by petal, a frog hops onto a lily pad and blinks, and a few drops land on the water only, leaving ripple rings.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Builds up over ~35 s: veil and soft green dusk, far foliage and the bank, the corner banana leaves, the puddle ring by ring,
+       lily pads, the ghost under its leaf umbrella, the paper boat sailing in (16-28 s), the lotus petals (20-27 s), the frog's hop
+       onto its pad (27 s), then the drops (30 s on).
+     Rests with: 1 boat drift, 1 frog (an occasional hop and a blink), 8 drops and 3 ripple rings on the water.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (a rinsed pale-green courtyard, pale blue water, lighter veil); reducedMotion -> body.reduced (one finished still frame).
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network.
+     Power: the backdrop is one big <svg> that only fades and grows in once and then never changes (its one-shot animations
+       are dropped once done); each moving thing is its own small <svg> on top (boat, frog, 8 drops, 3 ripples), moved with
+       transform and opacity only. No filters, masks or blend modes. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>monsoon idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+#monsoon-ov-veil{position:fixed;inset:0;background:rgba(8,20,15,.38);animation:monsoon-ov-in 3s ease-out both}
+body.light #monsoon-ov-veil{background:rgba(225,238,228,.22)}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+body.built #monsoon-ov-art *,body.built #monsoon-ov-veil{animation:none!important}
+#monsoon-ov-clip{position:fixed;left:0;right:0;top:44px;bottom:0;overflow:hidden}
+#monsoon-ov-stage{--w:max(100vw,calc((100vh - 44px) * 16 / 9));position:absolute;left:calc((100vw - var(--w)) / 2);bottom:0;width:var(--w);height:calc(var(--w) * 9 / 16)}
+#monsoon-ov-art{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:hidden}
+.monsoon-ov-lt{display:none}body.light .monsoon-ov-lt{display:inline}body.light .monsoon-ov-dk{display:none}
+.monsoon-ov-far{fill:#172C24}body.light .monsoon-ov-far{fill:#C9DDCD}
+.monsoon-ov-gnd{fill:#13271F}body.light .monsoon-ov-gnd{fill:#D3E4D6}
+.monsoon-ov-w0{fill:#1A4452}body.light .monsoon-ov-w0{fill:#8DBFCB}
+.monsoon-ov-w1{fill:#24586A}body.light .monsoon-ov-w1{fill:#A2CDD7}
+.monsoon-ov-w1s{stroke:#24586A}body.light .monsoon-ov-w1s{stroke:#A2CDD7}
+.monsoon-ov-w2{fill:#2C6D82}body.light .monsoon-ov-w2{fill:#B6DAE2}
+.monsoon-ov-w3{fill:#3C8A9C}body.light .monsoon-ov-w3{fill:#E2F2F4}
+.monsoon-ov-l1{fill:#3E8C5E}body.light .monsoon-ov-l1{fill:#6BAF7C}
+.monsoon-ov-l2{fill:#2E6E4A}body.light .monsoon-ov-l2{fill:#4E9463}
+.monsoon-ov-rib{stroke:#1E4E35}body.light .monsoon-ov-rib{stroke:#3E7A50}
+.monsoon-ov-stem{stroke:#2E6E4A}body.light .monsoon-ov-stem{stroke:#3E7A50}
+.monsoon-ov-pad{fill:#357A52}body.light .monsoon-ov-pad{fill:#5FA373}
+.monsoon-ov-pad2{fill:#3E8C5E}body.light .monsoon-ov-pad2{fill:#6BAF7C}
+.monsoon-ov-ring{stroke:#9DBAAB}body.light .monsoon-ov-ring{stroke:#4C6457}
+.monsoon-ov-drip{fill:#9DBAAB}body.light .monsoon-ov-drip{fill:#6E9AAE}
+.monsoon-ov-dline{stroke:#B8D2C4}body.light .monsoon-ov-dline{stroke:#4C6457}
+.monsoon-ov-in{animation:monsoon-ov-in 3s ease-out var(--d,0s) both}
+@keyframes monsoon-ov-in{from{opacity:0}to{opacity:1}}
+.monsoon-ov-grow{transform-box:fill-box;transform-origin:50% 100%;animation:monsoon-ov-grow 4s cubic-bezier(.2,.8,.3,1) var(--d,0s) both}
+@keyframes monsoon-ov-grow{from{opacity:0;transform:scale(.6)}30%{opacity:1}to{opacity:1;transform:scale(1)}}
+.monsoon-ov-spread{transform-box:fill-box;transform-origin:50% 50%;animation:monsoon-ov-spread 2.6s cubic-bezier(.2,.8,.3,1) var(--d,0s) both}
+@keyframes monsoon-ov-spread{from{opacity:0;transform:scale(.08,.2)}25%{opacity:1}to{opacity:1;transform:scale(1)}}
+.monsoon-ov-pop{transform-box:fill-box;transform-origin:50% 100%;animation:monsoon-ov-pop 1.4s cubic-bezier(.3,1.4,.6,1) var(--d,0s) both}
+@keyframes monsoon-ov-pop{from{opacity:0;transform:scale(.15)}to{opacity:1;transform:scale(1)}}
+.monsoon-ov-settle{animation:monsoon-ov-settle 3.4s cubic-bezier(.2,.8,.3,1) var(--d,0s) both}
+@keyframes monsoon-ov-settle{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:translateY(0)}}
+.monsoon-ov-part{position:absolute;display:block;overflow:visible;will-change:transform,opacity}
+.monsoon-ov-part svg{display:block;width:100%;height:100%;overflow:visible}
+.monsoon-ov-sail{animation:monsoon-ov-sail 12s cubic-bezier(.25,.7,.35,1) var(--d,0s) both}
+@keyframes monsoon-ov-sail{from{opacity:0;transform:translateX(-62vw)}6%{opacity:1}to{opacity:1;transform:translateX(0)}}
+.monsoon-ov-drift{animation:monsoon-ov-drift 14s ease-in-out var(--d,0s) infinite alternate backwards}
+@keyframes monsoon-ov-drift{from{transform:translate(0,0) rotate(0deg)}50%{transform:translate(16%,2%) rotate(2deg)}to{transform:translate(34%,0) rotate(-1.5deg)}}
+.monsoon-ov-hopin{animation:monsoon-ov-hopin 2.2s cubic-bezier(.4,0,.4,1) var(--d,0s) both}
+@keyframes monsoon-ov-hopin{0%{opacity:0;transform:translate(-150%,-40%)}15%{opacity:1}50%{transform:translate(-75%,-120%)}100%{opacity:1;transform:translate(0,0)}}
+.monsoon-ov-hop{animation:monsoon-ov-hop 9s ease-in-out var(--d,0s) infinite}
+@keyframes monsoon-ov-hop{0%,82%{transform:translateY(0)}88%{transform:translateY(-36%)}94%,100%{transform:translateY(0)}}
+.monsoon-ov-blink{opacity:0;animation:monsoon-ov-blink 5s linear var(--d,0s) infinite}
+@keyframes monsoon-ov-blink{0%,90%,100%{opacity:0}93%,96%{opacity:1}}
+.monsoon-ov-drop{opacity:0;animation:monsoon-ov-drop var(--t,4s) linear var(--d,0s) infinite backwards}
+@keyframes monsoon-ov-drop{0%{opacity:0;transform:translateY(0)}6%{opacity:.85}30%{opacity:.85;transform:translateY(542%)}31%,100%{opacity:0;transform:translateY(542%)}}
+.monsoon-ov-rip{opacity:0;animation:monsoon-ov-rip var(--t,4s) ease-out var(--d,0s) infinite backwards}
+@keyframes monsoon-ov-rip{0%,30%{opacity:0;transform:scale(.3)}33%{opacity:.9;transform:scale(.45)}75%,100%{opacity:0;transform:scale(1.2)}}
+</style></head>
+<body>
+<div id="monsoon-ov-veil"></div>
+<div id="monsoon-ov-clip"><div id="monsoon-ov-stage">
+<svg id="monsoon-ov-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="monsoon-ov-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10201A" stop-opacity="0"/><stop offset=".42" stop-color="#10201A" stop-opacity=".5"/><stop offset="1" stop-color="#10201A" stop-opacity=".94"/></linearGradient><linearGradient id="monsoon-ov-skyl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1F6F0" stop-opacity="0"/><stop offset=".45" stop-color="#E4EFE6" stop-opacity=".55"/><stop offset="1" stop-color="#DCEADF" stop-opacity=".95"/></linearGradient><linearGradient id="monsoon-ov-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4F0E8"/></linearGradient></defs><g class="monsoon-ov-in" style="--d:.3s"><rect class="monsoon-ov-dk" width="1600" height="900" fill="url(#monsoon-ov-sky)"/><rect class="monsoon-ov-lt" width="1600" height="900" fill="url(#monsoon-ov-skyl)"/></g><path class="monsoon-ov-in monsoon-ov-far" style="--d:2s" d="M0 650 Q70 560 170 600 Q250 520 350 584 Q450 528 560 592 Q680 536 790 600 Q900 528 1020 590 Q1140 536 1250 598 Q1360 528 1460 588 Q1540 556 1600 574 V900 H0Z"/><path class="monsoon-ov-in monsoon-ov-gnd" style="--d:3.5s" d="M0 712 Q400 680 800 690 Q1200 680 1600 712 V900 H0Z"/><g class="monsoon-ov-grow" style="--d:4.5s"><path class="monsoon-ov-l2" d="M0 900 V300 Q150 440 196 900Z"/><path class="monsoon-ov-rib" d="M0 300 Q120 520 150 900" fill="none" stroke-width="5"/><path class="monsoon-ov-l1" d="M0 420 Q180 410 300 650 Q160 610 0 572Z"/><path class="monsoon-ov-rib" d="M0 470 Q170 500 300 650" fill="none" stroke-width="4"/></g><g class="monsoon-ov-grow" style="--d:5.5s"><path class="monsoon-ov-l2" d="M1600 900 V260 Q1440 430 1394 900Z"/><path class="monsoon-ov-rib" d="M1600 260 Q1470 500 1440 900" fill="none" stroke-width="5"/><path class="monsoon-ov-l1" d="M1600 396 Q1410 400 1296 630 Q1446 594 1600 548Z"/><path class="monsoon-ov-rib" d="M1600 450 Q1420 480 1296 630" fill="none" stroke-width="4"/></g><ellipse class="monsoon-ov-spread monsoon-ov-w0" style="--d:7s" cx="820" cy="776" rx="600" ry="80"/><ellipse class="monsoon-ov-spread monsoon-ov-w1" style="--d:8.6s" cx="820" cy="774" rx="562" ry="68"/><ellipse class="monsoon-ov-spread monsoon-ov-w2" style="--d:10.2s" cx="820" cy="770" rx="504" ry="54"/><ellipse class="monsoon-ov-spread monsoon-ov-w3" style="--d:11.6s" cx="760" cy="760" rx="300" ry="20" opacity=".5"/><g class="monsoon-ov-in monsoon-ov-ring" style="--d:12.5s" fill="none" stroke-width="2.4" opacity=".55"><ellipse cx="660" cy="800" rx="22" ry="5"/><ellipse cx="1000" cy="812" rx="26" ry="6"/><ellipse cx="1030" cy="742" rx="15" ry="3.5"/></g><g class="monsoon-ov-pop" style="--d:13.0s"><ellipse class="monsoon-ov-pad" cx="585" cy="780" rx="54" ry="12"/><path class="monsoon-ov-w1s" d="M585 780 l46 -5.4" stroke-width="3" fill="none"/></g><g class="monsoon-ov-pop" style="--d:13.5s"><ellipse class="monsoon-ov-pad2" cx="1140" cy="764" rx="66" ry="15"/><path class="monsoon-ov-w1s" d="M1140 764 l56 -6.8" stroke-width="3" fill="none"/></g><g class="monsoon-ov-pop" style="--d:14.0s"><ellipse class="monsoon-ov-pad" cx="1228" cy="786" rx="42" ry="9"/><path class="monsoon-ov-w1s" d="M1228 786 l36 -4.0" stroke-width="3" fill="none"/></g><g class="monsoon-ov-pop" style="--d:14.5s"><ellipse class="monsoon-ov-pad2" cx="720" cy="818" rx="32" ry="7"/><path class="monsoon-ov-w1s" d="M720 818 l27 -3.1" stroke-width="3" fill="none"/></g><g class="monsoon-ov-settle" style="--d:15s"><ellipse cx="448" cy="790" rx="50" ry="8" fill="#000" opacity=".25"/><path class="monsoon-ov-stem" d="M459 598 Q468 650 482 706" fill="none" stroke-width="7" stroke-linecap="round"/><g transform="translate(369 597) scale(0.17)"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#monsoon-ov-body)" stroke="#0A1410" stroke-opacity=".45" stroke-width="12" stroke-linejoin="round"/><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04Z" fill="#13251C"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04Z" fill="#13251C"/><circle cx="477" cy="504" r="9" fill="#FFFFFF"/><circle cx="564" cy="504" r="9" fill="#FFFFFF"/><ellipse cx="420" cy="598" rx="24" ry="14" fill="#FF9AAE" opacity=".45"/><ellipse cx="602" cy="598" rx="22" ry="13" fill="#FF9AAE" opacity=".45"/></g><ellipse cx="482" cy="706" rx="9" ry="7" fill="#FFFFFF" stroke="#0A1410" stroke-opacity=".3" stroke-width="2"/><path class="monsoon-ov-l1" d="M314 640 Q452 544 604 640 Q572 624 540 630 Q500 614 460 626 Q420 614 380 630 Q348 624 314 640Z"/><path class="monsoon-ov-rib" d="M459 598 Q460 590 459 572" fill="none" stroke-width="4"/><path class="monsoon-ov-rib" d="M459 590 L380 628 M459 590 L540 628 M459 590 L420 620 M459 590 L500 620" fill="none" stroke-width="2.2" opacity=".7"/><g class="monsoon-ov-drip"><circle cx="318" cy="652" r="3.4"/><circle cx="600" cy="654" r="3.4"/><circle cx="380" cy="642" r="2.6"/></g></g><g transform="translate(1140 758)"><g class="monsoon-ov-pop" style="--d:24s"><path fill="#D9669A" d="M-62 -6c26-6 46 0 62 6-24 12-50 10-62-6Z"/></g><g class="monsoon-ov-pop" style="--d:25.2s"><path fill="#D9669A" d="M62 -6c-26-6-46 0-62 6 24 12 50 10 62-6Z"/></g><g class="monsoon-ov-pop" style="--d:20s"><path fill="#F7A0C4" d="M0 -66c16 22 16 50 0 66-16-16-16-44 0-66Z"/></g><g class="monsoon-ov-pop" style="--d:21.6s"><path fill="#E77FAE" d="M-48 -32c26 0 40 18 48 32-26 8-48-6-48-32Z"/></g><g class="monsoon-ov-pop" style="--d:22.8s"><path fill="#E77FAE" d="M48 -32c-26 0-40 18-48 32 26 8 48-6 48-32Z"/></g><g class="monsoon-ov-pop" style="--d:26.4s"><ellipse fill="#F2C46D" cx="0" cy="-4" rx="10" ry="5"/></g></g></svg>
+<div class="monsoon-ov-part monsoon-ov-sail" style="left:47.688%;top:77.685%;width:7.125%;height:8.778%;--d:16s"><svg class="monsoon-ov-drift" style="--d:28s" viewBox="-52 -46 104 72" aria-hidden="true"><path d="M-34 23 H34" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".25"/><path d="M-44 0 H44 L32 18 H-32Z" fill="#FFF6FA" stroke="#A8235F" stroke-opacity=".55" stroke-width="2.4" stroke-linejoin="round"/><path d="M-36 9 H36" stroke="#F7A0C4" stroke-width="2.4" stroke-linecap="round" opacity=".7"/><path d="M0 -42 V0 H32Z" fill="#F7A0C4" stroke="#A8235F" stroke-opacity=".55" stroke-width="2.4" stroke-linejoin="round"/><path d="M0 -42 V0 H-28Z" fill="#E8F2EC" stroke="#A8235F" stroke-opacity=".55" stroke-width="2.4" stroke-linejoin="round"/></svg></div>
+<div class="monsoon-ov-part monsoon-ov-hopin" style="left:34.500%;top:81.178%;width:4.125%;height:5.622%;--d:27s"><svg class="monsoon-ov-hop" style="--d:33s" viewBox="-30 -26 60 46" aria-hidden="true"><ellipse cx="-16" cy="13" rx="10" ry="5" fill="#4FA060"/><ellipse cx="16" cy="13" rx="10" ry="5" fill="#4FA060"/><ellipse cx="0" cy="6" rx="20" ry="13" fill="#5FB36F"/><ellipse cx="0" cy="10" rx="12" ry="7" fill="#A9DDA8"/><ellipse cx="-7" cy="17" rx="4" ry="2.4" fill="#4FA060"/><ellipse cx="7" cy="17" rx="4" ry="2.4" fill="#4FA060"/><circle cx="-9" cy="-7" r="7" fill="#5FB36F"/><circle cx="9" cy="-7" r="7" fill="#5FB36F"/><circle cx="-9" cy="-7" r="3.2" fill="#13251C"/><circle cx="9" cy="-7" r="3.2" fill="#13251C"/><circle cx="-8" cy="-8.4" r="1.1" fill="#FFFFFF"/><circle cx="10" cy="-8.4" r="1.1" fill="#FFFFFF"/><g class="monsoon-ov-blink" style="--d:30s"><circle cx="-9" cy="-7" r="4.4" fill="#5FB36F"/><circle cx="9" cy="-7" r="4.4" fill="#5FB36F"/></g><path d="M-7 2 Q0 6 7 2" fill="none" stroke="#2E6E4A" stroke-width="1.6" stroke-linecap="round"/><circle cx="-12" cy="3" r="2" fill="#F7A0C4" opacity=".6"/><circle cx="12" cy="3" r="2" fill="#F7A0C4" opacity=".6"/></svg></div>
+<svg class="monsoon-ov-part monsoon-ov-drop" style="left:39.844%;top:70.000%;width:0.312%;height:2.667%;--t:3.8s;--d:30.00s" viewBox="0 0 4 20" aria-hidden="true"><path class="monsoon-ov-dline" d="M3 1 L1 19" stroke-width="1.8" stroke-linecap="round"/></svg>
+<svg class="monsoon-ov-part monsoon-ov-rip" style="left:38.500%;top:86.444%;width:3.000%;height:1.333%;--t:3.8s;--d:30.00s" viewBox="-24 -6 48 12" aria-hidden="true"><ellipse class="monsoon-ov-dline" cx="0" cy="0" rx="22" ry="5" fill="none" stroke-width="2"/></svg>
+<svg class="monsoon-ov-part monsoon-ov-drop" style="left:43.594%;top:66.222%;width:0.312%;height:2.667%;--t:4.6s;--d:30.55s" viewBox="0 0 4 20" aria-hidden="true"><path class="monsoon-ov-dline" d="M3 1 L1 19" stroke-width="1.8" stroke-linecap="round"/></svg>
+<svg class="monsoon-ov-part monsoon-ov-drop" style="left:59.219%;top:68.667%;width:0.312%;height:2.667%;--t:4.2s;--d:31.10s" viewBox="0 0 4 20" aria-hidden="true"><path class="monsoon-ov-dline" d="M3 1 L1 19" stroke-width="1.8" stroke-linecap="round"/></svg>
+<svg class="monsoon-ov-part monsoon-ov-drop" style="left:62.969%;top:72.444%;width:0.312%;height:2.667%;--t:5.0s;--d:31.65s" viewBox="0 0 4 20" aria-hidden="true"><path class="monsoon-ov-dline" d="M3 1 L1 19" stroke-width="1.8" stroke-linecap="round"/></svg>
+<svg class="monsoon-ov-part monsoon-ov-rip" style="left:61.625%;top:88.889%;width:3.000%;height:1.333%;--t:5.0s;--d:31.65s" viewBox="-24 -6 48 12" aria-hidden="true"><ellipse class="monsoon-ov-dline" cx="0" cy="0" rx="22" ry="5" fill="none" stroke-width="2"/></svg>
+<svg class="monsoon-ov-part monsoon-ov-drop" style="left:66.719%;top:66.444%;width:0.312%;height:2.667%;--t:3.6s;--d:32.20s" viewBox="0 0 4 20" aria-hidden="true"><path class="monsoon-ov-dline" d="M3 1 L1 19" stroke-width="1.8" stroke-linecap="round"/></svg>
+<svg class="monsoon-ov-part monsoon-ov-drop" style="left:38.844%;top:73.333%;width:0.312%;height:2.667%;--t:4.8s;--d:32.75s" viewBox="0 0 4 20" aria-hidden="true"><path class="monsoon-ov-dline" d="M3 1 L1 19" stroke-width="1.8" stroke-linecap="round"/></svg>
+<svg class="monsoon-ov-part monsoon-ov-drop" style="left:61.406%;top:65.333%;width:0.312%;height:2.667%;--t:4.4s;--d:33.30s" viewBox="0 0 4 20" aria-hidden="true"><path class="monsoon-ov-dline" d="M3 1 L1 19" stroke-width="1.8" stroke-linecap="round"/></svg>
+<svg class="monsoon-ov-part monsoon-ov-rip" style="left:60.062%;top:81.778%;width:3.000%;height:1.333%;--t:4.4s;--d:33.30s" viewBox="-24 -6 48 12" aria-hidden="true"><ellipse class="monsoon-ov-dline" cx="0" cy="0" rx="22" ry="5" fill="none" stroke-width="2"/></svg>
+<svg class="monsoon-ov-part monsoon-ov-drop" style="left:65.219%;top:74.889%;width:0.312%;height:2.667%;--t:5.2s;--d:33.85s" viewBox="0 0 4 20" aria-hidden="true"><path class="monsoon-ov-dline" d="M3 1 L1 19" stroke-width="1.8" stroke-linecap="round"/></svg>
+</div></div>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+  // Once the build-up has finished, drop its one-shot animations (their resting styles are the finished frame), so
+  // nothing in the big backdrop is touched again: only the small parts keep moving.
+  var art = document.getElementById('monsoon-ov-art'), veil = document.getElementById('monsoon-ov-veil');
+  var done = setInterval(function(){
+    var as = document.getAnimations().filter(function(a){ var t = a.effect && a.effect.target;
+      return t && (t === veil || art.contains(t)); });
+    if (!as.length) return;
+    for (var i = 0; i < as.length; i++){ var ct = as[i].effect.getComputedTiming();
+      if ((as[i].currentTime || 0) < ct.endTime) return; }
+    document.body.classList.add('built'); clearInterval(done);
+  }, 2000);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<!-- nashville always-on ambient overlay (layer: behind).
+Scene: In the bottom-left corner the ghost in pink cowboy boots fiddles beside a glowing street lamp as little music notes float up; in the bottom-right a cluster of small neon signs (star, boot, note, guitar) glows and flickers now and then; a few soft stars twinkle in the upper-right corner below the top bar.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives in the bottom corners and the upper-right corner, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (a little more glow, lavender stars); reducedMotion -> body.reduced (one still frame, no motion).
+     CSS animation only (transform and opacity: neon flicker, note float, star twinkle, ghost bob); the script only handles messages and pausing.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>nashville ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--g1:255,108,156;--g2:255,196,107;--g3:184,166,255;--ga:.08;--art:.72}
+body.light{--g1:255,108,156;--g2:255,196,107;--g3:184,166,255;--ga:.12;--art:.82}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+.nashville-am-warm{position:fixed;bottom:0;width:36vw;height:28vh}
+.nashville-am-warm.nashville-am-l{left:0;background:radial-gradient(ellipse 80% 70% at 0% 100%,rgba(var(--g1),var(--ga)),rgba(var(--g1),0) 75%)}
+.nashville-am-warm.nashville-am-r{right:0;background:radial-gradient(ellipse 80% 70% at 100% 100%,rgba(var(--g2),var(--ga)),rgba(var(--g2),0) 75%)}
+.nashville-am-corner{position:fixed;right:0;top:42px;width:34vw;height:30vh;background:radial-gradient(ellipse 70% 60% at 100% 0%,rgba(var(--g3),calc(var(--ga) * .7)),rgba(var(--g3),0));-webkit-mask-image:linear-gradient(to bottom,transparent,#000 36px);mask-image:linear-gradient(to bottom,transparent,#000 36px)}
+.nashville-am-bob{animation:nashville-am-bob 7s ease-in-out infinite}
+@keyframes nashville-am-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.nashville-am-puff{transform-box:fill-box;transform-origin:50% 100%;opacity:0;animation:nashville-am-puff 4s ease-out infinite}
+@keyframes nashville-am-puff{0%{opacity:0;transform:translate(var(--a),var(--b)) scale(.7)}30%{opacity:.7}70%{opacity:.45}100%{opacity:0;transform:translate(var(--c),var(--d)) scale(1.25)}}
+.nashville-am-tw{animation:nashville-am-tw var(--t,6s) ease-in-out var(--d0,0s) infinite}
+@keyframes nashville-am-tw{0%,100%{opacity:1}50%{opacity:.25}}
+body.reduced .nashville-am-puff{opacity:.5}
+
+#nashville-am-bl{left:clamp(4px,1vw,16px);bottom:4px;height:clamp(78px,13vh,128px);aspect-ratio:136/98;opacity:var(--art)}
+.nashville-am-sg{width:clamp(30px,4.6vh,46px);height:clamp(30px,4.6vh,46px);opacity:var(--art)}
+#nashville-am-s1{right:clamp(110px,15vh,150px);bottom:clamp(40px,7vh,64px)}
+#nashville-am-s2{right:clamp(62px,9vh,92px);bottom:clamp(14px,2.4vh,24px)}
+#nashville-am-s3{right:clamp(14px,2.6vh,26px);bottom:clamp(50px,8.4vh,78px)}
+#nashville-am-s4{right:clamp(150px,21vh,206px);bottom:clamp(8px,1.4vh,14px)}
+.nashville-am-neon{animation:nashville-am-neon var(--t) linear var(--d0) infinite}
+@keyframes nashville-am-neon{0%,86%,100%{opacity:1}88%{opacity:.3}90%{opacity:.9}92%{opacity:.45}94%{opacity:1}}
+.nashville-am-note{opacity:0;animation:nashville-am-note 7s ease-out var(--d0) infinite}
+@keyframes nashville-am-note{0%{opacity:0;transform:translate(0,4px)}25%{opacity:.9}75%{opacity:.7}100%{opacity:0;transform:translate(8px,-26px)}}
+body.reduced .nashville-am-note{opacity:.8}
+#nashville-am-ur{right:clamp(16px,3vw,48px);top:52px;width:clamp(160px,18vw,260px);aspect-ratio:100/46;opacity:var(--art)}
+body.light #nashville-am-ur circle{fill:#B8A6FF}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#nashville-am-bl{translate:126px 0}
+</style></head>
+<body>
+<div class="nashville-am-warm nashville-am-l"></div><div class="nashville-am-warm nashville-am-r"></div><div class="nashville-am-corner"></div>
+<svg width="0" height="0" style="position:fixed" aria-hidden="true"><defs>    <radialGradient id="nashville-am-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFC46B" stop-opacity=".45"/><stop offset="1" stop-color="#FFC46B" stop-opacity="0"/></radialGradient>
+ <radialGradient id="nashville-am-halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF6C9C" stop-opacity=".22"/><stop offset="1" stop-color="#FF6C9C" stop-opacity="0"/></radialGradient></defs></svg>
+<svg id="nashville-am-bl" viewBox="14 104 136 98" aria-hidden="true">  <circle cx="36" cy="128" r="18" fill="url(#nashville-am-glow)"/><path d="M36 198 V128" stroke="#141A36" stroke-width="2"/><path d="M32 128 h8 l-1.5 -5 h-5Z" fill="#141A36"/><circle cx="36" cy="129.5" r="2.2" fill="#FFE7B0"/><g class="nashville-am-bob">  <ellipse cx="108" cy="199" rx="17" ry="2.4" fill="#000" opacity=".4"/>
+  <g><g transform="translate(73.8 121.3) scale(0.085)" stroke-linejoin="round"><defs><linearGradient id="nashville-am-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E3E6F6"/></linearGradient><linearGradient id="nashville-am-rim" x1="0" y1="0" x2="1" y2="0"><stop offset=".6" stop-color="#FF6C9C" stop-opacity="0"/><stop offset="1" stop-color="#FF6C9C" stop-opacity=".45"/></linearGradient></defs><g transform="translate(338 792)"><g stroke="#0A0E1C" stroke-width="9" stroke-linejoin="round"><path d="M-36 0 H34 L38 70 Q42 86 64 90 L104 98 Q124 104 120 122 H-34 Q-42 122 -40 108Z" fill="#FF6C9C"/><path d="M-40 112 H120 V126 Q120 132 112 132 H-30 Q-40 132 -40 124Z" fill="#3A2238"/><path d="M-40 110 L-38 132 H-12 L-14 110Z" fill="#3A2238"/></g><path d="M-20 18 Q0 50 -6 84 M18 18 Q4 52 20 82" fill="none" stroke="#FFC46B" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/><path d="M-30 4 H28" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="8" stroke-linecap="round"/></g><g transform="translate(530 780)"><g><g stroke="#0A0E1C" stroke-width="9" stroke-linejoin="round"><path d="M-36 0 H34 L38 70 Q42 86 64 90 L104 98 Q124 104 120 122 H-34 Q-42 122 -40 108Z" fill="#FF6C9C"/><path d="M-40 112 H120 V126 Q120 132 112 132 H-30 Q-40 132 -40 124Z" fill="#3A2238"/><path d="M-40 110 L-38 132 H-12 L-14 110Z" fill="#3A2238"/></g><path d="M-20 18 Q0 50 -6 84 M18 18 Q4 52 20 82" fill="none" stroke="#FFC46B" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/><path d="M-30 4 H28" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="8" stroke-linecap="round"/></g></g><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#nashville-am-body)" stroke="#0A0E1C" stroke-opacity=".22" stroke-width="9"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#nashville-am-rim)"/><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.040 469.28 561.04H469.12Z" fill="#0A0E1C"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#0A0E1C"/><ellipse cx="420" cy="578" rx="22" ry="12" fill="#FF6C9C" opacity=".4"/><ellipse cx="606" cy="576" rx="20" ry="11" fill="#FF6C9C" opacity=".4"/><path d="M300 612 Q460 690 640 606 L610 640 Q460 708 316 646Z" fill="#FF6C9C" stroke="#0A0E1C" stroke-opacity=".3" stroke-width="8"/><path d="M430 664 L470 740 L506 664Z" fill="#FF6C9C" stroke="#0A0E1C" stroke-opacity=".3" stroke-width="8"/><path d="M340 632 h1 M400 652 h1 M520 654 h1 M580 636 h1" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><g transform="translate(700 700) rotate(35)" stroke-linejoin="round"><rect x="-11" y="-236" width="22" height="134" rx="6" fill="#3A2238" stroke="#0A0E1C" stroke-width="9"/><circle cx="0" cy="-246" r="16" fill="#B5602A" stroke="#0A0E1C" stroke-width="9"/><path d="M0 -110 C40 -110 52 -86 48 -62 C46 -48 34 -40 34 -28 C34 -16 60 -6 60 30 C60 80 30 110 0 110 C-30 110 -60 80 -60 30 C-60 -6 -34 -16 -34 -28 C-34 -40 -46 -48 -48 -62 C-52 -86 -40 -110 0 -110Z" fill="#C8702E" stroke="#0A0E1C" stroke-width="9"/><path d="M-22 -92 Q-40 -60 -36 -40 M30 70 Q40 40 34 20" fill="none" stroke="#F2A65A" stroke-width="9" stroke-linecap="round" opacity=".7"/><path d="M-24 -10 q-8 14 0 28 q8 14 0 28 M24 -10 q8 14 0 28 q-8 14 0 28" fill="none" stroke="#0A0E1C" stroke-width="6" stroke-linecap="round"/><path d="M-14 46 L-10 96 Q0 102 10 96 L14 46Z" fill="#3A2238"/><rect x="-22" y="26" width="44" height="9" rx="3" fill="#F3E2C0" stroke="#0A0E1C" stroke-width="4"/><path d="M-6 -232 V50 M-2 -232 V50 M2 -232 V50 M6 -232 V50" stroke="#F3E2C0" stroke-width="2.4"/></g><g><g stroke-linecap="round"><path d="M561 593 L807 764" stroke="#0A0E1C" stroke-width="16"/><path d="M561 593 L807 764" stroke="#7A4A2A" stroke-width="9"/><path d="M566 606 L800 772" stroke="#F3E2C0" stroke-width="4"/><rect x="790" y="752" width="26" height="18" rx="4" fill="#3A2238" stroke="#0A0E1C" stroke-width="6" transform="rotate(35 803 761)"/></g></g><path d="M610 706 Q664 690 690 746 Q664 784 618 760 Q596 734 610 706Z" fill="url(#nashville-am-body)" stroke="#0A0E1C" stroke-opacity=".22" stroke-width="9"/><g><g transform="translate(800 470) rotate(-12) scale(1.0)" stroke="#0A0E1C" stroke-width="7" stroke-linejoin="round"><path d="M18 -4 V-112 Q62 -96 58 -52 Q52 -78 26 -80 V-4Z" fill="#FF6C9C"/><ellipse cx="0" cy="0" rx="28" ry="20" transform="rotate(-20)" fill="#FF6C9C"/></g></g><g><g transform="translate(870 400) rotate(-12) scale(1.0)" stroke="#0A0E1C" stroke-width="7" stroke-linejoin="round"><path d="M18 -4 V-112 Q62 -96 58 -52 Q52 -78 26 -80 V-4Z" fill="#FFC46B"/><ellipse cx="0" cy="0" rx="28" ry="20" transform="rotate(-20)" fill="#FFC46B"/></g></g><g><g transform="translate(760 380) rotate(-12) scale(1.0)" stroke="#0A0E1C" stroke-width="7" stroke-linejoin="round"><path d="M18 -4 V-112 Q62 -96 58 -52 Q52 -78 26 -80 V-4Z" fill="#8FD3F0"/><ellipse cx="0" cy="0" rx="28" ry="20" transform="rotate(-20)" fill="#8FD3F0"/></g></g></g></g></g><g class="nashville-am-note" style="--d0:0s"><g transform="translate(140 150) rotate(-12) scale(0.07)" stroke="#0A0E1C" stroke-width="7" stroke-linejoin="round"><path d="M18 -4 V-112 Q62 -96 58 -52 Q52 -78 26 -80 V-4Z" fill="#FF6C9C"/><ellipse cx="0" cy="0" rx="28" ry="20" transform="rotate(-20)" fill="#FF6C9C"/></g></g><g class="nashville-am-note" style="--d0:-2.4s"><g transform="translate(132 144) rotate(-12) scale(0.07)" stroke="#0A0E1C" stroke-width="7" stroke-linejoin="round"><path d="M18 -4 V-112 Q62 -96 58 -52 Q52 -78 26 -80 V-4Z" fill="#FFC46B"/><ellipse cx="0" cy="0" rx="28" ry="20" transform="rotate(-20)" fill="#FFC46B"/></g></g><g class="nashville-am-note" style="--d0:-4.8s"><g transform="translate(146 140) rotate(-12) scale(0.07)" stroke="#0A0E1C" stroke-width="7" stroke-linejoin="round"><path d="M18 -4 V-112 Q62 -96 58 -52 Q52 -78 26 -80 V-4Z" fill="#B8A6FF"/><ellipse cx="0" cy="0" rx="28" ry="20" transform="rotate(-20)" fill="#B8A6FF"/></g></g></svg>
+<svg id="nashville-am-s1" class="nashville-am-sg" viewBox="272 58 24 24" aria-hidden="true"><circle cx="284" cy="70" r="12" fill="url(#nashville-am-halo)"/><g class="nashville-am-neon" style="--t:13s;--d0:-3s"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M284 63 L286 68.2 L291.6 68.5 L287.2 72.1 L288.7 77.5 L284 74.4 L279.3 77.5 L280.8 72.1 L276.4 68.5 L282 68.2Z" stroke="#8FD3F0" stroke-width="4.16" opacity=".22"/><path d="M284 63 L286 68.2 L291.6 68.5 L287.2 72.1 L288.7 77.5 L284 74.4 L279.3 77.5 L280.8 72.1 L276.4 68.5 L282 68.2Z" stroke="#8FD3F0" stroke-width="1.3"/><path d="M284 63 L286 68.2 L291.6 68.5 L287.2 72.1 L288.7 77.5 L284 74.4 L279.3 77.5 L280.8 72.1 L276.4 68.5 L282 68.2Z" stroke="#FFFFFF" stroke-width="0.45499999999999996" opacity=".7"/></g></g></svg>
+<svg id="nashville-am-s2" class="nashville-am-sg" viewBox="233 86 24 24" aria-hidden="true"><circle cx="245" cy="98" r="12" fill="url(#nashville-am-halo)"/><g class="nashville-am-neon" style="--t:17s;--d0:-9s"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M241.2 93.4 H245.9 L246.3 100 L250.7 101.4 Q251.6 102.9 250.7 103.3 H241.2Z" stroke="#FFC46B" stroke-width="4.16" opacity=".22"/><path d="M241.2 93.4 H245.9 L246.3 100 L250.7 101.4 Q251.6 102.9 250.7 103.3 H241.2Z" stroke="#FFC46B" stroke-width="1.3"/><path d="M241.2 93.4 H245.9 L246.3 100 L250.7 101.4 Q251.6 102.9 250.7 103.3 H241.2Z" stroke="#FFFFFF" stroke-width="0.45499999999999996" opacity=".7"/></g></g></svg>
+<svg id="nashville-am-s3" class="nashville-am-sg" viewBox="312 77 24 24" aria-hidden="true"><circle cx="324" cy="89" r="12" fill="url(#nashville-am-halo)"/><g class="nashville-am-neon" style="--t:11s;--d0:-6s"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M319.2 94.8 a2.1 1.5 -20 1 0 4 -1 V85.3 L328.7 83.9 V92.5 a2.1 1.5 -20 1 1 -0.2 -1.4 M323.2 87.6 L328.7 86.3" stroke="#FF6C9C" stroke-width="4.16" opacity=".22"/><path d="M319.2 94.8 a2.1 1.5 -20 1 0 4 -1 V85.3 L328.7 83.9 V92.5 a2.1 1.5 -20 1 1 -0.2 -1.4 M323.2 87.6 L328.7 86.3" stroke="#FF6C9C" stroke-width="1.3"/><path d="M319.2 94.8 a2.1 1.5 -20 1 0 4 -1 V85.3 L328.7 83.9 V92.5 a2.1 1.5 -20 1 1 -0.2 -1.4 M323.2 87.6 L328.7 86.3" stroke="#FFFFFF" stroke-width="0.45499999999999996" opacity=".7"/></g></g></svg>
+<svg id="nashville-am-s4" class="nashville-am-sg" viewBox="197 62 24 24" aria-hidden="true"><circle cx="209" cy="74" r="12" fill="url(#nashville-am-halo)"/><g class="nashville-am-neon" style="--t:19s;--d0:-14s"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M209 67.6 V76.2 M207.1 66.7 h3.8 M209 76.2 a2.8 2.8 0 1 0 0.01 0 M209 80.4 a4.3 4.3 0 1 0 0.01 0" stroke="#FF6C9C" stroke-width="4.16" opacity=".22"/><path d="M209 67.6 V76.2 M207.1 66.7 h3.8 M209 76.2 a2.8 2.8 0 1 0 0.01 0 M209 80.4 a4.3 4.3 0 1 0 0.01 0" stroke="#FF6C9C" stroke-width="1.3"/><path d="M209 67.6 V76.2 M207.1 66.7 h3.8 M209 76.2 a2.8 2.8 0 1 0 0.01 0 M209 80.4 a4.3 4.3 0 1 0 0.01 0" stroke="#FFFFFF" stroke-width="0.45499999999999996" opacity=".7"/></g></g></svg>
+<svg id="nashville-am-ur" viewBox="0 0 100 46" aria-hidden="true"><circle class="nashville-am-tw" style="--t:6s;--d0:-0s" cx="12" cy="10" r="0.9" fill="#F3E9FF"/><circle class="nashville-am-tw" style="--t:7.5s;--d0:-2s" cx="30" cy="22" r="0.6" fill="#F3E9FF"/><circle class="nashville-am-tw" style="--t:5.5s;--d0:-4s" cx="48" cy="8" r="0.7" fill="#F3E9FF"/><circle class="nashville-am-tw" style="--t:8s;--d0:-1s" cx="60" cy="30" r="1" fill="#F3E9FF"/><circle class="nashville-am-tw" style="--t:6.5s;--d0:-3s" cx="76" cy="14" r="0.6" fill="#F3E9FF"/><circle class="nashville-am-tw" style="--t:7s;--d0:-5s" cx="88" cy="36" r="0.8" fill="#F3E9FF"/><circle class="nashville-am-tw" style="--t:9s;--d0:-2.5s" cx="40" cy="40" r="0.5" fill="#F3E9FF"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

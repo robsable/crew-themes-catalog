@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Clear View always-on scene (overlay, layer "behind": fullscreen transparent iframe under the chat, click-through).
+Scene: A still picture with no movement: the spectacled ghost reads a book in the bottom-right corner, in a soft lamp glow.
+     Nothing moves, fades or changes over time; the theme's "no motion" promise holds. The glow is confined to the corner
+     and very faint (alpha .10 dark / .07 light), so text contrast in the chat area stays well above WCAG AAA.
+     Listens for: postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode -> body.light (light palette). reducedMotion changes nothing: the picture is already still.
+     No timers, no animation, no network. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+html, body { margin:0; height:100%; background:transparent; overflow:hidden }
+body { pointer-events:none }
+.glow { position:fixed; right:0; bottom:0; width:clamp(140px,24vmin,280px); height:clamp(140px,24vmin,280px);
+  background:radial-gradient(circle at 100% 100%, rgba(255,212,0,.10), rgba(255,212,0,0) 70%) }
+body.light .glow { background:radial-gradient(circle at 100% 100%, rgba(0,64,193,.07), rgba(0,64,193,0) 70%) }
+#clear-view-amb-ghost { position:fixed; right:clamp(16px,2vw,32px); bottom:clamp(10px,2vh,24px); width:clamp(38px,4.4vw,58px); height:auto; opacity:.32 }
+body.light #clear-view-amb-ghost { opacity:.3 }
+.halo { stroke:#FFD400 }
+body.light .halo { stroke:#0040C1 }
+.book { fill:#FFD400 }
+body.light .book { fill:#0040C1 }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<svg id="clear-view-amb-ghost" viewBox="150 195 760 760" aria-hidden="true">
+<path class="halo" d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="none" stroke-width="88.4" stroke-linejoin="round"/>
+<path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#000000" stroke-width="34" stroke-linejoin="round" paint-order="stroke"/>
+<!-- eyes looking down at the book -->
+<path d="M444.8 540 a24 20 0 0 0 48 0" fill="none" stroke="#000000" stroke-width="22" stroke-linecap="round"/>
+<path d="M533 540 a24 20 0 0 0 48 0" fill="none" stroke="#000000" stroke-width="22" stroke-linecap="round"/>
+<g fill="none" stroke="#000000" stroke-width="34"><rect x="410" y="456" width="100" height="130" rx="40"/><rect x="516" y="456" width="100" height="130" rx="40"/></g>
+<!-- open book held in front -->
+<g stroke="#000000" stroke-width="22" stroke-linejoin="round">
+  <path class="book" d="M560 690 L700 650 L720 790 L580 830 Z"/>
+  <path class="book" d="M560 690 L430 660 L420 800 L580 830 Z"/>
+  <path d="M560 690 L580 830" fill="none"/>
+</g>
+</svg>
+<script>
+addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.type === 'theme:state') document.body.classList.toggle('light', d.mode === 'light');
+});
+</script>
+</body>
+</html>

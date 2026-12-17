@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- Top-bar strip (light mode). Small snowflakes floating slowly through the header. Every 24 seconds a row of big snowflakes tumbles across like tumbleweeds.
+     Mostly transparent so header controls stay readable. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  .k { position:absolute; top:-16px; color:#0A6FB8; opacity:.55;
+        animation-name: fall, sway; animation-timing-function: linear, ease-in-out;
+        animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; }
+  @keyframes fall { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(48px) rotate(180deg); } }
+  @keyframes sway { from { translate: -6px 0; } to { translate: 6px 0; } }   /* translate, not margin-left: no layout per frame */
+  .ks { position:absolute; inset:0; animation: lean 24s ease-in-out infinite; }
+  @keyframes lean { 0% { translate: 0 0; } 20% { translate: 10px 0; } 50%, 100% { translate: 0 0; } }
+  body.reduced .ks { animation: none; }
+  .tw { position:absolute; left:0; pointer-events:none; transform: translateX(-40px);
+         animation: roll 24s linear infinite backwards; }
+  @keyframes roll { 0% { transform: translateX(-40px); } 40%, 100% { transform: translateX(calc(100vw + 40px)); } }
+  .tw .t { display:block; color:#0A6FB8; opacity:.9; animation-duration: 24s;
+            animation-iteration-count: infinite; animation-fill-mode: backwards; }
+    @keyframes tb0 { 0.0% { transform: translateY(0px) rotate(0deg); animation-timing-function: ease-out; } 2.86% { transform: translateY(-11px) rotate(77deg); animation-timing-function: ease-in; } 5.71% { transform: translateY(0px) rotate(154deg); animation-timing-function: ease-out; } 8.57% { transform: translateY(-11px) rotate(231deg); animation-timing-function: ease-in; } 11.43% { transform: translateY(0px) rotate(309deg); animation-timing-function: ease-out; } 14.29% { transform: translateY(-11px) rotate(386deg); animation-timing-function: ease-in; } 17.14% { transform: translateY(0px) rotate(463deg); animation-timing-function: ease-out; } 20.0% { transform: translateY(-11px) rotate(540deg); animation-timing-function: ease-in; } 22.86% { transform: translateY(0px) rotate(617deg); animation-timing-function: ease-out; } 25.71% { transform: translateY(-11px) rotate(694deg); animation-timing-function: ease-in; } 28.57% { transform: translateY(0px) rotate(771deg); animation-timing-function: ease-out; } 31.43% { transform: translateY(-11px) rotate(849deg); animation-timing-function: ease-in; } 34.29% { transform: translateY(0px) rotate(926deg); animation-timing-function: ease-out; } 37.14% { transform: translateY(-11px) rotate(1003deg); animation-timing-function: ease-in; } 40.0% { transform: translateY(0px) rotate(1080deg); animation-timing-function: ease-out; } 100% { transform: translateY(0) rotate(1080deg); } }
+  @keyframes tb1 { 0.0% { transform: translateY(0px) rotate(0deg); animation-timing-function: ease-out; } 2.86% { transform: translateY(-8px) rotate(77deg); animation-timing-function: ease-in; } 5.71% { transform: translateY(0px) rotate(154deg); animation-timing-function: ease-out; } 8.57% { transform: translateY(-8px) rotate(231deg); animation-timing-function: ease-in; } 11.43% { transform: translateY(0px) rotate(309deg); animation-timing-function: ease-out; } 14.29% { transform: translateY(-8px) rotate(386deg); animation-timing-function: ease-in; } 17.14% { transform: translateY(0px) rotate(463deg); animation-timing-function: ease-out; } 20.0% { transform: translateY(-8px) rotate(540deg); animation-timing-function: ease-in; } 22.86% { transform: translateY(0px) rotate(617deg); animation-timing-function: ease-out; } 25.71% { transform: translateY(-8px) rotate(694deg); animation-timing-function: ease-in; } 28.57% { transform: translateY(0px) rotate(771deg); animation-timing-function: ease-out; } 31.43% { transform: translateY(-8px) rotate(849deg); animation-timing-function: ease-in; } 34.29% { transform: translateY(0px) rotate(926deg); animation-timing-function: ease-out; } 37.14% { transform: translateY(-8px) rotate(1003deg); animation-timing-function: ease-in; } 40.0% { transform: translateY(0px) rotate(1080deg); animation-timing-function: ease-out; } 100% { transform: translateY(0) rotate(1080deg); } }
+  @keyframes tb2 { 0.0% { transform: translateY(0px) rotate(0deg); animation-timing-function: ease-out; } 2.86% { transform: translateY(-12px) rotate(77deg); animation-timing-function: ease-in; } 5.71% { transform: translateY(0px) rotate(154deg); animation-timing-function: ease-out; } 8.57% { transform: translateY(-12px) rotate(231deg); animation-timing-function: ease-in; } 11.43% { transform: translateY(0px) rotate(309deg); animation-timing-function: ease-out; } 14.29% { transform: translateY(-12px) rotate(386deg); animation-timing-function: ease-in; } 17.14% { transform: translateY(0px) rotate(463deg); animation-timing-function: ease-out; } 20.0% { transform: translateY(-12px) rotate(540deg); animation-timing-function: ease-in; } 22.86% { transform: translateY(0px) rotate(617deg); animation-timing-function: ease-out; } 25.71% { transform: translateY(-12px) rotate(694deg); animation-timing-function: ease-in; } 28.57% { transform: translateY(0px) rotate(771deg); animation-timing-function: ease-out; } 31.43% { transform: translateY(-12px) rotate(849deg); animation-timing-function: ease-in; } 34.29% { transform: translateY(0px) rotate(926deg); animation-timing-function: ease-out; } 37.14% { transform: translateY(-12px) rotate(1003deg); animation-timing-function: ease-in; } 40.0% { transform: translateY(0px) rotate(1080deg); animation-timing-function: ease-out; } 100% { transform: translateY(0) rotate(1080deg); } }
+  @keyframes tb3 { 0.0% { transform: translateY(0px) rotate(0deg); animation-timing-function: ease-out; } 2.86% { transform: translateY(-9px) rotate(77deg); animation-timing-function: ease-in; } 5.71% { transform: translateY(0px) rotate(154deg); animation-timing-function: ease-out; } 8.57% { transform: translateY(-9px) rotate(231deg); animation-timing-function: ease-in; } 11.43% { transform: translateY(0px) rotate(309deg); animation-timing-function: ease-out; } 14.29% { transform: translateY(-9px) rotate(386deg); animation-timing-function: ease-in; } 17.14% { transform: translateY(0px) rotate(463deg); animation-timing-function: ease-out; } 20.0% { transform: translateY(-9px) rotate(540deg); animation-timing-function: ease-in; } 22.86% { transform: translateY(0px) rotate(617deg); animation-timing-function: ease-out; } 25.71% { transform: translateY(-9px) rotate(694deg); animation-timing-function: ease-in; } 28.57% { transform: translateY(0px) rotate(771deg); animation-timing-function: ease-out; } 31.43% { transform: translateY(-9px) rotate(849deg); animation-timing-function: ease-in; } 34.29% { transform: translateY(0px) rotate(926deg); animation-timing-function: ease-out; } 37.14% { transform: translateY(-9px) rotate(1003deg); animation-timing-function: ease-in; } 40.0% { transform: translateY(0px) rotate(1080deg); animation-timing-function: ease-out; } 100% { transform: translateY(0) rotate(1080deg); } }
+  @keyframes tb4 { 0.0% { transform: translateY(0px) rotate(0deg); animation-timing-function: ease-out; } 2.86% { transform: translateY(-10px) rotate(77deg); animation-timing-function: ease-in; } 5.71% { transform: translateY(0px) rotate(154deg); animation-timing-function: ease-out; } 8.57% { transform: translateY(-10px) rotate(231deg); animation-timing-function: ease-in; } 11.43% { transform: translateY(0px) rotate(309deg); animation-timing-function: ease-out; } 14.29% { transform: translateY(-10px) rotate(386deg); animation-timing-function: ease-in; } 17.14% { transform: translateY(0px) rotate(463deg); animation-timing-function: ease-out; } 20.0% { transform: translateY(-10px) rotate(540deg); animation-timing-function: ease-in; } 22.86% { transform: translateY(0px) rotate(617deg); animation-timing-function: ease-out; } 25.71% { transform: translateY(-10px) rotate(694deg); animation-timing-function: ease-in; } 28.57% { transform: translateY(0px) rotate(771deg); animation-timing-function: ease-out; } 31.43% { transform: translateY(-10px) rotate(849deg); animation-timing-function: ease-in; } 34.29% { transform: translateY(0px) rotate(926deg); animation-timing-function: ease-out; } 37.14% { transform: translateY(-10px) rotate(1003deg); animation-timing-function: ease-in; } 40.0% { transform: translateY(0px) rotate(1080deg); animation-timing-function: ease-out; } 100% { transform: translateY(0) rotate(1080deg); } }
+  body.reduced .tw { display: none; }
+  body.reduced .k { animation: none; top: 7px; }
+</style>
+</head>
+<body>
+<div class="ks"><svg class="k" viewBox="0 0 24 24" width="11" height="11" style="left:7%;animation-duration:9s,5s;animation-delay:-0s,-0s"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg><svg class="k" viewBox="0 0 24 24" width="11" height="11" style="left:68%;animation-duration:16s,8s;animation-delay:-2s,-1s"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg><svg class="k" viewBox="0 0 24 24" width="11" height="11" style="left:29%;animation-duration:15s,7s;animation-delay:-4s,-2s"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg><svg class="k" viewBox="0 0 24 24" width="11" height="11" style="left:90%;animation-duration:14s,6s;animation-delay:-6s,-3s"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg><svg class="k" viewBox="0 0 24 24" width="11" height="11" style="left:51%;animation-duration:13s,5s;animation-delay:-8s,-0s"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg><svg class="k" viewBox="0 0 24 24" width="11" height="11" style="left:12%;animation-duration:12s,8s;animation-delay:-10s,-1s"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg><svg class="k" viewBox="0 0 24 24" width="11" height="11" style="left:73%;animation-duration:11s,7s;animation-delay:-1s,-2s"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg><svg class="k" viewBox="0 0 24 24" width="11" height="11" style="left:34%;animation-duration:10s,6s;animation-delay:-3s,-3s"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg><svg class="k" viewBox="0 0 24 24" width="11" height="11" style="left:95%;animation-duration:9s,5s;animation-delay:-5s,-0s"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg><svg class="k" viewBox="0 0 24 24" width="11" height="11" style="left:56%;animation-duration:16s,8s;animation-delay:-7s,-1s"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg><svg class="k" viewBox="0 0 24 24" width="11" height="11" style="left:17%;animation-duration:15s,7s;animation-delay:-9s,-2s"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg><svg class="k" viewBox="0 0 24 24" width="11" height="11" style="left:78%;animation-duration:14s,6s;animation-delay:-0s,-3s"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg><svg class="k" viewBox="0 0 24 24" width="11" height="11" style="left:39%;animation-duration:13s,5s;animation-delay:-2s,-0s"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg><svg class="k" viewBox="0 0 24 24" width="11" height="11" style="left:0%;animation-duration:12s,8s;animation-delay:-4s,-1s"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg></div><span class="tw" style="top:17px;animation-delay:0.0s"><svg class="t" viewBox="0 0 24 24" width="22" height="22" style="animation-name:tb0;animation-delay:0.0s"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg></span><span class="tw" style="top:21px;animation-delay:1.3s"><svg class="t" viewBox="0 0 24 24" width="18" height="18" style="animation-name:tb1;animation-delay:1.3s"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg></span><span class="tw" style="top:15px;animation-delay:2.2s"><svg class="t" viewBox="0 0 24 24" width="24" height="24" style="animation-name:tb2;animation-delay:2.2s"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg></span><span class="tw" style="top:20px;animation-delay:3.6s"><svg class="t" viewBox="0 0 24 24" width="19" height="19" style="animation-name:tb3;animation-delay:3.6s"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg></span><span class="tw" style="top:18px;animation-delay:4.4s"><svg class="t" viewBox="0 0 24 24" width="21" height="21" style="animation-name:tb4;animation-delay:4.4s"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/><path d="M4.3 10.4l3 .6-1-2.9M19.7 13.6l-3-.6 1 2.9M4.3 13.6l3-.6-1 2.9M19.7 10.4l-3 .6 1-2.9"/></g></svg></span>
+<script>
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.type === 'theme:state') document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

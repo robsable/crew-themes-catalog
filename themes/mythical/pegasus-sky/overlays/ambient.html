@@ -1,0 +1,121 @@
+<!doctype html>
+<!-- pegasus-sky always-on ambient overlay (layer: behind).
+Scene: A dusk sky over a faint sea of peach clouds: a low cloud line rests along the bottom, one small cloud island drifts very slowly in the upper right, and a few faint stars sit near the corners, one of them twinkling; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives at the edges.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (soft blush and sky-blue clouds on the bright morning background, stars become faint blue sparkles); reducedMotion -> body.reduced (one still frame).
+     Performance: the cloud line is one still <svg>; the drifting island and the twinkle are each their own small <svg>, moved with transform and opacity only (1 drift, 1 fade).
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>pegasus-sky ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--c1:#FFC2A1;--c2:#C98C9A;--sea-o:.14;--sea2-o:.08;--isl-o:.12;--st:#FFFFFF;--st2:#8FC6F2;--st-o:.45}
+body.light{--c1:#F6C2B0;--c2:#9DB8DC;--sea-o:.22;--sea2-o:.14;--isl-o:.2;--st:#8FB4E0;--st2:#2D5DA8;--st-o:.35}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+#pegasus-sky-amb-sea{left:0;bottom:0;width:100vw;height:14vh}
+#pegasus-sky-amb-sea .s1{fill:var(--c1);opacity:var(--sea-o)}
+#pegasus-sky-amb-sea .s2{fill:var(--c2);opacity:var(--sea2-o)}
+#pegasus-sky-amb-isl{right:clamp(70px,10vw,170px);top:clamp(80px,13vh,130px);width:clamp(110px,10vw,170px);opacity:var(--isl-o);will-change:transform;animation:pegasus-sky-amb-drift 90s ease-in-out infinite alternate}
+@keyframes pegasus-sky-amb-drift{from{transform:translateX(0)}to{transform:translateX(-60px)}}
+.pegasus-sky-amb-st{opacity:var(--st-o)}
+.pegasus-sky-amb-tw{animation:pegasus-sky-amb-tw 10s ease-in-out infinite}
+@keyframes pegasus-sky-amb-tw{0%,100%{opacity:var(--st-o)}50%{opacity:.08}}
+</style></head>
+<body>
+<svg id="pegasus-sky-amb-sea" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
+<path class="s2" d="M0 52 Q40 30 80 46 Q120 22 170 42 Q220 26 260 44 Q310 20 370 42 Q420 28 470 46 Q530 24 590 44 Q640 30 690 46 Q750 22 810 42 Q860 28 910 44 Q970 20 1030 42 Q1080 30 1130 44 Q1170 32 1200 40 V100 H0Z"/>
+<path class="s1" d="M0 78 Q50 58 100 72 Q150 52 210 70 Q260 56 310 72 Q370 50 430 70 Q480 58 530 74 Q590 52 650 72 Q700 58 750 74 Q810 50 870 70 Q920 58 970 72 Q1030 52 1090 70 Q1140 60 1200 68 V100 H0Z"/>
+</svg>
+<svg id="pegasus-sky-amb-isl" viewBox="0 0 220 70" aria-hidden="true"><rect x="0" y="34.8" width="220" height="25.2" rx="12.6" style="fill:var(--c2)"/><circle cx="23.1625" cy="48.84" r="23.25" style="fill:var(--c2)"/><circle cx="68.00625" cy="40.74" r="40.12499999999999" style="fill:var(--c2)"/><circle cx="111.6125" cy="44.519999999999996" r="32.25" style="fill:var(--c2)"/><circle cx="155.5375" cy="45.24" r="30.749999999999996" style="fill:var(--c2)"/><circle cx="199.6125" cy="44.519999999999996" r="32.25" style="fill:var(--c2)"/><circle cx="21.07" cy="45.585" r="20.925" style="fill:var(--c1)"/><circle cx="64.395" cy="35.1225" r="36.1125" style="fill:var(--c1)"/><circle cx="108.71" cy="40.004999999999995" r="29.025000000000002" style="fill:var(--c1)"/><circle cx="152.77" cy="40.935" r="27.674999999999997" style="fill:var(--c1)"/><circle cx="196.71" cy="40.004999999999995" r="29.025000000000002" style="fill:var(--c1)"/><rect x="6.0" y="38.400000000000006" width="208.0" height="12.0" style="fill:var(--c1)"/></svg>
+<svg class="pegasus-sky-amb-st" style="right:clamp(40px,4vw,70px);top:clamp(60px,8vh,90px);width:16px" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" style="fill:var(--st)" opacity="1" transform="translate(0 0) scale(3.6)"/></svg>
+<svg class="pegasus-sky-amb-st pegasus-sky-amb-tw" style="right:clamp(220px,22vw,360px);top:clamp(54px,6vh,70px);width:14px" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" style="fill:var(--st2)" opacity="1" transform="translate(0 0) scale(3.2)"/></svg>
+<svg class="pegasus-sky-amb-st" style="left:clamp(150px,14vw,220px);top:clamp(70px,10vh,110px);width:10px" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" style="fill:var(--st)" opacity="1" transform="translate(0 0) scale(2.6)"/></svg>
+<svg class="pegasus-sky-amb-st" style="right:clamp(120px,12vw,200px);bottom:clamp(120px,18vh,180px);width:10px" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" style="fill:var(--st2)" opacity="1" transform="translate(0 0) scale(2.6)"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

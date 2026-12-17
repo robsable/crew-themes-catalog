@@ -1,0 +1,276 @@
+<!doctype html>
+<!-- coral-reef always-on ambient overlay (layer: behind).
+Scene: Soft sun caustics ripple across a pale strip of lagoon sand along the bottom edge; a coral clump with swaying sea grass sits in the bottom-left corner where a small clownfish hovers and darts back and forth, and the snorkel-and-sun-hat ghost wades beside a coral head and a starfish in the bottom-right, blowing the odd bubble; in light mode a warm sun glow sits in the upper-right corner, in dark mode (the lagoon at dusk) the water deepens and a few faint stars twinkle in the upper corners.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives along the bottom edge and corners, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (sunny sand and turquoise palette, sun glow instead of stars); reducedMotion -> body.reduced (one still frame, no motion).
+     Canvas (caustics, stars) redraws at most 30 fps from the clock; CSS animation for the fish, ghost, sea grass and bubbles.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>coral-reef ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;
+  --sea:47,179,182; --sea-a:.10; --sand:92,82,74; --sand-a:.16; --prop-op:.62; --prop-f:brightness(.7) saturate(.8); --ghost-f:brightness(.86);
+  --grass:#2E7A6A; --mound:#3A4A4C; --ink:#0A1A22}
+body.light{--sea:123,216,207; --sea-a:.22; --sand:243,226,194; --sand-a:.55; --prop-op:.92; --prop-f:none; --ghost-f:none;
+  --grass:#3FA77A; --mound:#F3E2C2; --ink:#1C2E36}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.shallows{position:fixed;left:0;right:0;bottom:0;height:22vh;background:linear-gradient(to top,rgba(var(--sand),var(--sand-a)),rgba(var(--sea),var(--sea-a)) 55%,rgba(var(--sea),0))}
+.sunglow{position:fixed;right:-14vw;top:-10vh;width:44vw;height:44vw;border-radius:50%;background:radial-gradient(circle,rgba(255,210,122,.20),rgba(255,235,176,.08) 40%,rgba(255,235,176,0) 68%);display:none}
+body.light .sunglow{display:block}
+.prop{opacity:var(--prop-op);filter:var(--prop-f)}
+#coral-reef-am-left{position:fixed;left:120px;bottom:0;height:clamp(70px,12vh,130px);aspect-ratio:120/70;overflow:visible}
+#coral-reef-am-right{position:fixed;right:0;bottom:0;height:clamp(96px,16vh,170px);aspect-ratio:160/100;overflow:visible}
+#coral-reef-am-ghost{filter:var(--ghost-f)}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:coral-reef-am-sway 6s ease-in-out infinite}
+.sway.b{animation-duration:7.5s;animation-delay:-2s}
+@keyframes coral-reef-am-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+.bob{animation:coral-reef-am-bob 6s ease-in-out infinite}
+@keyframes coral-reef-am-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4px)}}
+.ring{transform-box:fill-box;transform-origin:50% 50%;animation:coral-reef-am-ring 6s ease-out infinite}
+@keyframes coral-reef-am-ring{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.3);opacity:0}}
+/* clownfish: hovers, darts across the corner, turns, darts back */
+#coral-reef-am-fish{position:fixed;left:clamp(40px,6vw,110px);bottom:calc(clamp(70px,12vh,130px) * .9);width:clamp(22px,2.4vw,34px);aspect-ratio:26/12;opacity:var(--prop-op);filter:var(--prop-f);
+  animation:coral-reef-am-dart 18s infinite}
+@keyframes coral-reef-am-dart{0%,36%{transform:translate(0,0);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  40%,78%{transform:translate(clamp(90px,10vw,170px),-1.6vh);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  82%,100%{transform:translate(0,0)}}
+#coral-reef-am-fish .flip{position:absolute;inset:0;animation:coral-reef-am-flip 18s infinite}
+@keyframes coral-reef-am-flip{0%,33%{transform:scaleX(1)}35%,76%{transform:scaleX(-1)}78%,100%{transform:scaleX(1)}}
+#coral-reef-am-fish svg{position:absolute;inset:0;width:100%;height:100%;animation:coral-reef-am-bob 2.6s ease-in-out infinite}
+.tail{transform-box:fill-box;transform-origin:0 50%;animation:coral-reef-am-tail .9s ease-in-out infinite}
+@keyframes coral-reef-am-tail{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.7)}}
+.bub{position:fixed;display:block;width:var(--s);height:var(--s);border-radius:50%;border:1.2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.18);opacity:0;
+  animation:coral-reef-am-bub var(--bd) ease-in var(--bl) infinite}
+body:not(.light) .bub{border-color:rgba(159,227,218,.4);background:rgba(159,227,218,.08)}
+body.light .bub{border-color:rgba(26,122,112,.35);background:rgba(255,255,255,.5)}
+@keyframes coral-reef-am-bub{0%{opacity:0;transform:translate(0,0)}10%{opacity:.8}80%{opacity:.5}100%{opacity:0;transform:translate(var(--bx),-12vh)}}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#coral-reef-am-fish{translate:75px 0}
+</style></head>
+<body>
+<div class="sunglow"></div>
+<div class="shallows"></div>
+<canvas id="coral-reef-am-c"></canvas>
+<svg id="coral-reef-am-left" class="prop" viewBox="0 20 120 70" aria-hidden="true">
+ <g style="fill:var(--grass)" opacity=".85"><path class="sway" d="M98 90 Q94 72 100 56 Q101 72 103 90Z"/><path class="sway b" d="M104 90 Q106 76 112 66 Q109 78 109 90Z"/><path class="sway b" d="M8 90 Q4 78 9 66 Q10 78 13 90Z"/></g>
+ <g stroke="#1C2E36" stroke-opacity=".3" stroke-width="1.2" stroke-linejoin="round">
+  <path d="M14 86 C4 76 6 60 18 56 C18 44 32 40 38 48 C44 38 60 40 60 54 C72 56 74 76 64 86Z" fill="#FF7F6B"/>
+  <path d="M60 88 C56 78 62 70 72 72 C76 64 90 66 90 76 C98 78 98 88 92 92Z" fill="#D6A8E8"/>
+  <path d="M-2 94 V70 C6 68 12 74 12 82 Q14 90 8 96Z" fill="#FFD27A"/>
+ </g>
+ <g fill="#FFD27A"><circle cx="24" cy="64" r="2.4"/><circle cx="40" cy="56" r="2"/><circle cx="52" cy="64" r="2.4"/><circle cx="34" cy="74" r="2"/><circle cx="58" cy="76" r="1.8"/></g>
+ <g fill="#FFFFFF" opacity=".55"><circle cx="76" cy="78" r="1.8"/><circle cx="84" cy="82" r="1.5"/></g>
+</svg>
+<div id="coral-reef-am-fish"><div class="flip"><svg viewBox="-1 -6 26 12" aria-hidden="true"><path class="tail" d="M18 0 L24 -5 L24 5Z" fill="#FF8A3D" stroke="#1C2E36" stroke-width="1.1" stroke-linejoin="round"/><path d="M0 0 C4 -6 14 -6 18 0 C14 6 4 6 0 0Z" fill="#FF8A3D" stroke="#1C2E36" stroke-width="1.1" stroke-linejoin="round"/><path d="M6 -4.4 V4.4 M12 -4.2 V4.2" stroke="#FFFFFF" stroke-width="2.2"/><path d="M6 -4.4 V4.4 M12 -4.2 V4.2" stroke="#1C2E36" stroke-width=".4" opacity=".5"/><circle cx="3.6" cy="-1" r="1.3" fill="#1C2E36"/><circle cx="3.2" cy="-1.4" r=".4" fill="#FFFFFF"/></svg></div></div>
+<svg id="coral-reef-am-right" viewBox="0 0 160 100" aria-hidden="true">
+ <defs>
+  <linearGradient id="coral-reef-am-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E2F3F5"/></linearGradient>
+  <linearGradient id="coral-reef-am-hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9F8A"/><stop offset="1" stop-color="#FF7F6B"/></linearGradient>
+  <radialGradient id="coral-reef-am-water" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8EE0D4" stop-opacity=".6"/><stop offset=".7" stop-color="#8EE0D4" stop-opacity=".35"/><stop offset="1" stop-color="#8EE0D4" stop-opacity="0"/></radialGradient>
+ </defs>
+ <g class="prop">
+  <g style="fill:var(--grass)" opacity=".85"><path class="sway" d="M150 100 Q146 82 152 68 Q153 84 155 100Z"/><path class="sway b" d="M12 100 Q9 88 15 78 Q15 90 17 100Z"/></g>
+  <g stroke="#1C2E36" stroke-opacity=".3" stroke-width="1.2" stroke-linejoin="round">
+   <path d="M108 100 C100 90 102 76 112 72 C112 60 126 56 132 64 C138 54 154 56 156 68 C164 70 166 88 160 100Z" fill="#FF9F8A"/>
+   <path d="M146 102 C144 92 152 86 160 88 V104Z" fill="#7BD3C9"/>
+  </g>
+  <g fill="#FF7F6B"><circle cx="118" cy="80" r="2.2"/><circle cx="130" cy="70" r="2"/><circle cx="146" cy="66" r="2.2"/><circle cx="150" cy="82" r="2"/><circle cx="134" cy="88" r="1.8"/></g>
+  <g transform="translate(18 92) rotate(14) scale(.8)"><path d="M0 -10 L2.6 -3.2 L9.6 -3 L4 1.6 L6 8.4 L0 4.4 L-6 8.4 L-4 1.6 L-9.6 -3 L-2.6 -3.2Z" fill="#FFD27A" stroke="#1C2E36" stroke-opacity=".5" stroke-width="1.1" stroke-linejoin="round"/><g fill="#FF9F8A"><circle cy="-4" r=".9"/><circle cx="3" cy="0" r=".9"/><circle cx="-3" cy="0" r=".9"/></g></g>
+ </g>
+ <g id="coral-reef-am-ghost" style="opacity:var(--prop-op)">
+  <ellipse cx="72" cy="94" rx="24" ry="3" style="fill:var(--ink)" opacity=".14"/>
+  <g class="bob"><g transform="translate(29 13) scale(0.093)">
+   <path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#coral-reef-am-body)" stroke="#1C2E36" stroke-opacity=".25" stroke-width="12"/>
+   <path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="#1C2E36"/>
+   <path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#1C2E36"/>
+   <path d="M286 506 Q350 492 420 500 M612 500 Q632 498 648 504" fill="none" stroke="#1A7A70" stroke-width="22" stroke-linecap="round"/>
+   <rect x="420" y="464" width="194" height="112" rx="46" fill="#DFF7F5" fill-opacity=".45" stroke="#1C2E36" stroke-opacity=".35" stroke-width="34"/>
+   <rect x="420" y="464" width="194" height="112" rx="46" fill="none" stroke="#7BD3C9" stroke-width="22"/>
+   <path d="M446 548 L484 480 M466 556 L496 504" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" opacity=".75"/>
+   <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M612 548 Q668 552 674 506 L684 318 Q686 290 712 282" stroke="#1C2E36" stroke-opacity=".35" stroke-width="50"/><path d="M612 548 Q668 552 674 506 L684 318 Q686 290 712 282" stroke="#FFD27A" stroke-width="34"/><path d="M668 480 L676 330" stroke="#FFF4DC" stroke-width="9" opacity=".85"/><path d="M694 286 L726 278" stroke="#FF7F6B" stroke-width="40"/></g>
+   <g transform="rotate(-7 462 392)"><path d="M206 408 Q236 366 336 376 Q462 356 594 374 Q700 372 726 410 Q700 452 596 440 Q462 458 334 442 Q222 452 206 408Z" fill="url(#coral-reef-am-hat)" stroke="#1C2E36" stroke-opacity=".3" stroke-width="12" stroke-linejoin="round"/><path d="M250 412 Q300 396 360 402 Q462 390 566 400 Q650 398 690 414" fill="none" stroke="#FFF5F1" stroke-width="7" stroke-dasharray="22 18" opacity=".7"/><path d="M350 398 C344 326 390 288 462 286 C536 288 580 326 574 394 Q462 412 350 398Z" fill="url(#coral-reef-am-hat)" stroke="#1C2E36" stroke-opacity=".3" stroke-width="12" stroke-linejoin="round"/><path d="M384 330 Q404 310 436 302" fill="none" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="14" stroke-linecap="round"/><path d="M348 368 Q462 384 576 364 L574 394 Q462 412 350 398Z" fill="#7BD3C9"/><g transform="translate(548 378)"><g fill="#FFFFFF" stroke="#1C2E36" stroke-opacity=".25" stroke-width="6"><circle cx="0" cy="-22" r="17"/><circle cx="21" cy="-7" r="17"/><circle cx="13" cy="18" r="17"/><circle cx="-13" cy="18" r="17"/><circle cx="-21" cy="-7" r="17"/></g><circle r="11" fill="#FFD27A"/></g></g>
+  </g></g>
+  <ellipse cx="72" cy="89" rx="34" ry="8" fill="url(#coral-reef-am-water)"/>
+  <ellipse class="ring" cx="72" cy="88" rx="22" ry="3.6" fill="none" stroke="#FFFFFF" stroke-width=".9" opacity=".6"/>
+  <path d="M46 82 q6 -2.4 12 0 t12 0 t12 0 t12 0" fill="none" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" opacity=".75"/>
+ </g>
+</svg>
+<i class="bub" style="right:calc(clamp(96px,16vh,170px)*1.6*.42);bottom:calc(clamp(96px,16vh,170px)*.86);--s:5px;--bd:7s;--bl:3s;--bx:.4vw"></i>
+<i class="bub" style="right:calc(clamp(96px,16vh,170px)*1.6*.44);bottom:calc(clamp(96px,16vh,170px)*.84);--s:3.5px;--bd:6s;--bl:11s;--bx:-.3vw"></i>
+<i class="bub" style="left:clamp(30px,4.6vw,84px);bottom:clamp(60px,10vh,110px);--s:4px;--bd:8s;--bl:6s;--bx:.5vw"></i>
+<script>
+(function(){
+  var cv = document.getElementById('coral-reef-am-c'), ctx = cv.getContext('2d');
+  var W = 0, H = 0, dpr = 1, light = false, reduced = false, raf = 0, last = -1e9;
+  var t0 = performance.now(), pausedAt = t0, pausedTotal = 0;
+  function now(){ return ((document.hidden ? pausedAt : performance.now()) - t0 - pausedTotal) / 1000; }
+  function rnd(i){ var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  var COLS = ['255,230,218', '255,230,218', '159,227,218', '255,210,122', '255,159,138'];
+  var stars = [];
+  for (var i = 0; i < 30; i++){
+    var side = i % 2, ux = Math.pow(rnd(i), 1.3) * .2, uy = Math.pow(rnd(i + 60), 1.5) * .34;
+    stars.push({x: side ? 1 - ux : ux, y: .08 + uy, r: .5 + rnd(i + 120) * (rnd(i + 7) > .85 ? 1.1 : .6),
+      p: 5 + rnd(i + 180) * 7, ph: rnd(i + 240) * 6.28, a: .2 + rnd(i + 300) * .4, c: COLS[Math.floor(rnd(i + 360) * COLS.length)]});
+  }
+  var band = 90;
+  function resize(){
+    dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    band = Math.min(150, Math.max(70, H * .14));
+    frame();
+  }
+  function drawStars(t){
+    for (var i = 0; i < stars.length; i++){
+      var s = stars[i], tw = .5 + .5 * Math.sin(t * 6.283 / s.p + s.ph);
+      var a = s.a * (.35 + .65 * tw);
+      ctx.fillStyle = 'rgba(' + s.c + ',' + a.toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.283); ctx.fill();
+    }
+  }
+  // sun caustics: two families of broken wavy lines drifting against each other along the bottom band;
+  // brighter at the edges, faint in the middle so the chat input stays readable.
+  function edgeGrad(rgb, a){
+    var g = ctx.createLinearGradient(0, 0, W, 0);
+    g.addColorStop(0, 'rgba(' + rgb + ',' + a.toFixed(3) + ')');
+    g.addColorStop(.3, 'rgba(' + rgb + ',' + (a * .45).toFixed(3) + ')');
+    g.addColorStop(.5, 'rgba(' + rgb + ',' + (a * .3).toFixed(3) + ')');
+    g.addColorStop(.7, 'rgba(' + rgb + ',' + (a * .45).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(' + rgb + ',' + a.toFixed(3) + ')');
+    return g;
+  }
+  function row(y0, amp, f1, f2, sp, ph, dy){
+    ctx.beginPath();
+    for (var x = -10; x <= W + 10; x += 8){
+      var y = y0 + dy + Math.sin(x * f1 + t * sp + ph) * amp + Math.sin(x * f2 - t * sp * .55 + ph * 1.7) * amp * .6;
+      if (x === -10) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  var t = 0;
+  function drawCaustics(){
+    var base = H - band, rows = 6;
+    ctx.lineCap = 'round';
+    for (var pass = 0; pass < 2; pass++){
+      var shadow = pass === 0;
+      if (shadow && !light) continue;
+      for (var f = 0; f < 2; f++){
+        var pulse = .65 + .35 * Math.sin(t * (.5 + f * .17) + f * 2.1);
+        var a = light ? (shadow ? .13 : .9) * pulse : .16 * pulse;
+        ctx.strokeStyle = edgeGrad(shadow ? '26,122,112' : (light ? '255,255,255' : '143,224,212'), a);
+        ctx.lineWidth = shadow ? 2.2 : (f ? 1.1 : 1.4);
+        var dash = f ? [16, 22, 8, 28] : [26, 16, 12, 30];
+        ctx.setLineDash(dash); ctx.lineDashOffset = (f ? 1 : -1) * t * 6;
+        for (var j = 0; j < rows; j++){
+          var k = (j + f * .5) / rows, y0 = base + band * (.12 + .82 * k);
+          var amp = 1.4 + k * 3.2, fr = .05 / (1 + k * .9);
+          row(y0, amp, fr, fr * .43, (f ? -1 : 1) * (.6 + j * .05), j * 1.9 + f * 3, shadow ? 1.6 : 0);
+        }
+      }
+    }
+    ctx.setLineDash([]);
+  }
+  function frame(){
+    t = reduced ? 21.4 : now();
+    ctx.clearRect(0, 0, W, H);
+    drawCaustics();
+    if (!light) drawStars(t);
+  }
+  function loop(ts){
+    raf = 0; if (document.hidden || reduced) return;
+    if (ts - last >= 33){ last = ts; frame(); }
+    raf = requestAnimationFrame(loop);
+  }
+  function start(){ if (!raf && !document.hidden && !reduced) raf = requestAnimationFrame(loop); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+    if (document.hidden){ pausedAt = performance.now(); if (raf){ cancelAnimationFrame(raf); raf = 0; } }
+    else { pausedTotal += performance.now() - pausedAt; start(); }
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    light = d.mode === 'light'; document.body.classList.toggle('light', light);
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced);
+    frame(); if (reduced && raf){ cancelAnimationFrame(raf); raf = 0; } else start();
+  });
+  window.addEventListener('resize', resize);
+  document.body.classList.toggle('paused', document.hidden);
+  resize(); start();
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

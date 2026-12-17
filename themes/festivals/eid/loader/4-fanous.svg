@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<g><animateTransform attributeName="transform" type="rotate" values="-5 12 1;5 12 1;-5 12 1" dur="2.8s" repeatCount="indefinite"/>
+<g transform="translate(12 0.4) scale(1.04)">
+  <circle cx="0" cy="1.5" r="1.1" fill="none" stroke="#D4A93C" stroke-width=".9"/>
+  <path d="M-3.4 5.6 Q-3 2.6 0 2.4 Q3 2.6 3.4 5.6Z" fill="#D4A93C" stroke="#06201B" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="-4.2" y="5.4" width="8.4" height="1.7" rx=".5" fill="#A9822A" stroke="#06201B" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M-4 7.1 H4 L5.1 12.6 L3.5 17.6 H-3.5 L-5.1 12.6Z" fill="#A9822A" stroke="#06201B" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M-2.9 8.3 H2.9 L3.8 12.6 L2.5 16.4 H-2.5 L-3.8 12.6Z" fill="#FFE3A0"><animate attributeName="opacity" values="1;.72;.95;.8;1" dur="1.6s" repeatCount="indefinite"/></path>
+  <path d="M-1.3 8.3 L-1.7 12.6 L-1.1 16.4 M1.3 8.3 L1.7 12.6 L1.1 16.4 M-3.8 12.6 H3.8" stroke="#D4A93C" stroke-width=".55" fill="none"/>
+  <path d="M-.9 10.4 L0 9.4 L.9 10.4 L0 11.4Z M-.9 14.2 L0 13.2 L.9 14.2 L0 15.2Z" fill="#7FD6A8" opacity=".9"/>
+  <path d="M-3.5 17.6 H3.5 L.9 20.4 H-.9Z" fill="#D4A93C" stroke="#06201B" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M0 20.4 V22.2" stroke="#D4A93C" stroke-width=".8" stroke-linecap="round"/>
+</g></g>
+</svg>

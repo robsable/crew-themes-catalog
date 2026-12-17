@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <!-- Desktop boot splash, drawn over the theme accent. -->
+  <svg x="50" y="30" width="140" height="140" viewBox="0 0 96 96">
+  <!-- Stargazer ghost hero: the Kiro ghost in a night cap, peering through a telescope at a gold constellation. Frame 1 is the complete still. -->
+  <defs>
+    <linearGradient id="stargazer-ghost-body" x1=".2" y1="0" x2=".9" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DAD3F5"/>
+    </linearGradient>
+    <radialGradient id="stargazer-ghost-hl" cx=".22" cy=".12" r=".75">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".2"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="stargazer-ghost-clip"><rect x="4" y="4" width="88" height="88" rx="22"/></clipPath>
+    <linearGradient id="stargazer-ghost-sky" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#3A2C86"/><stop offset=".55" stop-color="#1C1A4C"/><stop offset="1" stop-color="#10122E"/></linearGradient>
+    <linearGradient id="stargazer-ghost-tube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCD2FF"/><stop offset="0.45" stop-color="#B9A6FF"/><stop offset="1" stop-color="#6E5AD0"/></linearGradient>
+    <linearGradient id="stargazer-ghost-hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2560"/><stop offset="1" stop-color="#0B0C22"/></linearGradient>
+    <linearGradient id="stargazer-ghost-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9C86F5"/><stop offset="1" stop-color="#5A43C9"/></linearGradient>
+    <radialGradient id="stargazer-ghost-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F2D27A" stop-opacity="0.6"/><stop offset="1" stop-color="#F2D27A" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="22" fill="#10122E"/>
+  <g clip-path="url(#stargazer-ghost-clip)">
+    <rect x="4" y="4" width="88" height="88" fill="url(#stargazer-ghost-sky)"/>
+    <g fill="#E3E4F7"><circle cx="16" cy="18" r=".9" opacity=".7"/><circle cx="34" cy="10" r=".8" opacity=".5"/><circle cx="12" cy="40" r=".8" opacity=".5"/><circle cx="44" cy="22" r="1" opacity=".6"/><circle cx="88" cy="50" r=".8" opacity=".5"/></g>
+    <path d="M56 22 L66 12 L80 16 L84 32 L72 34 L66 12" fill="none" stroke="#F2D27A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" opacity=".65"/>
+    <circle cx="80" cy="16" r="9" fill="url(#stargazer-ghost-glow)"/>
+    <g fill="#F2D27A"><circle cx="56" cy="22" r="2.1"/><circle cx="66" cy="12" r="2.4"/><circle cx="84" cy="32" r="2.3"/><circle cx="72" cy="34" r="2"/>
+      <path d="M80 8.5 L81.8 14.2 L87.5 16 L81.8 17.8 L80 23.5 L78.2 17.8 L72.5 16 L78.2 14.2z"><animate attributeName="opacity" values="1;.6;1" dur="3.2s" repeatCount="indefinite"/></path></g>
+    <circle cx="66" cy="12" r="1" fill="#FFF6DA"><animate attributeName="opacity" values="1;.3;1" dur="4.4s" repeatCount="indefinite"/></circle>
+    <path d="M0 84 Q26 74 52 80 T100 76 V100 H0z" fill="url(#stargazer-ghost-hill)"/>
+    <path d="M0 84 Q26 74 52 80 T100 76" fill="none" stroke="#B9A6FF" stroke-width="1.2" opacity=".45"/>
+    <g stroke="#9597C2" stroke-width="2.4" stroke-linecap="round"><path d="M60 52 L53 80"/><path d="M60 52 L70 79"/></g>
+    <path d="M60 52 L62 80" stroke="#575A85" stroke-width="2.2" stroke-linecap="round"/>
+    <g><g transform="translate(-5.42 9.2) scale(0.088)"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#stargazer-ghost-body)" stroke="#070818" stroke-opacity=".14" stroke-width="9"/><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.040 469.28 561.04H469.12Z" fill="#070818"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#070818"/><g stroke="#070818" stroke-opacity=".3" stroke-width="10" stroke-linejoin="round"><path d="M232 352 C300 250 430 238 520 300 C580 330 630 370 642 424 L298 428 C300 400 290 380 262 366 Z" fill="url(#stargazer-ghost-cap)"/><path d="M300 300 Q360 262 430 262" fill="none" stroke="#DCD2FF" stroke-opacity=".6" stroke-width="12" stroke-linecap="round"/><path d="M500 340 l9 20 l22 3 l-16 15 l4 22 l-19 -11 l-19 11 l4 -22 l-16 -15 l22 -3z" fill="#F2D27A" stroke="none"/><rect x="278" y="400" width="386" height="58" rx="28" fill="#DCD2FF"/><circle cx="234" cy="360" r="38" fill="#F2D27A"/></g><circle cx="222" cy="348" r="12" fill="#FFF6DA" opacity=".8"/></g><animateTransform attributeName="transform" type="translate" values="0 0;0 -1.4;0 0" dur="4s" repeatCount="indefinite"/></g>
+    <g transform="translate(49 52) rotate(-38)">
+      <rect x="-3" y="-2.4" width="6" height="4.8" rx="1.4" fill="#7B67D9"/>
+      <rect x="2" y="-4.4" width="26" height="8.8" rx="2.8" fill="url(#stargazer-ghost-tube)"/>
+      <rect x="26" y="-6" width="7" height="12" rx="2.2" fill="url(#stargazer-ghost-tube)"/>
+      <rect x="32" y="-5" width="1.8" height="10" rx=".9" fill="#F2D27A" opacity=".9"/>
+      <rect x="12" y="-4.4" width="2.6" height="8.8" fill="#F2D27A"/>
+      <path d="M4 -3 H24" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>
+    </g>
+    <circle cx="60" cy="52.5" r="2.6" fill="#F2D27A"/>
+  </g>
+  <rect x="4" y="4" width="88" height="88" rx="22" fill="url(#stargazer-ghost-hl)"/>
+  <rect x="4.75" y="4.75" width="86.5" height="86.5" rx="21.25" fill="none" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="1.5"/>
+</svg>
+  <rect x="27" y="184" width="186" height="34" rx="17" fill="#10122E"/>
+  <text x="120" y="208" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" letter-spacing="4" fill="#B9A6FF">STAR CREW</text>
+</svg>

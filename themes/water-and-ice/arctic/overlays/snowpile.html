@@ -1,0 +1,796 @@
+<!doctype html>
+<!-- After 60 seconds idle the window dims, snow falls harder and builds into drifts that keep climbing up the screen into peaks. Each time the drifts build up, a snowplow drives across: tall snow slumps toward its blade, a round pile rolls ahead of it and spills over the top, then the snow builds back up again. Any input clears it.
+     Listens for {type:'theme:state', mode, muted, reducedMotion}. Under reduced
+     motion it draws one still frame (or nothing) and stops. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+  const KIND = 'snowpile';
+  const COL = {"dark": {"flake": "#E1EDF7", "pile": "rgba(232,241,250,.94)", "edge": "rgba(255,255,255,.95)", "dim": 0.28, "skier": "#14283A", "coat": "#E5484D"}, "light": {"flake": "#7FB2D9", "pile": "rgba(255,255,255,.97)", "edge": "rgba(127,178,217,.8)", "dim": 0.14, "skier": "#14283A", "coat": "#E5484D"}};
+  // Per-theme performance: fps caps redraws per second (30 by default); dpr caps resolution (2x by default, 1 = normal).
+  // spd = how many 60 fps frames passed since the last draw, so motion keeps the same speed at a lower fps.
+  const PERF = {"fps": 30, "dpr": 1};
+  let spd = 1, lastDraw = 0, slowFps = 0;
+  const c = document.getElementById('c');
+  const ctx = c.getContext('2d');
+  let mode = 'dark', reduced = false, raf = 0, W = 0, H = 0, items = [], t0 = performance.now();
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const col = (k) => COL[mode][k];
+
+  function resize() {
+    W = innerWidth; H = innerHeight; slowFps = 0;  // a resize starts the scene over at the normal rate
+    const R = Math.min(PERF.dpr || 2, devicePixelRatio || 1);   // never more than 2x
+    c.width = W * R; c.height = H * R;
+    ctx.setTransform(R, 0, 0, R, 0, 0);
+    init();
+    frame(performance.now());
+  }
+
+  function init() {
+    const area = W * H;
+    if (KIND === 'stars') items = Array.from({ length: Math.round(area / 6000) }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(.4, 1.4), p: rnd(0, 6.3), s: rnd(.4, 1.2) }));
+    if (KIND === 'snow') items = Array.from({ length: Math.round(area / 70000) }, () => newFlake(true));  // light, while active
+    if (KIND === 'fish') items = Array.from({ length: Math.max(4, Math.round(area / 160000)) }, () => fishNew(true));
+    if (KIND === 'tide') items = { level: 0, boat: { x: W * .2, dir: 1, rest: 0 } };
+    if (KIND === 'waves') items = Array.from({ length: 3 }, (_, k) => ({ x: W * (.2 + .3 * k), s: rnd(14, 26), p: rnd(0, 6.3) }));
+    if (KIND === 'constell') {
+      const stars = Array.from({ length: Math.round(area / 9000) }, () => ({ x: rnd(20, W - 20), y: rnd(20, H - 20), r: rnd(.6, 1.8), p: rnd(0, 6.3), used: false }));
+      items = { stars, groups: [], cur: null, next: 0 };
+    }
+    if (KIND === 'penguins') items = { pens: [], next: 0, floe: Array.from({ length: Math.ceil(W / 8) + 1 }, (_, i) => Math.sin(i * .21) * 4 + Math.sin(i * .07) * 7) };
+    if (KIND === 'snowpile') {
+      const cols = Math.ceil(W / 4) + 1, TAU = 6.283;
+      // Dune profile: a few broad mounds plus smaller bumps, so the drift builds into hills, not a flat band.
+      const a = rnd(0, TAU), b = rnd(0, TAU), c = rnd(0, TAU), n1 = rnd(1.6, 2.6), n2 = rnd(4, 6), n3 = rnd(10, 14);
+      const prof = new Float32Array(cols);
+      for (let i = 0; i < cols; i++) {
+        const u = i / cols;
+        prof[i] = Math.max(.15, 1 + .6 * Math.sin(u * TAU * n1 + a) + .3 * Math.sin(u * TAU * n2 + b) + .12 * Math.sin(u * TAU * n3 + c));
+      }
+      // Per-column ceiling follows the profile itself, so tops stay peaked instead of flattening at one height.
+      let pmax = 0; for (let i = 0; i < cols; i++) pmax = Math.max(pmax, prof[i]);
+      const cap = new Float32Array(cols);
+      // Road: a packed snow bank that builds first, so the plow drives along the top of it, above the
+      // message box (the app cuts the box out of theme art). The frame can't see the terminal, which
+      // pushes the box up, so the bank is tall enough (about half the screen) to clear the box either way.
+      const road = Math.round(Math.min(520, Math.max(320, H * .5)));
+      for (let i = 0; i < cols; i++) cap[i] = road + 10 + Math.max(40, H * .8 - road) * Math.pow(prof[i] / pmax, 1.35);
+      items = { flakes: [], h: new Float32Array(cols), prof, cap, road,
+                hd: new Float32Array(cols), bits: [], puffs: [],
+                plow: { on: false, chk: 0, x: 0, dir: 1, next: 1, m: 0, dist: 0, ph: 0 } };  // the snowplow
+      if (reduced) for (let i = 0; i < cols; i++) items.h[i] = road + (cap[i] - road) * .4;
+    }
+    if (KIND === 'sparks') items = Array.from({ length: Math.round(area / 26000) }, () => spark(true));
+    if (KIND === 'shooting') items = [];
+    if (KIND === 'daycycle') items = {
+      stars: Array.from({ length: Math.round(area / 4500) }, () => ({ x: rnd(0, W), y: rnd(0, H * .75), r: rnd(.5, 1.5), p: rnd(0, 6.3), s: rnd(.5, 1.4) })),
+      clouds: Array.from({ length: Math.max(3, Math.round(W / 260)) }, () => cloud(true)),
+    };
+    if (KIND === 'circuit') {
+      items = [];
+      const g = 48;
+      for (let i = 0; i < Math.round(area / 30000); i++) {
+        let x = Math.round(rnd(0, W) / g) * g, y = Math.round(rnd(0, H) / g) * g;
+        const pts = [[x, y]];
+        for (let s = 0; s < 4; s++) {
+          if (Math.random() < .5) x += g * (Math.random() < .5 ? -1 : 1) * Math.ceil(rnd(1, 3));
+          else y += g * (Math.random() < .5 ? -1 : 1) * Math.ceil(rnd(1, 3));
+          pts.push([x, y]);
+        }
+        items.push({ pts, off: rnd(0, 1), v: rnd(.03, .08) });
+      }
+    }
+  }
+
+  function spark(anywhere) {
+    return { x: rnd(0, W), y: anywhere ? rnd(H * .3, H) : H + 10, r: rnd(.8, 2.2), v: rnd(.3, 1.1), w: rnd(0, 6.3), life: rnd(.5, 1) };
+  }
+
+  // ── High Tide / Ice Floe helpers ──
+  function fishNew(anywhere) {
+    const dir = Math.random() < .5 ? 1 : -1;
+    return { x: anywhere ? rnd(0, W) : (dir > 0 ? -40 : W + 40), y: rnd(H * .15, H * .9), s: rnd(5, 10),
+             v: dir * rnd(.15, .45), t: rnd(0, 6.3) };
+  }
+  function fishDraw(f, color, a) {
+    ctx.save(); ctx.translate(f.x, f.y + Math.sin(f.t) * 4); ctx.scale(Math.sign(f.v) || 1, 1);
+    ctx.globalAlpha = a; ctx.fillStyle = color;
+    ctx.beginPath(); ctx.ellipse(0, 0, f.s * 1.6, f.s * .7, 0, 0, 6.283);
+    ctx.moveTo(-f.s * 1.3, 0); ctx.lineTo(-f.s * 2.5, -f.s * .8); ctx.lineTo(-f.s * 2.5, f.s * .8); ctx.closePath(); ctx.fill();
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  // Water surface height (px from bottom) at x, for the tide.
+  function tideY(x, t, level) { return H - level + 9 * Math.sin(x * .011 - t * 1.1) + 4 * Math.sin(x * .029 + t * 1.7); }
+  function boatDraw(x, y, ang, s) {
+    if (typeof SPR !== 'undefined') { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); const ok = sprDraw('sailboat', s); ctx.restore(); if (ok) return; }
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s);
+    ctx.fillStyle = col('hull'); ctx.beginPath(); ctx.moveTo(-16, -4); ctx.lineTo(16, -4); ctx.lineTo(11, 4); ctx.lineTo(-11, 4); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = col('hull'); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(0, -34); ctx.stroke();
+    ctx.fillStyle = col('sail'); ctx.beginPath(); ctx.moveTo(2, -32); ctx.lineTo(15, -7); ctx.lineTo(2, -7); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-2, -28); ctx.lineTo(-12, -7); ctx.lineTo(-2, -7); ctx.closePath(); ctx.globalAlpha = .8; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#E5484D'; ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(7, -31.5); ctx.lineTo(0, -29); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // ── Tide sea life ──
+  const FISH_COLORS = [['#FF7A3D', '#FFFFFF'], ['#FFD23F', '#2D5BB8'], ['#FF4FA3', '#FFE3F1'],
+                       ['#3DDC97', '#0E4D3A'], ['#7A5CFF', '#FFD23F'], ['#FF5C5C', '#FFFFFF'], ['#2EC4F1', '#FFE066']];
+  // At most this many of each kind at once, so slow swimmers (seahorses, jellies) don't crowd out the rest.
+  const SEA_CAP = { fish: 8, dolphin: 3, shark: 2, seahorse: 3, jelly: 3, turtle: 2 };
+  const SEA_WEIGHT = { fish: 5, dolphin: 2, shark: 1.2, seahorse: 1, jelly: 1, turtle: .8 };
+  function seaNew(anywhere, level, life) {
+    const have = {}; for (const c of life || []) have[c.kind] = (have[c.kind] || 0) + 1;
+    const open = Object.keys(SEA_CAP).filter(k => (have[k] || 0) < SEA_CAP[k]);
+    if (!open.length) return null;
+    let r = Math.random() * open.reduce((a, k) => a + SEA_WEIGHT[k], 0), kind = open[0];
+    for (const k of open) { r -= SEA_WEIGHT[k]; if (r <= 0) { kind = k; break; } }
+    const size = { fish: rnd(7, 12), dolphin: rnd(26, 34), shark: rnd(32, 42), seahorse: rnd(9, 12), jelly: rnd(10, 15), turtle: rnd(16, 22) }[kind];
+    const speed = { fish: rnd(.5, 1.1), dolphin: rnd(1.1, 1.7), shark: rnd(.5, .8), seahorse: rnd(.08, .16), jelly: rnd(.06, .14), turtle: rnd(.25, .4) }[kind];
+    const dir = Math.random() < .5 ? 1 : -1, top = H - level + 60, bot = H - 40;
+    return { kind, s: size, v: dir * speed, dir, ph: rnd(0, 6.3), colors: FISH_COLORS[Math.floor(Math.random() * FISH_COLORS.length)],
+             x: anywhere ? rnd(40, W - 40) : (dir > 0 ? -120 : W + 120), y: rnd(top, Math.max(top + 1, bot)) };
+  }
+  function seaDraw(c) {
+    const s = c.s, bob = Math.sin(c.ph) * (c.kind === 'seahorse' || c.kind === 'jelly' ? 6 : 2.5);
+    if (typeof SPR !== 'undefined') {   // hand-drawn characters (High Tide)
+      const sn = c.kind === 'fish' ? (FISH_COLORS.indexOf(c.colors) % 2 ? 'fish-yellow' : 'fish-orange') : c.kind;
+      const wob = { fish: Math.sin(c.ph * 3) * .05, dolphin: Math.sin(c.ph * 2) * .08, turtle: Math.sin(c.ph * 2) * .05, shark: Math.sin(c.ph) * .03 }[c.kind] || 0;
+      ctx.save(); ctx.translate(c.x, c.y + bob); ctx.scale(c.dir, 1); ctx.rotate(wob);
+      const ok = sprDraw(sn, s / 10); ctx.restore(); if (ok) return;
+    }
+    ctx.save(); ctx.translate(c.x, c.y + bob); ctx.scale(c.dir, 1);
+    if (c.kind === 'fish') {             // bright reef fish with a stripe and an eye
+      const [body, stripe] = c.colors;
+      ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, 0, s * 1.6, s * .85, 0, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-s * 1.3, 0); ctx.lineTo(-s * 2.5, -s * .9 + Math.sin(c.ph * 3) * 2); ctx.lineTo(-s * 2.5, s * .9 - Math.sin(c.ph * 3) * 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = stripe; ctx.beginPath(); ctx.ellipse(-s * .1, 0, s * .28, s * .8, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#10161E'; ctx.beginPath(); ctx.arc(s * .9, -s * .2, s * .17, 0, 6.283); ctx.fill();
+    } else if (c.kind === 'dolphin') {   // gray, curved back, dorsal fin, pale belly, tail flukes
+      const sw = Math.sin(c.ph * 2) * .08; ctx.rotate(sw);
+      ctx.fillStyle = '#7F95AD';
+      ctx.beginPath(); ctx.moveTo(s * 1.9, 0); ctx.quadraticCurveTo(s * 1.2, -s * .55, 0, -s * .5);
+      ctx.quadraticCurveTo(-s * 1.2, -s * .45, -s * 1.8, -s * .05); ctx.lineTo(-s * 1.8, s * .1);
+      ctx.quadraticCurveTo(-s * .8, s * .45, s * 1.1, s * .3); ctx.quadraticCurveTo(s * 1.6, s * .2, s * 1.9, 0); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-s * .1, -s * .48); ctx.lineTo(-s * .55, -s * 1.05); ctx.lineTo(-s * .55, -s * .45); ctx.fill();   // dorsal fin
+      ctx.beginPath(); ctx.moveTo(-s * 1.75, 0); ctx.lineTo(-s * 2.35, -s * .45); ctx.lineTo(-s * 2.1, 0); ctx.lineTo(-s * 2.35, s * .45); ctx.closePath(); ctx.fill();  // flukes
+      ctx.fillStyle = '#C9D6E3'; ctx.beginPath(); ctx.ellipse(s * .5, s * .2, s * .9, s * .16, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#10161E'; ctx.beginPath(); ctx.arc(s * 1.2, -s * .12, s * .07, 0, 6.283); ctx.fill();
+    } else if (c.kind === 'shark') {     // slate gray, pointed snout, tall fin, gills
+      ctx.fillStyle = '#5E6E7E';
+      ctx.beginPath(); ctx.moveTo(s * 2, s * .05); ctx.quadraticCurveTo(s * 1.3, -s * .45, 0, -s * .42);
+      ctx.quadraticCurveTo(-s * 1.4, -s * .3, -s * 1.9, 0); ctx.quadraticCurveTo(-s * .8, s * .38, s * 1.2, s * .3); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(s * .2, -s * .4); ctx.lineTo(-s * .25, -s * 1.15); ctx.lineTo(-s * .5, -s * .38); ctx.fill();   // dorsal fin
+      ctx.beginPath(); ctx.moveTo(-s * 1.8, 0); ctx.lineTo(-s * 2.5, -s * .8); ctx.lineTo(-s * 2.2, 0); ctx.lineTo(-s * 2.4, s * .45); ctx.closePath(); ctx.fill();  // tail
+      ctx.beginPath(); ctx.moveTo(s * .4, s * .25); ctx.lineTo(0, s * .7); ctx.lineTo(-s * .1, s * .25); ctx.fill();  // pectoral fin
+      ctx.fillStyle = '#C7D0D8'; ctx.beginPath(); ctx.ellipse(s * .6, s * .18, s * .9, s * .12, 0, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = '#3E4A56'; ctx.lineWidth = 1.2;
+      for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(s * (.95 - k * .12), -s * .2); ctx.lineTo(s * (.9 - k * .12), s * .1); ctx.stroke(); }
+      ctx.fillStyle = '#10161E'; ctx.beginPath(); ctx.arc(s * 1.45, -s * .1, s * .06, 0, 6.283); ctx.fill();
+    } else if (c.kind === 'seahorse') {  // upright, snout, curled tail, little fin
+      ctx.strokeStyle = c.colors[0]; ctx.lineCap = 'round'; ctx.lineWidth = s * .55;
+      ctx.beginPath(); ctx.moveTo(0, -s * 1.6); ctx.quadraticCurveTo(s * .7, -s * .6, 0, s * .4);
+      ctx.quadraticCurveTo(-s * .5, s * 1.2, s * .1, s * 1.6); ctx.arc(s * .35, s * 1.45, s * .3, Math.PI, Math.PI * 2.6); ctx.stroke();
+      ctx.lineWidth = s * .3; ctx.beginPath(); ctx.moveTo(0, -s * 1.6); ctx.lineTo(s * .75, -s * 1.45); ctx.stroke();   // snout
+      ctx.fillStyle = c.colors[0]; ctx.beginPath(); ctx.arc(0, -s * 1.65, s * .42, 0, 6.283); ctx.fill();               // head
+      ctx.fillStyle = c.colors[1]; ctx.globalAlpha = .8; ctx.beginPath(); ctx.ellipse(-s * .4, -s * .3, s * .22, s * .45, -.3, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = '#10161E'; ctx.beginPath(); ctx.arc(s * .12, -s * 1.72, s * .1, 0, 6.283); ctx.fill();
+    } else if (c.kind === 'jelly') {     // pink dome with wavy tentacles
+      ctx.globalAlpha = .75; ctx.fillStyle = '#FF8FD0';
+      ctx.beginPath(); ctx.arc(0, 0, s, Math.PI, 0); ctx.quadraticCurveTo(0, s * .35, -s, 0); ctx.fill();
+      ctx.strokeStyle = '#FFB8E2'; ctx.lineWidth = 1.4;
+      for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(k * s * .35, s * .1);
+        for (let j = 1; j <= 4; j++) ctx.lineTo(k * s * .35 + Math.sin(c.ph * 2 + j + k) * 3, s * .1 + j * s * .45); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    } else {                             // sea turtle: patterned shell, flippers, head
+      const fl = Math.sin(c.ph * 2) * .4;
+      ctx.fillStyle = '#5FA77A';
+      ctx.save(); ctx.translate(s * .5, -s * .45); ctx.rotate(-.6 + fl); ctx.beginPath(); ctx.ellipse(0, -s * .3, s * .22, s * .6, 0, 0, 6.283); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.translate(s * .5, s * .45); ctx.rotate(.6 - fl); ctx.beginPath(); ctx.ellipse(0, s * .3, s * .22, s * .6, 0, 0, 6.283); ctx.fill(); ctx.restore();
+      ctx.beginPath(); ctx.ellipse(s * 1.15, 0, s * .32, s * .25, 0, 0, 6.283); ctx.fill();                         // head
+      ctx.fillStyle = '#3E7A52'; ctx.beginPath(); ctx.ellipse(0, 0, s, s * .7, 0, 0, 6.283); ctx.fill();            // shell
+      ctx.strokeStyle = '#8CCB9F'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(0, 0, s * .5, s * .35, 0, 0, 6.283);
+      ctx.moveTo(-s, 0); ctx.lineTo(-s * .5, 0); ctx.moveTo(s * .5, 0); ctx.lineTo(s, 0); ctx.stroke();
+      ctx.fillStyle = '#10161E'; ctx.beginPath(); ctx.arc(s * 1.3, -s * .06, s * .06, 0, 6.283); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Penguin standing with feet at (0,0), facing +x, ~30 px tall.
+  function penguinDraw(p, t) {
+    if (typeof SPR !== 'undefined') {   // hand-drawn penguins (Ice Floe): walk poses alternate with the step
+      if (p.ghost && sprImg.ghost) {    // the earmuff ghost floats along with them, bobbing (it glides, never slides)
+        ctx.save(); ctx.translate(p.x, p.y - 3 - Math.abs(Math.sin(p.ph * .5)) * 3); ctx.scale(p.dir * p.size, p.size);
+        sprDraw('ghost', 1); ctx.restore(); return;
+      }
+      const pose = p.state === 'slide' ? 'slide' : p.rest > 0 ? 'stand' : Math.sin(p.ph) > 0 ? 'walk-1' : 'walk-2';
+      ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.dir * p.size, p.size);
+      const ok = sprDraw(pose, 1); ctx.restore(); if (ok) return;
+    }
+    ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.dir * p.size, p.size);
+    if (p.state === 'slide') { ctx.translate(0, -7); ctx.rotate(Math.PI / 2); ctx.translate(0, 13); }
+    else ctx.rotate(Math.sin(p.ph) * .13);  // waddle
+    const step = p.state === 'walk' ? Math.sin(p.ph) * 1.5 : 0;
+    ctx.fillStyle = '#F2A65A';
+    ctx.beginPath(); ctx.ellipse(-3 + step, 0, 4, 1.8, 0, 0, 6.283); ctx.ellipse(3 - step, 0, 4, 1.8, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#10161E'; ctx.beginPath(); ctx.ellipse(0, -14, 9, 14, 0, 0, 6.283); ctx.fill();          // body
+    ctx.beginPath(); ctx.ellipse(-8, -13, 2.6, 7, -.35, 0, 6.283); ctx.fill();                               // back flipper
+    ctx.fillStyle = '#F5FAFD'; ctx.beginPath(); ctx.ellipse(2, -12, 6, 10.5, 0, 0, 6.283); ctx.fill();       // belly
+    ctx.beginPath(); ctx.arc(4, -22, 2.2, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#10161E'; ctx.beginPath(); ctx.arc(4.6, -22, 1.1, 0, 6.283); ctx.fill();               // eye
+    ctx.fillStyle = '#F2A65A'; ctx.beginPath(); ctx.moveTo(7.5, -21); ctx.lineTo(12, -19.5); ctx.lineTo(7.5, -18.3); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // Snowplow art: ready-made drawings (SVG), turned into pictures once, then pasted each frame.
+  // The blade tip sits at x 246, the ground at y 128. Wheels are their own picture so they can turn.
+  const PLOW_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 132" width="252" height="132">
+<defs>
+<linearGradient id="y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD84D"/><stop offset=".55" stop-color="#F2B705"/><stop offset="1" stop-color="#C98F00"/></linearGradient>
+<linearGradient id="o" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B4380A"/><stop offset=".5" stop-color="#F97316"/><stop offset="1" stop-color="#FDBA74"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9F3FF"/><stop offset="1" stop-color="#4F98C6"/></linearGradient>
+<linearGradient id="m" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5B646D"/><stop offset=".5" stop-color="#B8C1C9"/><stop offset="1" stop-color="#5B646D"/></linearGradient>
+</defs>
+<rect x="14" y="92" width="184" height="9" rx="2" fill="#2B3036"/>
+<rect x="5" y="78" width="14" height="16" rx="2" fill="#4B545C"/><rect x="8" y="92" width="8" height="5" fill="#2B3036"/>
+<rect x="21" y="96" width="5" height="22" rx="1" fill="#1D2125"/>
+<path d="M14 44 H120 V94 H24 Z" fill="url(#y)" stroke="#8F6300" stroke-width="1.5"/>
+<g stroke="#C98F00" stroke-width="3"><line x1="40" y1="47" x2="40" y2="91"/><line x1="64" y1="47" x2="64" y2="91"/><line x1="88" y1="47" x2="88" y2="91"/></g>
+<path d="M20 82 H118" stroke="#E5484D" stroke-width="4" stroke-dasharray="9 6"/>
+<path d="M20 82 H118" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="6 9" stroke-dashoffset="-9"/>
+<rect x="10" y="39" width="114" height="7" rx="2" fill="#D99A00" stroke="#8F6300"/>
+<path d="M12 40 Q24 25 42 31 Q58 20 78 29 Q96 21 110 30 Q120 31 124 40 Z" fill="#F4F9FD" stroke="#C7DBEB" stroke-width="1.2"/>
+<rect x="122" y="14" width="6" height="58" rx="2" fill="url(#m)"/><rect x="121" y="11" width="8" height="4" rx="1" fill="#2B3036"/>
+<path d="M130 92 V30 Q130 22 138 22 H172 Q178 22 180 28 L190 58 H202 Q208 58 208 64 V92 Z" fill="url(#y)" stroke="#8F6300" stroke-width="1.5"/>
+<path d="M138 30 H170 Q174 30 175 34 L182 56 H138 Z" fill="url(#g)" stroke="#2B3036" stroke-width="2"/>
+<clipPath id="cab"><path d="M139 31 H170 Q173 31 174 34 L181 55 H139 Z"/></clipPath><g clip-path="url(#cab)"><svg x="141" y="27" width="30" height="30" viewBox="0 0 24 24">
+<g><g transform="translate(-2.78 -5.5) scale(0.033)" stroke-linejoin="round"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#14283A" stroke-width="30"/><ellipse cx="470" cy="521" rx="27" ry="42" fill="#14283A"/><ellipse cx="557" cy="521" rx="27" ry="42" fill="#14283A"/><g stroke="#14283A" stroke-width="30"><path d="M300 418 C296 280 640 268 642 418 Z" fill="#E5484D"/><rect x="278" y="398" width="386" height="68" rx="32" fill="#F4F9FD"/><circle cx="470" cy="258" r="52" fill="#F4F9FD"/></g><path d="M380 310 L392 404 M470 286 V404 M560 306 L548 404" stroke="#B8323F" stroke-width="22" stroke-linecap="round"/><g stroke="#14283A" stroke-width="30" stroke-linejoin="round"><path d="M566 650 L626 640 L654 810 L596 822 Z" fill="#E5484D"/><path d="M262 600 Q460 660 658 596 L656 668 Q460 734 258 670 Z" fill="#E5484D"/></g><path d="M578 704 L638 694" stroke="#F4F9FD" stroke-width="26"/></g></g>
+</svg></g>
+<path d="M144 32 H152 L142 53 H138 V44 Z" fill="#FFFFFF" opacity=".4"/>
+<path d="M136 60 V90 M176 60 V90" stroke="#C98F00" stroke-width="1.5"/>
+<rect x="162" y="64" width="9" height="3" rx="1.5" fill="#6B4A00"/>
+<line x1="180" y1="36" x2="185" y2="36" stroke="#2B3036" stroke-width="2"/><rect x="184" y="29" width="4" height="15" rx="1.5" fill="#2B3036"/>
+<path d="M131 24 Q141 13 154 18 Q166 11 179 24 Z" fill="#F4F9FD" stroke="#C7DBEB" stroke-width="1.2"/>
+<rect x="142" y="14" width="28" height="4" rx="1" fill="#2B3036"/>
+<rect x="200" y="66" width="6" height="20" rx="1" fill="#3A4047"/>
+<circle cx="203" cy="62" r="3.2" fill="#FFF7D6" stroke="#8F6300" stroke-width=".8"/>
+<rect x="194" y="88" width="18" height="8" rx="2" fill="#4B545C"/>
+<path d="M207 80 L223 76 M207 93 L223 99" stroke="#2B3036" stroke-width="5" stroke-linecap="round"/>
+<line x1="202" y1="72" x2="222" y2="65" stroke="#AEB7BF" stroke-width="3" stroke-linecap="round"/>
+<line x1="224" y1="52" x2="219" y2="20" stroke="#2B3036" stroke-width="1.6"/><rect x="216" y="15" width="6" height="8" rx="1" fill="#E5484D"/>
+<path d="M219 126 L247 126 Q239 104 241 84 Q243 64 251 52 L233 50 Q223 66 221 86 Q219 106 219 126 Z" fill="url(#o)" stroke="#8A2C08" stroke-width="1.5"/>
+<path d="M226 60 Q222 90 224 120" stroke="#FDBA74" stroke-width="2" fill="none" opacity=".7"/>
+<rect x="217" y="122" width="31" height="6" rx="1" fill="#6B7280"/>
+</svg>`;
+  const WHEEL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -22 44 44" width="44" height="44"><circle r="21" fill="#1B1F23"/>' +
+    Array.from({ length: 12 }, (_, k) => '<rect x="-2.5" y="-21.5" width="5" height="4" rx="1" fill="#3A4148" transform="rotate(' + k * 30 + ')"/>').join('') +
+    '<circle r="16" fill="#23282D"/><circle r="11.5" fill="#9AA4AE"/><circle r="9" fill="#C9D1D8"/><circle r="3.5" fill="#4B545C"/>' +
+    Array.from({ length: 5 }, (_, k) => '<circle cx="' + (6 * Math.cos(k * 1.2566)).toFixed(2) + '" cy="' + (6 * Math.sin(k * 1.2566)).toFixed(2) + '" r="1.2" fill="#4B545C"/>').join('') + '</svg>';
+  // The plow gets its own thin canvas strip along the bottom, drawn at screen sharpness (up to 2x),
+  // while the big snow canvas stays at normal resolution. Only this strip pays for the extra pixels.
+  const pc = document.createElement('canvas'); pc.id = 'plow';
+  pc.style.cssText = 'position:fixed;left:0;bottom:0;width:100%;pointer-events:none;display:none';
+  document.body.appendChild(pc);
+  const pctx = pc.getContext('2d');
+  const plowArt = { body: null, wheel: null, s: 0, r: 0, key: '', top: 0, shown: false };
+  function bake(svg, w, h, px, put) {
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas'); cv.width = Math.ceil(w * px); cv.height = Math.ceil(h * px);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); put(cv);
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  const plowScale = () => Math.max(.65, Math.min(1, H / 900));   // about a quarter smaller than before
+  function plowBake() {
+    const s = plowScale(), r = Math.min(2, devicePixelRatio || 1), sh = Math.ceil(150 * s + 12);
+    const lift = Math.max(0, ((items && items.road) || 5) - 5);   // the strip sits on the road bank
+    const key = W + 'x' + H + ':' + sh + '@' + r + '^' + lift;
+    if (plowArt.key !== key) {   // size the strip: full width, just tall enough for the truck and its lights
+      plowArt.key = key; plowArt.top = H - lift - sh; pc.style.bottom = lift + 'px';
+      pc.width = Math.ceil(W * r); pc.height = Math.ceil(sh * r); pc.style.height = sh + 'px';
+    }
+    if (plowArt.s === s && plowArt.r === r) return; plowArt.s = s; plowArt.r = r;
+    bake(PLOW_SVG, 252, 132, s * r, cv => plowArt.body = cv); bake(WHEEL_SVG, 44, 44, s * r, cv => plowArt.wheel = cv);
+  }
+  function plowShow(on) {
+    if (on === plowArt.shown) return; plowArt.shown = on;
+    pc.style.display = on ? 'block' : 'none';
+    if (!on) pctx.clearRect(0, 0, pc.width, pc.height);
+  }
+
+  // Draw the plow with its blade tip at (PL.x, ground y), facing PL.dir.
+  function plowDraw(PL, y) {
+    const s = plowArt.s; if (!plowArt.body || !plowArt.wheel) return;
+    plowShow(true);
+    const ctx = pctx;   // everything below draws on the sharp plow strip
+    ctx.setTransform(plowArt.r, 0, 0, plowArt.r, 0, 0); ctx.clearRect(0, 0, W, pc.height);
+    ctx.save(); ctx.translate(PL.x, y - plowArt.top); ctx.scale(PL.dir, 1);
+    const ox = -246 * s, oy = -128 * s, b = Math.sin(PL.ph * 1.7) * .8;
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(-118 * s, 0, 124 * s, 4 * s, 0, 0, 6.283); ctx.fill();
+    ctx.drawImage(plowArt.body, ox, oy + b, 252 * s, 132 * s);
+    const ang = PL.dist / (20 * s);
+    for (const wx of [52, 84, 162]) {
+      ctx.save(); ctx.translate(ox + wx * s, oy + 108 * s); ctx.rotate(ang);
+      ctx.drawImage(plowArt.wheel, -22 * s, -22 * s, 44 * s, 44 * s); ctx.restore();
+    }
+    const on = Math.sin(PL.ph * 1.3) > 0;   // two amber beacons that take turns
+    for (const [bx, lit] of [[148, on], [164, !on]]) {
+      const cx = ox + bx * s, cy = oy + 12 * s + b;
+      if (lit) {
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 16 * s);
+        g.addColorStop(0, 'rgba(255,200,80,.75)'); g.addColorStop(1, 'rgba(255,170,40,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 16 * s, 0, 6.283); ctx.fill();
+      }
+      ctx.fillStyle = lit ? '#FFC040' : '#8A5A00'; ctx.beginPath(); ctx.arc(cx, cy, 4 * s, Math.PI, 0); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // Six-armed snowflake: three crossing arms with a small V on each end.
+  function flake(x, y, r, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.lineWidth = Math.max(.8, r / 4);
+    ctx.beginPath();
+    for (let k = 0; k < 3; k++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.moveTo(-r, 0); ctx.lineTo(r, 0);
+      if (r > 3) for (const s of [-1, 1]) {
+        ctx.moveTo(s * r * .62, 0); ctx.lineTo(s * r * .9, -r * .26);
+        ctx.moveTo(s * r * .62, 0); ctx.lineTo(s * r * .9, r * .26);
+      }
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  function newFlake(anywhere) {
+    const r = rnd(2.5, 7);
+    return { x: rnd(0, W), y: anywhere ? rnd(0, H) : -10, r, v: .12 + r * .05 + rnd(0, .12), w: rnd(0, 6.3),
+             rot: rnd(0, 6.3), spin: rnd(-.006, .006), a: .3 + r * .05 };
+  }
+
+  function cloud(anywhere) {
+    const puffs = Array.from({ length: 4 }, (_, k) => [k * 34 - 50 + rnd(-6, 6), rnd(-10, 6), rnd(18, 30)]);
+    return { x: anywhere ? rnd(-100, W) : -180, y: rnd(H * .05, H * .35), v: rnd(.08, .2), puffs };
+  }
+
+  function pathLen(pts) { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.abs(pts[i][0] - pts[i-1][0]) + Math.abs(pts[i][1] - pts[i-1][1]); return L; }
+  function pointAt(pts, d) {
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, ay] = pts[i-1], [bx, by] = pts[i], seg = Math.abs(bx - ax) + Math.abs(by - ay);
+      if (d <= seg) { const f = seg ? d / seg : 0; return [ax + (bx - ax) * f, ay + (by - ay) * f]; }
+      d -= seg;
+    }
+    return pts[pts.length - 1];
+  }
+
+  function frame(now) {
+    const t = (now - t0) / 1000;
+    ctx.clearRect(0, 0, W, H);
+    if (KIND === 'grid') {
+      ctx.strokeStyle = col('minor'); ctx.lineWidth = 1;
+      for (let x = .5; x < W; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = .5; y < H; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      ctx.strokeStyle = col('major');
+      for (let x = .5; x < W; x += 120) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = .5; y < H; y += 120) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      return;
+    }
+    if (KIND === 'stars') {
+      for (const s of items) {
+        const a = reduced ? .6 : .35 + .35 * Math.sin(s.p + t * s.s);
+        ctx.globalAlpha = a; ctx.fillStyle = col('star');
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+        if (!reduced) { s.x -= .02 * s.s * spd; if (s.x < -2) s.x = W + 2; }
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (KIND === 'snow') {
+      ctx.strokeStyle = col('flake'); ctx.lineCap = 'round';
+      for (const f of items) {
+        ctx.globalAlpha = f.a; flake(f.x, f.y, f.r, f.rot);
+        if (!reduced) {
+          f.y += f.v * spd; f.w += .01 * spd; f.x += Math.sin(f.w) * .3 * spd; f.rot += f.spin * spd;
+          if (f.y > H + 10) { f.y = -10; f.x = rnd(0, W); }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (KIND === 'fish') {
+      for (let i = 0; i < items.length; i++) {
+        const f = items[i];
+        fishDraw(f, col('fish'), col('fishA'));
+        if (!reduced) { f.x += f.v * spd; f.t += .02 * spd; if (f.x < -60 || f.x > W + 60) items[i] = fishNew(false); }
+      }
+    }
+    if (KIND === 'tide') {
+      const T = items, max = H * .62, fadeIn = reduced ? 1 : Math.min(1, t / 3);
+      // A soft sky haze (the theme's background color) hides the faint everyday fish behind it,
+      // so only the tide's own sea life shows while idle.
+      ctx.fillStyle = col('sky'); ctx.globalAlpha = fadeIn; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+      T.level = reduced ? max * .45 : Math.min(max, T.level + .35 + (max - T.level) * .0008);  // fast at first, then slows
+      const tt = reduced ? 0 : t;
+      // Deep water, then a lighter band near the surface, then a bright crest line.
+      const water = new Path2D(); water.moveTo(0, H);
+      for (let x = 0; x <= W + 8; x += 8) water.lineTo(x, tideY(x, tt, T.level));
+      water.lineTo(W, H); water.closePath();
+      const g = ctx.createLinearGradient(0, H - T.level - 12, 0, H);
+      g.addColorStop(0, col('waterTop')); g.addColorStop(1, col('waterDeep'));
+      ctx.fillStyle = g; ctx.fill(water);
+      // Sea life: only under the water (clipped to it), and only once there's room to swim.
+      if (T.level > 110) {
+        if (!T.life) T.life = [];
+        const want = Math.min(16, Math.round(W / 110 * Math.min(1, T.level / (H * .45))));
+        if (!reduced && T.life.length < want && Math.random() < .035 * spd) { const n = seaNew(false, T.level, T.life); if (n) T.life.push(n); }
+        if (reduced && !T.life.length) for (let k = 0; k < 12; k++) { const n = seaNew(true, T.level, T.life); if (n) T.life.push(n); }
+        ctx.save(); ctx.clip(water);
+        for (const c of T.life) {
+          if (!reduced) {
+            c.x += c.v * spd; c.ph += (c.kind === 'seahorse' ? .04 : .06) * spd;
+            const lo = H - T.level + 40 + c.s * 1.2, hi = H - 24 - c.s;  // keep each creature fully underwater
+            c.y += (Math.max(lo, Math.min(hi, c.y)) - c.y) * Math.min(1, .02 * spd);
+          }
+          seaDraw(c);
+        }
+        ctx.restore();
+        T.life = T.life.filter(c => c.x > -160 && c.x < W + 160);
+      }
+      ctx.beginPath(); for (let x = 0; x <= W + 8; x += 8) ctx[x ? 'lineTo' : 'moveTo'](x, tideY(x, tt, T.level));
+      ctx.strokeStyle = col('crest'); ctx.lineWidth = 2; ctx.stroke();
+      if (T.level > 80) {  // sailboat rides the waves, drifts slowly, rests a moment at each edge
+        const B = T.boat;
+        if (!reduced) {
+          if (B.rest > 0) B.rest -= spd;
+          else { B.x += B.dir * .35 * spd; if (B.x < 40 || B.x > W - 40) { B.dir *= -1; B.x = Math.max(40, Math.min(W - 40, B.x)); B.rest = 240; } }
+        }
+        const y = tideY(B.x, tt, T.level), ang = Math.atan2(tideY(B.x + 8, tt, T.level) - tideY(B.x - 8, tt, T.level), 16);
+        boatDraw(B.x, y + 1, ang, 1.5);
+      }
+    }
+    if (KIND === 'waves') {
+      // The waterline sits just above the message box and status bar (~190 px), so it isn't hidden behind them.
+      const tt = reduced ? 0 : t, base = H - Math.min(200, H * .27);
+      for (let k = 0; k < 2; k++) {
+        ctx.beginPath(); ctx.moveTo(0, H);
+        for (let x = 0; x <= W + 8; x += 8) ctx.lineTo(x, base - k * 16 + 7 * Math.sin(x * .012 - tt * (.6 + k * .3) + k * 2));
+        ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = k ? col('wave2') : col('wave1'); ctx.fill();
+      }
+      ctx.fillStyle = col('ice');
+      for (const c of items) {  // ice chunks bobbing on the front wave
+        const y = base + 7 * Math.sin(c.x * .012 - tt * .6) - 4 + Math.sin(tt * .8 + c.p) * 1.5;
+        ctx.beginPath(); ctx.moveTo(c.x - c.s, y); ctx.lineTo(c.x - c.s * .6, y - c.s * .45); ctx.lineTo(c.x + c.s * .3, y - c.s * .55);
+        ctx.lineTo(c.x + c.s, y - c.s * .1); ctx.lineTo(c.x + c.s * .8, y + 3); ctx.lineTo(c.x - c.s * .8, y + 3); ctx.closePath(); ctx.fill();
+        if (!reduced) { c.x += .08 * spd; if (c.x - c.s > W) c.x = -c.s; }
+      }
+    }
+    if (KIND === 'constell') {
+      const C = items;
+      ctx.fillStyle = `rgba(0,0,0,${(col('dim') * (reduced ? 1 : Math.min(1, t / 3))).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
+      // Add one line about every 1.4 s: grow the current shape to 5-7 stars, then start a new one.
+      if (!reduced && t >= C.next) {
+        C.next = t + 1.4;
+        if (!C.cur || C.cur.pts.length >= C.cur.size) {
+          const free = C.stars.filter(s => !s.used);
+          if (free.length) { const s0 = free[Math.floor(Math.random() * free.length)]; s0.used = true;
+            C.cur = { pts: [s0], segs: [], size: 5 + Math.floor(Math.random() * 3), born: t }; C.groups.push(C.cur); }
+          if (C.groups.length > 9) { const old = C.groups.shift(); old.pts.forEach(s => s.used = false); }
+        } else {
+          const last = C.cur.pts[C.cur.pts.length - 1];
+          let best = null, bd = 1e9;
+          for (const s of C.stars) { if (s.used) continue; const d = Math.hypot(s.x - last.x, s.y - last.y); if (d > 40 && d < 220 && d < bd) { bd = d; best = s; } }
+          if (best) { best.used = true; C.cur.pts.push(best); C.cur.segs.push({ a: last, b: best, born: t }); }
+          else C.cur.size = C.cur.pts.length;  // nothing close by: finish this shape
+        }
+      }
+      ctx.lineCap = 'round'; ctx.lineWidth = 1.4;
+      for (const G of C.groups) for (const sg of G.segs) {
+        const k = reduced ? 1 : Math.min(1, (t - sg.born) / .9);  // each line draws itself in
+        ctx.strokeStyle = col('line'); ctx.beginPath(); ctx.moveTo(sg.a.x, sg.a.y);
+        ctx.lineTo(sg.a.x + (sg.b.x - sg.a.x) * k, sg.a.y + (sg.b.y - sg.a.y) * k); ctx.stroke();
+      }
+      for (const s of C.stars) {
+        ctx.globalAlpha = s.used ? 1 : (reduced ? .6 : .45 + .3 * Math.sin(s.p + t * 1.3));
+        ctx.fillStyle = s.used ? col('node') : col('star');
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.used ? s.r + 1.2 : s.r, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (KIND === 'penguins') {
+      // Floe top sits above the message box and status bar, so the penguins are in view.
+      const Q = items, fh = Math.min(240, H * .3), fade = reduced ? 1 : Math.min(1, t / 2);
+      ctx.fillStyle = `rgba(0,0,0,${(col('dim') * fade).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
+      const top = (x) => H - fh + Q.floe[Math.max(0, Math.min(Q.floe.length - 1, Math.round(x / 8)))];
+      ctx.globalAlpha = fade;  // the floe: snowy top, blue-white face
+      ctx.beginPath(); ctx.moveTo(0, H); for (let i = 0; i < Q.floe.length; i++) ctx.lineTo(i * 8, H - fh + Q.floe[i]); ctx.lineTo(W, H); ctx.closePath();
+      const g = ctx.createLinearGradient(0, H - fh, 0, H); g.addColorStop(0, col('floeTop')); g.addColorStop(1, col('floeFace'));
+      ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = col('floeEdge'); ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+      // Penguins arrive one at a time from the sides, up to five.
+      if (!reduced && t >= Q.next && Q.pens.length < 5) {
+        Q.next = t + 4 + Math.random() * 3; const d = Math.random() < .5 ? 1 : -1;
+        Q.pens.push({ x: d > 0 ? -20 : W + 20, dir: d, y: 0, ph: 0, state: 'walk', slideV: 0, rest: 0, size: Q.pens.length === 1 ? 1.3 : rnd(1.1, 1.5), ghost: Q.pens.length === 1 });
+      }
+      if (reduced && !Q.pens.length) for (let k = 0; k < 3; k++) Q.pens.push({ x: W * (.25 + .25 * k), dir: k % 2 ? -1 : 1, y: 0, ph: 0, state: 'walk', slideV: 0, rest: 0, size: 1.3, ghost: k === 1 });
+      for (const p of Q.pens) {
+        if (!reduced) {
+          if (p.state === 'walk') {
+            if (p.rest > 0) p.rest -= spd;
+            else { p.x += p.dir * .45 * spd; p.ph += .18 * spd; if (!p.ghost && Math.random() < .002 * spd) { p.state = 'slide'; p.slideV = 2.6; } }
+            if (Math.random() < .001 * spd && p.rest <= 0) p.rest = 120 + Math.random() * 120;  // stop and look around
+          } else {
+            p.x += p.dir * p.slideV * spd; p.slideV *= Math.pow(.992, spd); if (p.slideV < .4) p.state = 'walk';
+          }
+          if ((p.x < 20 && p.dir < 0) || (p.x > W - 20 && p.dir > 0)) { p.dir *= -1; p.rest = 150; p.state = 'walk'; }
+        }
+        p.y = top(p.x) + 2;
+        penguinDraw(p, t);
+      }
+    }
+    if (KIND === 'snowpile') {
+      // Idle only: flakes fall faster, land, and build a soft drift along the bottom.
+      const P = items, cols = P.h.length;
+      // Dim the window a little as the snow starts (fades in over 3 s).
+      ctx.fillStyle = `rgba(0,0,0,${(col('dim') * (reduced ? 1 : Math.min(1, t / 3))).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      if (!reduced) {
+        // Heavier snowfall on wider screens, so the drift grows at the same pace everywhere.
+        // It never stops: the plow keeps clearing it, and it keeps building back up.
+        const spawn = W / 260 * spd;
+        // The road bank rises evenly over the first 30 s; the drifts then build on top of it.
+        const base = P.road * Math.min(1, t / 30);
+        for (let i = 0; i < cols; i++) if (P.h[i] < base) P.h[i] = base;
+        for (let s = 0; s < spawn; s++) if (Math.random() < .6 && P.flakes.length < W / 6) P.flakes.push(newFlake(false));
+        for (const f of P.flakes) {
+          f.y += f.v * 3.2 * spd; f.w += .02 * spd; f.x += Math.sin(f.w) * .5 * spd; f.rot += f.spin * 2 * spd;
+          const c = Math.max(0, Math.min(cols - 1, Math.round(f.x / 4)));
+          if (f.y >= H - P.h[c] - f.r * .4) {  // landed: add snow shaped by the dune profile
+            const amt = f.r * .9 * P.prof[c];
+            for (let d = -4; d <= 4; d++) {
+              const j = c + d; if (j < 0 || j >= cols) continue;
+              P.h[j] = Math.min(P.cap[j], P.h[j] + amt * (1 - Math.abs(d) / 5));
+            }
+            f.dead = true;
+          }
+        }
+        P.flakes = P.flakes.filter(f => !f.dead);
+        // Smooth tiny bumps only, and never lift a column past its own ceiling (keeps the peaks).
+        const sm = Math.min(.2, .05 * spd);
+        for (let i = 1; i < cols - 1; i++) P.h[i] = Math.min(P.cap[i], P.h[i] + (P.h[i - 1] + P.h[i + 1] - 2 * P.h[i]) * sm);
+      }
+      ctx.strokeStyle = col('flake'); ctx.lineCap = 'round';
+      for (const f of P.flakes) { ctx.globalAlpha = f.a + .15; flake(f.x, f.y, f.r, f.rot); }
+      ctx.globalAlpha = 1;
+      // Snowplow: once the drift reaches about a third of its full size, a plow drives across.
+      // The blade scrapes the road clean and shoves the snow into a round pile in front of it.
+      // A drift taller than the blade can't stand over the cut: it slumps toward the blade,
+      // shedding chunks, so the hill crumbles down instead of being sliced off. When the pile
+      // gets big, snow rolls off the top of the curved blade and sprays forward.
+      // Snow never stops falling, so the drift builds back up and the plow comes again,
+      // from the other side each time.
+      plowBake();
+      const PL = P.plow, GROUND = P.road, s = plowArt.s, BH = 66 * s;  // BH: blade height
+      let bermH = 0, span = 0;
+      if (!reduced) {
+        if (!PL.on) {
+          PL.chk += spd;
+          if (PL.chk >= 120) {   // check about every 2 s
+            PL.chk = 0;
+            let hs = 0, cs = 0; for (let i = 0; i < cols; i++) { hs += P.h[i] - P.road; cs += P.cap[i] - P.road; }
+            if (t > 20 && hs >= cs * .33) { PL.on = true; PL.dir = PL.next; PL.next *= -1; PL.x = PL.dir > 0 ? -12 : W + 12; PL.m = 0; PL.dist = 0; }
+          }
+        } else {
+          const v = 1.7 * spd; PL.x += PL.dir * v; PL.dist += v; PL.ph += .25 * spd;
+          const ci = Math.round(PL.x / 4);
+          for (let d = 0; d <= 8; d++) {   // scrape under and behind the blade
+            const j = ci - PL.dir * d; if (j < 0 || j >= cols) continue;
+            if (P.h[j] > GROUND) { PL.m += P.h[j] - GROUND; P.h[j] = GROUND; }
+          }
+          for (let d = 1; d <= 100; d++) {  // tall snow ahead slumps toward the blade
+            const j = ci + PL.dir * d; if (j < 0 || j >= cols) break;
+            const ex = P.h[j] - (GROUND + BH * .85 + d * 4 * 1.1);
+            if (ex > 0) {
+              const take = ex * (d <= 4 ? 1 : Math.min(1, (.03 + .35 / d) * spd)); P.h[j] -= take; PL.m += take;  // fastest near the blade
+              if (Math.random() < take / 4 && P.bits.length < 180)
+                P.bits.push({ x: j * 4, y: H - P.h[j], vx: -PL.dir * rnd(.3, 1.4), vy: rnd(-1, .2), r: rnd(2.5, 6), k: 0 });
+            }
+          }
+          PL.m *= Math.pow(.992, spd);   // some of it rolls off to the side of the road
+          if (Math.random() < .3 * spd) P.puffs.push({ x: PL.x - PL.dir * 121 * s, y: H - GROUND - 118 * s, r: 3 * s, a: .45 });
+          if ((PL.dir > 0 && PL.x - 252 * s > W + 10) || (PL.dir < 0 && PL.x + 252 * s < -10)) PL.on = false;
+        }
+        if (PL.on) {
+          bermH = Math.min(BH * .95, Math.sqrt(PL.m) * .6);
+          span = Math.max(4, Math.round(bermH / 4 * 1.25));
+          if (bermH > BH * .55 && Math.random() < .55 * spd && P.bits.length < 180)   // spray off the blade top
+            P.bits.push({ x: PL.x - PL.dir * 3 * s, y: H - GROUND - BH * 1.08, vx: PL.dir * rnd(1.6, 3.4), vy: -rnd(1.2, 3), r: rnd(1.5, 3.5), k: 1 });
+        }
+      }
+      // What we draw: the drift plus the pile riding in front of the blade.
+      const hd = P.hd; hd.set(P.h);
+      if (PL.on) {
+        const ci = Math.round(PL.x / 4);
+        for (let d = 0; d <= span; d++) {
+          const j = ci + PL.dir * d; if (j < 0 || j >= cols) continue; const u = d / (span + 1);
+          hd[j] = Math.max(hd[j], GROUND + bermH * Math.sqrt(1 - u * u) * (1 + .04 * Math.sin(PL.ph * 3 + d)));
+        }
+      }
+      ctx.beginPath(); ctx.moveTo(0, H);
+      for (let i = 0; i < cols; i++) ctx.lineTo(i * 4, H - hd[i]);
+      ctx.lineTo(W, H); ctx.closePath();
+      ctx.fillStyle = col('pile'); ctx.fill();
+      ctx.strokeStyle = col('edge'); ctx.lineWidth = 1.5; ctx.stroke();
+      // Chunks and spray: fall, then vanish where they land (that snow is already counted,
+      // or was thrown off to the side of the road).
+      if (!reduced) for (const b of P.bits) {
+        b.vy += .2 * spd; b.x += b.vx * spd; b.y += b.vy * spd;
+        const j = Math.max(0, Math.min(cols - 1, Math.round(b.x / 4)));
+        if (b.vy > 0 && b.y >= H - hd[j] - b.r * .3) {
+          b.dead = true;
+        }
+        if (b.x < -20 || b.x > W + 20) b.dead = true;
+      }
+      P.bits = P.bits.filter(b => !b.dead);
+      ctx.fillStyle = col('pile'); ctx.strokeStyle = col('edge'); ctx.lineWidth = 1;
+      for (const b of P.bits) { ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.283); ctx.fill(); ctx.stroke(); }
+      if (PL.on) plowDraw(PL, H - GROUND); else plowShow(false);
+      // Exhaust: small grey puffs that rise and fade.
+      for (const p of P.puffs) {
+        if (!reduced) { p.y -= .6 * spd; p.x += rnd(-.3, .3); p.r += .12 * spd; p.a -= .008 * spd; }
+        ctx.globalAlpha = Math.max(0, p.a) * .7; ctx.fillStyle = '#C5CDD4'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      P.puffs = P.puffs.filter(p => p.a > 0);
+    }
+    if (KIND === 'sparks') {
+      for (let i = 0; i < items.length; i++) {
+        const s = items[i];
+        const fade = Math.max(0, Math.min(1, (s.y / H) * s.life * 1.4));
+        ctx.globalAlpha = fade; ctx.fillStyle = i % 3 ? col('ember') : col('hot');
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+        if (!reduced) { s.y -= s.v * spd; s.w += .03 * spd; s.x += Math.sin(s.w) * .4 * spd; if (s.y < H * .15 || fade <= .01) items[i] = spark(false); }
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (KIND === 'circuit') {
+      ctx.lineWidth = 1.2; ctx.strokeStyle = col('trace'); ctx.fillStyle = col('trace');
+      for (const it of items) {
+        ctx.beginPath(); ctx.moveTo(...it.pts[0]); for (const p of it.pts.slice(1)) ctx.lineTo(...p); ctx.stroke();
+        for (const p of [it.pts[0], it.pts[it.pts.length - 1]]) { ctx.beginPath(); ctx.arc(p[0], p[1], 2.5, 0, 6.283); ctx.fill(); }
+        if (!reduced) {
+          const L = pathLen(it.pts), d = ((t * it.v + it.off) % 1) * L, [px, py] = pointAt(it.pts, d);
+          ctx.save(); ctx.fillStyle = col('pulse'); ctx.shadowColor = col('pulse'); ctx.shadowBlur = 8;
+          ctx.beginPath(); ctx.arc(px, py, 2.2, 0, 6.283); ctx.fill(); ctx.restore();
+        }
+      }
+    }
+    if (KIND === 'shooting') {
+      if (reduced) return;
+      // Rare events: between meteors the frame hides itself and stops drawing (see shootSleep).
+      for (const s of items) {
+        const g = ctx.createLinearGradient(s.x, s.y, s.x - s.vx * 12, s.y - s.vy * 12);
+        g.addColorStop(0, col('head')); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = s.life; ctx.strokeStyle = g; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 12, s.y - s.vy * 12); ctx.stroke();
+        s.x += s.vx * spd; s.y += s.vy * spd; s.life -= .012 * spd;
+      }
+      ctx.globalAlpha = 1;
+      items = items.filter(s => s.life > 0 && s.x > -200 && s.y < H + 200);
+      if (!items.length) shootSleep();
+    }
+    if (KIND === 'daycycle') {
+      // Hour-of-day sky stops (local time). Colors blend between neighbours.
+      const STOPS = [[0, '#1B2A6B'], [5, '#3A3F8F'], [6.5, '#FF8A5C'], [8, '#FFD9A0'], [12, '#8EC9FF'],
+                     [16.5, '#FFC46B'], [18.5, '#FF7A59'], [19.5, '#B5546B'], [21, '#1B2A6B'], [24, '#1B2A6B']];
+      const d = new Date(), fake = /h=([0-9.]+)/.exec(location.hash);
+      const h = fake ? parseFloat(fake[1]) % 24 : d.getHours() + d.getMinutes() / 60;
+      let i = 0; while (i < STOPS.length - 2 && STOPS[i + 1][0] <= h) i++;
+      const [h0, c0] = STOPS[i], [h1, c1] = STOPS[i + 1], f = (h - h0) / (h1 - h0);
+      const hex = (c) => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16));
+      const A = hex(c0), B = hex(c1), C = A.map((v, k) => Math.round(v + (B[k] - v) * f));
+      const g = ctx.createLinearGradient(0, 0, 0, H * .7);
+      g.addColorStop(0, `rgba(${C},${col('alpha')})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const day = h >= 6 && h < 18.5, p = day ? (h - 6) / 12.5 : ((h + 24 - 18.5) % 24) / 11.5;
+      const x = W * (.08 + .84 * p), y = H * (.16 - .1 * Math.sin(Math.PI * p));
+      ctx.globalAlpha = day ? col('sunA') : col('moonA'); ctx.fillStyle = day ? '#FFD27A' : '#E4E8F7';
+      ctx.beginPath(); ctx.arc(x, y, day ? 22 : 16, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
+
+      // Time-of-day motion. Each layer fades in/out over about an hour.
+      const band = (a, b) => {  // 0..1 weight for hours a..b (wraps past midnight), 1 h soft edges
+        const span = (b - a + 24) % 24; let x = (h - a + 24) % 24;
+        if (x >= 23) x -= 24;  // the hour before a: ramp in
+        return Math.max(0, Math.min(1, x + 1, span + 1 - x));
+      };
+      const wNight = band(20.5, 5), wDay = band(8, 16), wTwi = Math.max(band(5, 8), band(16, 20.5));
+      if (wNight > .01) {  // twinkling stars
+        ctx.fillStyle = col('star');
+        for (const s of items.stars) {
+          ctx.globalAlpha = wNight * (reduced ? .5 : .3 + .3 * Math.sin(s.p + t * s.s));
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+        }
+      }
+      if (wDay > .01) {  // soft drifting clouds
+        ctx.fillStyle = col('cloud');
+        for (const c of items.clouds) {
+          ctx.globalAlpha = wDay;
+          ctx.beginPath();  // one path per cloud, so overlapping puffs don't stack up
+          for (const [dx, dy, r] of c.puffs) { ctx.moveTo(c.x + dx + r * 1.6, c.y + dy); ctx.ellipse(c.x + dx, c.y + dy, r * 1.6, r, 0, 0, 6.283); }
+          ctx.fill();
+          if (!reduced) { c.x += c.v * spd; if (c.x - 160 > W) Object.assign(c, cloud(false)); }
+        }
+      }
+      if (wTwi > .01) {  // warm shimmer bands near the top
+        for (let k = 0; k < 3; k++) {
+          const yy = H * (.08 + .08 * k) + (reduced ? 0 : Math.sin(t * .25 + k * 2) * 10), hb = 70;
+          const gg = ctx.createLinearGradient(0, yy - hb, 0, yy + hb);
+          gg.addColorStop(0, 'rgba(0,0,0,0)'); gg.addColorStop(.5, col('shimmer')); gg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = wTwi * (reduced ? .6 : .4 + .35 * Math.sin(t * .4 + k * 1.7));
+          ctx.fillStyle = gg; ctx.fillRect(0, yy - hb, W, hb * 2);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (KIND === 'ray') {
+      const a = reduced ? 0 : Math.sin(t / 20 * 6.283) * .05;
+      ctx.save(); ctx.translate(W * .62, -40); ctx.rotate(.35 + a);
+      const g = ctx.createLinearGradient(0, 0, 0, H * 1.3);
+      g.addColorStop(0, col('ray')); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(30, 0); ctx.lineTo(160, H * 1.3); ctx.lineTo(-160, H * 1.3); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    if (KIND === 'dim') {
+      // Full veil; the fade-in is a CSS animation on the canvas (see below).
+      ctx.fillStyle = `rgba(0,0,0,${col('veil')})`; ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  let timer = 0, shootT = 0;
+  // Shooting stars: wait 1.5-5 s with the frame hidden, show it, let one or two meteors cross, hide again.
+  function vis(v) { try { parent.postMessage({ type: 'theme:visibility', visible: v }, '*'); } catch (e) {} }
+  function meteor() { return { x: rnd(W * .2, W), y: rnd(0, H * .4), vx: -rnd(6, 10), vy: rnd(2, 4), life: 1 }; }
+  function shootSleep() {
+    stop(); vis(false); clearTimeout(shootT);
+    if (!reduced && !document.hidden) shootT = setTimeout(shootWake, rnd(1500, 5000));
+  }
+  function shootWake() {
+    if (reduced || document.hidden) return;
+    items.push(meteor()); if (Math.random() < .3) items.push(meteor());
+    vis(true); start();
+  }
+  let wake = 0;
+  // Wake on a timer and ask for one frame per draw. (A requestAnimationFrame loop that skips frames
+  // still makes the app draw at the screen's full refresh rate.)
+  function loop(now) {
+    raf = 0;
+    const fps = slowFps || PERF.fps;
+    spd = lastDraw ? Math.min(4, (now - lastDraw) / 16.7) : 1;
+    lastDraw = now; frame(now);
+    const due = 1000 / fps - (performance.now() - now) - 4;   // the frame request adds up to one refresh
+    wake = setTimeout(() => { wake = 0; raf = requestAnimationFrame(loop); }, Math.max(0, due));
+  }
+  function start() {
+    if (KIND === 'daycycle' && reduced) { if (!timer) timer = setInterval(() => frame(performance.now()), 30000); return; }
+    if (KIND === 'dim') { c.style.animation = reduced ? 'none' : 'fadein 2.5s ease both'; return; }
+    if (document.hidden) return;   // nothing to see in a hidden tab
+    if (!raf && !wake && !reduced && KIND !== 'grid') { lastDraw = 0; raf = requestAnimationFrame(loop); }
+  }
+  function stop() { cancelAnimationFrame(raf); raf = 0; clearTimeout(wake); wake = 0; clearInterval(timer); timer = 0; }
+
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.type !== 'theme:state') return;
+    mode = d.mode === 'light' ? 'light' : 'dark';
+    reduced = !!d.reducedMotion;
+    if (items && items.cache) items.cache = null;  // the cached drift was drawn in the old mode's colors
+    stop(); frame(performance.now()); start();
+  });
+  document.addEventListener('visibilitychange', () => { stop(); if (!document.hidden) { frame(performance.now()); start(); } });
+  addEventListener('resize', resize);
+  resize(); start();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <!-- Desktop boot splash, drawn over the theme accent. -->
+  <svg x="50" y="30" width="140" height="140" viewBox="0 0 96 96">
+  <!-- Ice Floe ghost hero: the Kiro ghost in orange earmuffs on the floe, next to a small penguin. Frame 1 is the complete still. -->
+  <defs>
+    <linearGradient id="ice-floe-ghost-body" x1=".2" y1="0" x2=".9" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CDE6DE"/>
+    </linearGradient>
+    <radialGradient id="ice-floe-ghost-hl" cx=".22" cy=".12" r=".75">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".2"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="ice-floe-ghost-clip"><rect x="4" y="4" width="88" height="88" rx="22"/></clipPath>
+    <linearGradient id="ice-floe-ghost-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D7A68"/><stop offset="0.72" stop-color="#0E4A40"/></linearGradient>
+    <linearGradient id="ice-floe-ghost-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B3B33"/><stop offset="1" stop-color="#061A17"/></linearGradient>
+    <linearGradient id="ice-floe-ghost-ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE3D8"/><stop offset="1" stop-color="#7FC2B0"/></linearGradient>
+    <linearGradient id="ice-floe-ghost-aurora" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3FD6B0" stop-opacity="0"/><stop offset="0.45" stop-color="#3FD6B0" stop-opacity="0.5"/><stop offset="1" stop-color="#7BD88F" stop-opacity="0"/></linearGradient>
+    <radialGradient id="ice-floe-ghost-pbody" cx=".32" cy=".22" r=".85"><stop offset="0" stop-color="#34434F"/><stop offset=".55" stop-color="#10161E"/></radialGradient>
+    <radialGradient id="ice-floe-ghost-muff" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#F7C590"/><stop offset="1" stop-color="#E08B3A"/></radialGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="22" fill="#0E4A40"/>
+  <g clip-path="url(#ice-floe-ghost-clip)">
+    <rect x="4" y="4" width="88" height="88" fill="url(#ice-floe-ghost-sky)"/>
+    <path d="M0 26 C18 10 34 26 52 16 S82 6 100 18 L100 28 C82 18 70 26 52 26 S20 22 0 36z" fill="url(#ice-floe-ghost-aurora)"><animate attributeName="opacity" values="1;.55;1" dur="7s" repeatCount="indefinite"/></path>
+    <g fill="#F5FAFD"><circle cx="78" cy="14" r="1.2" opacity=".9"/><circle cx="86" cy="36" r=".9" opacity=".6"/><circle cx="66" cy="30" r=".8" opacity=".5"/></g>
+    <rect x="0" y="74" width="100" height="26" fill="url(#ice-floe-ghost-sea)"/>
+    <g fill="none" stroke="#3FD6B0" stroke-linecap="round">
+      <path d="M-20 84 q5.0 -2 10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0" stroke-width="1.4" opacity=".4"/>
+      <path d="M-20 90 q5.0 -2 10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0 t10.0 0" stroke-width="1.2" opacity=".22"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;20 0" dur="6s" repeatCount="indefinite"/>
+    </g>
+    <g>
+      <ellipse cx="48" cy="80" rx="38" ry="3" fill="#061A17" opacity=".45"/>
+      <path d="M8 71 L14 67 L34 65.5 L66 65 L84 67 L90 71 L84 78 L62 80 L30 80 L14 77z" fill="url(#ice-floe-ghost-ice)"/>
+      <path d="M8 71 L14 67 L34 65.5 L66 65 L84 67 L90 71 L76 72.5 L44 73 L20 72.5z" fill="#F5FAFD"/>
+      <path d="M16 68 L34 66.5 L54 66.2" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+      <ellipse cx="38" cy="69.6" rx="13" ry="1.8" fill="#0B3B33" opacity=".2"/>
+      <g transform="translate(71 66.5) scale(.5) translate(-48 -66)">
+        <ellipse cx="42.5" cy="66" rx="5" ry="2.3" fill="#F2A65A"/><ellipse cx="53.5" cy="66" rx="5" ry="2.3" fill="#F2A65A"/>
+        <path d="M34.5 42 C28 48 27 56 30 59 C33 54 34.5 50 35.5 47z M61.5 42 C68 46 70 52 69 55 C65 53 62.5 50 60.5 47z" fill="#10161E"/>
+        <ellipse cx="48" cy="44" rx="15" ry="21.5" fill="url(#ice-floe-ghost-pbody)" stroke="#5E7A86" stroke-opacity=".5" stroke-width=".8"/>
+        <path d="M48 32.5 C44 27.5 36.5 29.5 37 38 C37 44 38 51 39 56 C41 63.5 55 63.5 57 56 C58 51 59 44 59 38 C59.5 29.5 52 27.5 48 32.5z" fill="#F5FAFD"/>
+        <circle cx="43.3" cy="37.5" r="2.6" fill="#10161E"/><circle cx="52.7" cy="37.5" r="2.6" fill="#10161E"/>
+        <circle cx="42.5" cy="36.6" r="1" fill="#FFFFFF"/><circle cx="51.9" cy="36.6" r="1" fill="#FFFFFF"/>
+        <path d="M44.6 41.6 Q48 40.4 51.4 41.6 L48 46z" fill="#F2A65A"/>
+        <animateTransform attributeName="transform" type="rotate" additive="sum" values="0 48 66;-4 48 66;0 48 66;4 48 66;0 48 66" dur="5s" repeatCount="indefinite"/>
+      </g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 1.2;0 0" dur="4s" repeatCount="indefinite"/>
+    </g>
+    <g><g transform="translate(-3.66 -15.05) scale(0.093)"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#ice-floe-ghost-body)" stroke="#061A17" stroke-opacity=".14" stroke-width="9"/><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.040 469.28 561.04H469.12Z" fill="#061A17"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#061A17"/><path d="M292 470 C282 268 654 268 644 470" fill="none" stroke="#E08B3A" stroke-width="30" stroke-linecap="round"/><path d="M330 360 Q380 312 450 302" fill="none" stroke="#F7C590" stroke-width="10" stroke-linecap="round"/><g stroke="#061A17" stroke-opacity=".25" stroke-width="10"><circle cx="290" cy="482" r="52" fill="url(#ice-floe-ghost-muff)"/><circle cx="646" cy="482" r="52" fill="url(#ice-floe-ghost-muff)"/></g><circle cx="632" cy="468" r="16" fill="#FFFFFF" opacity=".35"/><circle cx="276" cy="468" r="16" fill="#FFFFFF" opacity=".35"/></g><animateTransform attributeName="transform" type="translate" values="0 0;0 -1.8;0 0" dur="4s" repeatCount="indefinite"/></g>
+  </g>
+  <rect x="4" y="4" width="88" height="88" rx="22" fill="url(#ice-floe-ghost-hl)"/>
+  <rect x="4.75" y="4.75" width="86.5" height="86.5" rx="21.25" fill="none" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="1.5"/>
+</svg>
+  <rect x="36" y="184" width="168" height="34" rx="17" fill="#0E4A40"/>
+  <text x="120" y="208" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" letter-spacing="4" fill="#F5FAFD">ICE CREW</text>
+</svg>

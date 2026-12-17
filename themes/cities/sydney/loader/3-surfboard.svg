@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<g><path d="M12 1.6 Q17.4 7 16.6 15 Q15.8 21.6 12 22.4 Q8.2 21.6 7.4 15 Q6.6 7 12 1.6Z" fill="#FFB08A" stroke="#04101A" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M12 3 V21" stroke="#FFFFFF" stroke-width="1.1"/><path d="M8.6 12 Q12 13.4 15.4 12" fill="none" stroke="#F2D16B" stroke-width="1.3"/>
+<path d="M10 19.6 L12 23 L14 19.6" fill="#3DA5F2" stroke="#04101A" stroke-width=".8" stroke-linejoin="round"/>
+<animateTransform attributeName="transform" type="rotate" values="-14 12 12;14 12 12;-14 12 12" dur="1.8s" repeatCount="indefinite"/></g>
+</svg>

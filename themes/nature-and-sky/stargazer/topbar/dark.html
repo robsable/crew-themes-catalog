@@ -1,0 +1,150 @@
+<!doctype html>
+<!-- Stargazer top-bar strip (dark mode). A faint band of tiny stars along the bottom of the header that slowly twinkle,
+     a few four-point sparkles, and one gold star (60% across) with a soft breathing halo that gently rocks.
+     Mostly transparent so header text stays readable. CSS only.
+     Listens for postMessage {type:'theme:state', mode, muted, reducedMotion}: reducedMotion -> still. Pauses while the tab is hidden. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; pointer-events: none; }
+  .stargazer-tb-band { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; }
+  .stargazer-tb-d { position: absolute; display: block; border-radius: 50%; }
+  .stargazer-tb-s { position: absolute; display: block; width: 6px; height: 6px; margin-left: -3px; overflow: visible; }
+  .stargazer-tb-tw { animation-name: stargazer-tb-tw; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+  @keyframes stargazer-tb-tw { 50% { opacity: var(--lo); } }
+  .stargazer-tb-gold { position: absolute; left: 60%; top: 12px; width: 0; height: 0; }
+  .stargazer-tb-halo { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle, #F2D27A73 0, #F2D27A00 70%); animation: stargazer-tb-halo 6s ease-in-out infinite; }
+  @keyframes stargazer-tb-halo { 0%, 100% { transform: scale(.75); } 50% { transform: scale(1); } }
+  .stargazer-tb-star { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; overflow: visible;
+    animation: stargazer-tb-rock 12s ease-in-out infinite, stargazer-tb-pulse 6s ease-in-out infinite; }
+  @keyframes stargazer-tb-rock { 0%, 50%, 100% { transform: rotate(0); } 25% { transform: rotate(8deg); } 75% { transform: rotate(-8deg); } }
+  @keyframes stargazer-tb-pulse { 50% { opacity: .6; } }
+  body.paused * { animation-play-state: paused !important; }
+  body.reduced * { animation: none !important; }
+</style>
+</head>
+<body>
+<div class="stargazer-tb-band">
+<i class="stargazer-tb-d stargazer-tb-tw" style="left:99.50%;top:3.4px;width:1.2px;height:1.2px;background:#E3E4F7;opacity:0.25;--lo:0.06;animation-duration:4s;animation-delay:-0s"></i>
+<i class="stargazer-tb-d" style="left:4.44%;top:20.0px;width:2.0px;height:2.0px;background:#E3E4F7;opacity:0.52"></i>
+<i class="stargazer-tb-d" style="left:6.97%;top:15.7px;width:2.6px;height:2.6px;background:#B9A6FF;opacity:0.47"></i>
+<i class="stargazer-tb-d stargazer-tb-tw" style="left:9.49%;top:12.2px;width:1.6px;height:1.6px;background:#E3E4F7;opacity:0.41;--lo:0.10;animation-duration:7s;animation-delay:-0s"></i>
+<i class="stargazer-tb-d" style="left:12.02%;top:7.9px;width:2.2px;height:2.2px;background:#E3E4F7;opacity:0.36"></i>
+<i class="stargazer-tb-d" style="left:14.54%;top:4.4px;width:1.2px;height:1.2px;background:#E3E4F7;opacity:0.30"></i>
+<i class="stargazer-tb-d stargazer-tb-tw" style="left:19.48%;top:21.0px;width:2.0px;height:2.0px;background:#E3E4F7;opacity:0.25;--lo:0.06;animation-duration:4s;animation-delay:-2s"></i>
+<i class="stargazer-tb-d" style="left:22.01%;top:16.7px;width:2.6px;height:2.6px;background:#B9A6FF;opacity:0.52"></i>
+<i class="stargazer-tb-d" style="left:24.53%;top:13.2px;width:1.6px;height:1.6px;background:#E3E4F7;opacity:0.47"></i>
+<i class="stargazer-tb-d stargazer-tb-tw" style="left:27.05%;top:8.9px;width:2.2px;height:2.2px;background:#E3E4F7;opacity:0.41;--lo:0.10;animation-duration:7s;animation-delay:-0s"></i>
+<i class="stargazer-tb-d" style="left:29.57%;top:5.4px;width:1.2px;height:1.2px;background:#E3E4F7;opacity:0.36"></i>
+<i class="stargazer-tb-d" style="left:32.10%;top:22.0px;width:2.0px;height:2.0px;background:#E3E4F7;opacity:0.30"></i>
+<i class="stargazer-tb-d stargazer-tb-tw" style="left:37.04%;top:17.7px;width:2.6px;height:2.6px;background:#B9A6FF;opacity:0.25;--lo:0.06;animation-duration:4s;animation-delay:-0s"></i>
+<i class="stargazer-tb-d" style="left:39.57%;top:14.2px;width:1.6px;height:1.6px;background:#E3E4F7;opacity:0.52"></i>
+<i class="stargazer-tb-d" style="left:42.09%;top:9.9px;width:2.2px;height:2.2px;background:#E3E4F7;opacity:0.47"></i>
+<i class="stargazer-tb-d stargazer-tb-tw" style="left:44.62%;top:6.4px;width:1.2px;height:1.2px;background:#E3E4F7;opacity:0.41;--lo:0.10;animation-duration:7s;animation-delay:-0s"></i>
+<i class="stargazer-tb-d" style="left:47.14%;top:23.0px;width:2.0px;height:2.0px;background:#E3E4F7;opacity:0.36"></i>
+<i class="stargazer-tb-d" style="left:49.67%;top:18.7px;width:2.6px;height:2.6px;background:#B9A6FF;opacity:0.30"></i>
+<i class="stargazer-tb-d stargazer-tb-tw" style="left:54.61%;top:15.2px;width:1.6px;height:1.6px;background:#E3E4F7;opacity:0.25;--lo:0.06;animation-duration:4s;animation-delay:-2s"></i>
+<i class="stargazer-tb-d" style="left:57.13%;top:10.9px;width:2.2px;height:2.2px;background:#E3E4F7;opacity:0.52"></i>
+<i class="stargazer-tb-d" style="left:59.66%;top:7.4px;width:1.2px;height:1.2px;background:#E3E4F7;opacity:0.47"></i>
+<i class="stargazer-tb-d stargazer-tb-tw" style="left:62.18%;top:3.0px;width:2.0px;height:2.0px;background:#E3E4F7;opacity:0.41;--lo:0.10;animation-duration:7s;animation-delay:-0s"></i>
+<i class="stargazer-tb-d" style="left:64.71%;top:19.7px;width:2.6px;height:2.6px;background:#B9A6FF;opacity:0.36"></i>
+<i class="stargazer-tb-d" style="left:67.23%;top:16.2px;width:1.6px;height:1.6px;background:#E3E4F7;opacity:0.30"></i>
+<i class="stargazer-tb-d stargazer-tb-tw" style="left:72.17%;top:11.9px;width:2.2px;height:2.2px;background:#E3E4F7;opacity:0.25;--lo:0.06;animation-duration:4s;animation-delay:-0s"></i>
+<i class="stargazer-tb-d" style="left:74.70%;top:8.4px;width:1.2px;height:1.2px;background:#E3E4F7;opacity:0.52"></i>
+<i class="stargazer-tb-d" style="left:77.22%;top:4.0px;width:2.0px;height:2.0px;background:#E3E4F7;opacity:0.47"></i>
+<i class="stargazer-tb-d stargazer-tb-tw" style="left:79.74%;top:20.7px;width:2.6px;height:2.6px;background:#B9A6FF;opacity:0.41;--lo:0.10;animation-duration:7s;animation-delay:-0s"></i>
+<i class="stargazer-tb-d" style="left:82.27%;top:17.2px;width:1.6px;height:1.6px;background:#E3E4F7;opacity:0.36"></i>
+<i class="stargazer-tb-d" style="left:84.79%;top:12.9px;width:2.2px;height:2.2px;background:#E3E4F7;opacity:0.30"></i>
+<i class="stargazer-tb-d stargazer-tb-tw" style="left:89.73%;top:9.4px;width:1.2px;height:1.2px;background:#E3E4F7;opacity:0.25;--lo:0.06;animation-duration:4s;animation-delay:-2s"></i>
+<i class="stargazer-tb-d" style="left:92.26%;top:5.0px;width:2.0px;height:2.0px;background:#E3E4F7;opacity:0.52"></i>
+<i class="stargazer-tb-d" style="left:94.78%;top:21.7px;width:2.6px;height:2.6px;background:#B9A6FF;opacity:0.47"></i>
+<i class="stargazer-tb-d stargazer-tb-tw" style="left:97.31%;top:18.2px;width:1.6px;height:1.6px;background:#E3E4F7;opacity:0.41;--lo:0.10;animation-duration:7s;animation-delay:-0s"></i>
+<svg class="stargazer-tb-s stargazer-tb-tw" viewBox="-3 -3 6 6" style="left:17.67%;top:6.2px;opacity:0.66;--lo:0.20;animation-duration:6s;animation-delay:-0s"><path d="M0 -2.6 L.7 -.7 L2.6 0 L.7 .7 L0 2.6 L-.7 .7 L-2.6 0 L-.7 -.7Z" fill="#E3E4F7"/></svg>
+<svg class="stargazer-tb-s stargazer-tb-tw" viewBox="-3 -3 6 6" style="left:47.17%;top:15.6px;opacity:0.66;--lo:0.20;animation-duration:7s;animation-delay:-2s"><path d="M0 -2.6 L.7 -.7 L2.6 0 L.7 .7 L0 2.6 L-.7 .7 L-2.6 0 L-.7 -.7Z" fill="#E3E4F7"/></svg>
+<svg class="stargazer-tb-s stargazer-tb-tw" viewBox="-3 -3 6 6" style="left:72.83%;top:4.0px;opacity:0.66;--lo:0.20;animation-duration:5s;animation-delay:-4s"><path d="M0 -2.6 L.7 -.7 L2.6 0 L.7 .7 L0 2.6 L-.7 .7 L-2.6 0 L-.7 -.7Z" fill="#E3E4F7"/></svg>
+<svg class="stargazer-tb-s stargazer-tb-tw" viewBox="-3 -3 6 6" style="left:92.00%;top:14.5px;opacity:0.66;--lo:0.20;animation-duration:8s;animation-delay:-6s"><path d="M0 -2.6 L.7 -.7 L2.6 0 L.7 .7 L0 2.6 L-.7 .7 L-2.6 0 L-.7 -.7Z" fill="#E3E4F7"/></svg>
+<div class="stargazer-tb-gold"><div class="stargazer-tb-halo"></div><svg class="stargazer-tb-star" viewBox="-5 -5 10 10"><path d="M0 -4.4 L1.2 -1.2 L4.4 0 L1.2 1.2 L0 4.4 L-1.2 1.2 L-4.4 0 L-1.2 -1.2Z" fill="#F2D27A"/></svg></div>
+</div>
+<script>
+  document.addEventListener('visibilitychange', () => document.body.classList.toggle('paused', document.hidden));
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.type === 'theme:state') document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

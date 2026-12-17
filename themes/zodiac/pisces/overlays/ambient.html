@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- pisces always-on ambient overlay (layer: behind).
+Scene: Pisces's two strings of stars sit faintly at the lower right in coral, with a soft seafoam pond in the bottom-right corner and two tiny sparkles that glow now and then; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives at the edges.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (deep coral stars and a soft seafoam pond on the pale seafoam background); reducedMotion -> body.reduced (one still frame).
+     Performance: the constellation and the pond are still <svg>s; the 2 little sparkles are each their own tiny <svg>, opacity only (2 fades).
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>pisces ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--ac:#FF8A70;--sh:#8FE0C8;--sh2:#E6FFF6;--o:.3;--so:.3}
+body.light{--ac:#B2442C;--sh:#3E9E88;--sh2:#FFFFFF;--o:.32;--so:.24}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+#pisces-amb-const{right:clamp(56px,8vw,150px);bottom:clamp(140px,28vh,290px);width:clamp(110px,10vw,180px);height:auto;opacity:var(--o)}
+#pisces-amb-shape{right:0;bottom:0;width:clamp(220px,22vw,380px);height:auto;opacity:var(--so)}
+.pisces-amb-tw{opacity:var(--o);animation:pisces-amb-tw var(--t,10s) ease-in-out var(--k,0s) infinite}
+@keyframes pisces-amb-tw{0%,100%{opacity:calc(var(--o) * .4)}50%{opacity:calc(var(--o) * 1.6)}}
+</style></head>
+<body>
+<svg id="pisces-amb-shape" viewBox="0 0 240 44" aria-hidden="true"><ellipse cx="150" cy="44" rx="110" ry="26" fill="var(--sh)"/><ellipse cx="150" cy="40" rx="44" ry="7" fill="none" stroke="var(--sh2)" stroke-width="2" stroke-dasharray="6 5" opacity=".7"/></svg>
+<svg id="pisces-amb-const" viewBox="-8.0 -8.0 128.0 128.0" aria-hidden="true"><g fill="none" stroke="var(--ac)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5.4 4" opacity=".75"><path d="M0.0 72.0 L14.0 58.0"/><path d="M14.0 58.0 L32.0 62.0"/><path d="M32.0 62.0 L34.0 80.0"/><path d="M34.0 80.0 L16.0 88.0"/><path d="M16.0 88.0 L0.0 72.0"/><path d="M34.0 80.0 L58.0 86.0"/><path d="M58.0 86.0 L84.0 98.0"/><path d="M84.0 98.0 L112.0 112.0"/><path d="M112.0 112.0 L106.0 84.0"/><path d="M106.0 84.0 L100.0 54.0"/><path d="M100.0 54.0 L96.0 26.0"/><path d="M96.0 26.0 L86.0 4.0"/><path d="M86.0 4.0 L106.0 0.0"/><path d="M106.0 0.0 L96.0 26.0"/></g><circle cx="0.0" cy="72.0" r="6" fill="var(--ac)" opacity=".22"/><circle cx="0.0" cy="72.0" r="2.6" fill="var(--ac)"/><circle cx="14.0" cy="58.0" r="6" fill="var(--ac)" opacity=".22"/><circle cx="14.0" cy="58.0" r="2.6" fill="var(--ac)"/><circle cx="32.0" cy="62.0" r="6" fill="var(--ac)" opacity=".22"/><circle cx="32.0" cy="62.0" r="2.6" fill="var(--ac)"/><circle cx="34.0" cy="80.0" r="6" fill="var(--ac)" opacity=".22"/><circle cx="34.0" cy="80.0" r="2.6" fill="var(--ac)"/><circle cx="16.0" cy="88.0" r="6" fill="var(--ac)" opacity=".22"/><circle cx="16.0" cy="88.0" r="2.6" fill="var(--ac)"/><circle cx="58.0" cy="86.0" r="6" fill="var(--ac)" opacity=".22"/><circle cx="58.0" cy="86.0" r="2.6" fill="var(--ac)"/><circle cx="84.0" cy="98.0" r="6" fill="var(--ac)" opacity=".22"/><circle cx="84.0" cy="98.0" r="2.6" fill="var(--ac)"/><circle cx="112.0" cy="112.0" r="6" fill="var(--ac)" opacity=".22"/><circle cx="112.0" cy="112.0" r="2.6" fill="var(--ac)"/><circle cx="106.0" cy="84.0" r="6" fill="var(--ac)" opacity=".22"/><circle cx="106.0" cy="84.0" r="2.6" fill="var(--ac)"/><circle cx="100.0" cy="54.0" r="6" fill="var(--ac)" opacity=".22"/><circle cx="100.0" cy="54.0" r="2.6" fill="var(--ac)"/><circle cx="96.0" cy="26.0" r="6" fill="var(--ac)" opacity=".22"/><circle cx="96.0" cy="26.0" r="2.6" fill="var(--ac)"/><circle cx="86.0" cy="4.0" r="6" fill="var(--ac)" opacity=".22"/><circle cx="86.0" cy="4.0" r="2.6" fill="var(--ac)"/><circle cx="106.0" cy="0.0" r="6" fill="var(--ac)" opacity=".22"/><circle cx="106.0" cy="0.0" r="2.6" fill="var(--ac)"/></svg>
+<svg class="pisces-amb-tw" style="right:calc(clamp(56px,8vw,150px) + clamp(110px,10vw,180px) * 1.08);bottom:calc(clamp(140px,28vh,290px) + clamp(110px,10vw,180px) * .55);width:9px;--t:9s;--k:0s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10Z" fill="var(--ac)"/></svg><svg class="pisces-amb-tw" style="right:calc(clamp(56px,8vw,150px) - 22px);bottom:calc(clamp(140px,28vh,290px) - 18px);width:7px;--t:12s;--k:-5s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10Z" fill="var(--ac)"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

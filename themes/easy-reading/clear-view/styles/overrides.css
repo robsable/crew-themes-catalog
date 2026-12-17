@@ -1,0 +1,54 @@
+/* Clear View overrides. Only these hooks render: body, body::before/::after,
+ * button.primary, .topbar, .sidebar, .chat-container, .message-bubble,
+ * .input-area, .code-block. No combinators, ids or attribute selectors
+ * (one leading [data-theme="..."] prefix is allowed). Colors come from
+ * theme variables, so every rule follows dark/light mode. */
+
+.topbar {
+  border-bottom: 1px solid var(--accent-subtle);
+}
+
+/* Kiro Crew clips the reply bubble (overflow: hidden) and gives it no padding, so a round
+ * corner cuts off letters. Room inside the edge, sized to the corner; !important beats the
+ * app's own bubble padding. check_bubble_padding.py fails a theme without it. */
+.message-bubble {
+  border-radius: 8px;
+  padding: 8px 16px !important;
+}
+
+.input-area {
+  border-radius: 8px;
+}
+.input-area:focus-within {
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.code-block {
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+}
+
+button.primary {
+  border-radius: 8px;
+}
+
+/* Strong, easy-to-see edges and focus. Room inside the edge so text never touches it. */
+.message-bubble {
+  border: 2px solid var(--border-strong);
+  padding: 12px 18px !important;   /* beats the app's own bubble padding */
+}
+.input-area {
+  border: 2px solid var(--border-strong);
+}
+.input-area:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+button.primary {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+button.primary:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}

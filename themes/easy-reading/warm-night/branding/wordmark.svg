@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 325 48" width="325" height="48">
+  <svg x="-0.2" y="-0.2" width="48.4" height="48.4" viewBox="0 0 96 96">
+<defs><linearGradient id="warm-night-hg-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C0F09"/><stop offset=".65" stop-color="#2E1810"/><stop offset="1" stop-color="#3A2018"/></linearGradient><radialGradient id="warm-night-hg-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F0A868" stop-opacity=".55"/><stop offset="1" stop-color="#F0A868" stop-opacity="0"/></radialGradient><radialGradient id="warm-night-hg-hl" cx=".22" cy=".12" r=".75"><stop offset="0" stop-color="#FFF0E0" stop-opacity=".12"/><stop offset=".6" stop-color="#FFF0E0" stop-opacity="0"/></radialGradient><clipPath id="warm-night-hg-clip"><rect x="4" y="4" width="88" height="88" rx="22"/></clipPath></defs>
+<rect x="4" y="4" width="88" height="88" rx="22" fill="#170C08"/>
+<g clip-path="url(#warm-night-hg-clip)">
+<rect x="4" y="4" width="88" height="88" fill="url(#warm-night-hg-bg)"/>
+<circle cx="78" cy="34" r="34" fill="url(#warm-night-hg-glow)"/>
+<path d="M22 12 a8 8 0 1 0 7 12 a6.2 6.2 0 1 1 -7 -12z" fill="#E8B48C"/>
+<g fill="#C29A80" opacity=".6"><circle cx="40" cy="12" r=".8"/><circle cx="54" cy="18" r=".6"/><circle cx="12" cy="34" r=".6"/></g>
+<path d="M78 92 V38" stroke="#6A4632" stroke-width="2"/><path d="M68 40 H88 L83 26 H73Z" fill="#EE8A62" stroke="#2A1208" stroke-opacity=".4" stroke-width=".8"/>
+<rect x="4" y="80" width="88" height="12" fill="#22130D"/>
+<ellipse cx="47" cy="85" rx="20" ry="2.6" fill="#000" opacity=".35"/>
+<g transform="translate(-4.3 -16.5) scale(.115)"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFAF3" stroke="#24140C" stroke-opacity=".45" stroke-width="16" stroke-linejoin="round"/><ellipse cx="470" cy="521" rx="26" ry="41" fill="#24140C"/><ellipse cx="557" cy="521" rx="26" ry="41" fill="#24140C"/><circle cx="478" cy="506" r="8" fill="#FFFAF3"/><circle cx="565" cy="506" r="8" fill="#FFFAF3"/><ellipse cx="420" cy="580" rx="22" ry="12" fill="#F08A70" opacity=".45"/><ellipse cx="606" cy="578" rx="20" ry="11" fill="#F08A70" opacity=".45"/><path d="M262 600 Q460 660 650 596 L668 760 Q612 798 566 790 L526 694 Q460 716 398 704 L330 800 Q280 792 246 762 Z" fill="#B8553A" stroke="#2A1208" stroke-opacity=".45" stroke-width="12" stroke-linejoin="round"/><path d="M286 648 Q460 700 632 646 M296 700 Q460 744 624 696" stroke="#F2CDB2" stroke-opacity=".7" stroke-width="14" fill="none" stroke-dasharray="28 20" stroke-linecap="round"/><path d="M340 790 l-10 34 M362 776 l-6 36 M560 782 l8 34 M584 786 l12 32" stroke="#B8553A" stroke-width="12" stroke-linecap="round"/></g>
+</g>
+<rect x="4" y="4" width="88" height="88" rx="22" fill="url(#warm-night-hg-hl)"/>
+<rect x="4.75" y="4.75" width="86.5" height="86.5" rx="21.25" fill="none" stroke="#FFE8D4" stroke-opacity=".12" stroke-width="1.5"/>
+</svg>
+  <text x="58" y="32" font-family="system-ui, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#9A3714">WARM NIGHT CREW</text>
+</svg>

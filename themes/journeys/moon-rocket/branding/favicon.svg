@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <rect width="32" height="32" rx="7" fill="#353845"/>
+  <svg x="2" y="2" width="28" height="28" viewBox="0 0 24 24">
+<g><g transform="translate(-4.9 -8.2) scale(0.036)" stroke-linejoin="round" stroke-linecap="round"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#0D1020" stroke-width="30"/><ellipse cx="470" cy="521" rx="27" ry="42" fill="#0D1020"/><ellipse cx="557" cy="521" rx="27" ry="42" fill="#0D1020"/><ellipse cx="462" cy="724" rx="180" ry="44" fill="#A5A6AB" stroke="#0D1020" stroke-width="26"/><circle cx="462" cy="505" r="212" fill="#8FD3F0" fill-opacity=".3" stroke="#0D1020" stroke-width="34"/><circle cx="462" cy="505" r="186" fill="none" stroke="#DDF3FF" stroke-width="16" stroke-opacity=".9"/><path d="M332 440 Q350 360 430 330" fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round"/></g></g>
+</svg>
+</svg>

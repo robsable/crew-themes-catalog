@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <!-- Mid-Century ghost hero: the Kiro ghost lounging in a burnt-orange mod egg chair on a chrome pedestal, in a walnut-panelled room with a starburst clock, atomic stars and a glowing lava-style lamp. Frame 1 is the complete still. -->
+  <defs>
+    <linearGradient id="mid-century-hg-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFDF8"/><stop offset="1" stop-color="#F0E2CC"/></linearGradient>
+    <linearGradient id="mid-century-hg-rim" x1="0" y1="0" x2="1" y2="0"><stop offset=".62" stop-color="#F2C46D" stop-opacity="0"/><stop offset="1" stop-color="#F2C46D" stop-opacity=".4"/></linearGradient>
+    <linearGradient id="mid-century-hg-shell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5A070"/><stop offset=".55" stop-color="#F08A5A"/><stop offset="1" stop-color="#B8502A"/></linearGradient>
+    <radialGradient id="mid-century-hg-cav" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#C9622F"/><stop offset="1" stop-color="#8E3A1C"/></radialGradient>
+    <linearGradient id="mid-century-hg-chrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A7A68"/><stop offset=".45" stop-color="#F5EADA"/><stop offset="1" stop-color="#8A7A68"/></linearGradient>
+    <linearGradient id="mid-century-hg-lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2C46D"/><stop offset="1" stop-color="#F08A5A"/></linearGradient>
+    <radialGradient id="mid-century-hg-lglow" cx=".5" cy=".5" r=".5"><stop offset=".2" stop-color="#F2C46D" stop-opacity=".45"/><stop offset="1" stop-color="#F08A5A" stop-opacity="0"/></radialGradient>
+
+    <clipPath id="mid-century-hg-clip"><rect x="4" y="4" width="88" height="88" rx="22"/></clipPath>
+    <linearGradient id="mid-century-hg-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2E26"/><stop offset="1" stop-color="#2A211B"/></linearGradient>
+    <radialGradient id="mid-century-hg-hl" cx=".22" cy=".12" r=".75"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".16"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="22" fill="#2A211B"/>
+  <g clip-path="url(#mid-century-hg-clip)">
+    <rect x="4" y="4" width="88" height="88" fill="url(#mid-century-hg-wall)"/>
+    <g stroke="#4E4034" stroke-width=".7" opacity=".8"><path d="M12 4 V78" /><path d="M22 4 V78" /><path d="M32 4 V78" /><path d="M42 4 V78" /><path d="M52 4 V78" /><path d="M62 4 V78" /><path d="M72 4 V78" /><path d="M82 4 V78" /></g>
+    <rect x="4" y="76" width="88" height="16" fill="#211913"/>
+    <path d="M4 76 H92" stroke="#6B5A48" stroke-width="1"/>
+    <ellipse cx="48" cy="84" rx="34" ry="5.5" fill="#1F7A74" opacity=".55"/>
+    <ellipse cx="48" cy="84" rx="30" ry="4.2" fill="none" stroke="#E0A526" stroke-width=".7" opacity=".6"/>
+    <g stroke-linecap="round"><path d="M20.46 21.00 L26.00 21.00 M19.93 22.98 L22.56 24.50 M18.48 24.43 L21.25 29.23 M16.50 24.96 L16.50 28.00 M14.52 24.43 L11.75 29.23 M13.07 22.98 L10.44 24.50 M12.54 21.00 L7.00 21.00 M13.07 19.02 L10.44 17.50 M14.52 17.57 L11.75 12.77 M16.50 17.04 L16.50 14.00 M18.48 17.57 L21.25 12.77 M19.93 19.02 L22.56 17.50" stroke="#1E1610" stroke-width="1.9800000000000002"/><path d="M20.46 21.00 L26.00 21.00 M19.93 22.98 L22.56 24.50 M18.48 24.43 L21.25 29.23 M16.50 24.96 L16.50 28.00 M14.52 24.43 L11.75 29.23 M13.07 22.98 L10.44 24.50 M12.54 21.00 L7.00 21.00 M13.07 19.02 L10.44 17.50 M14.52 17.57 L11.75 12.77 M16.50 17.04 L16.50 14.00 M18.48 17.57 L21.25 12.77 M19.93 19.02 L22.56 17.50" stroke="#E0A526" stroke-width="0.9"/></g>
+    <g fill="#F08A5A" stroke="#1E1610" stroke-width="0.54"><circle cx="26.00" cy="21.00" r="0.95"/><circle cx="21.25" cy="29.23" r="0.95"/><circle cx="11.75" cy="29.23" r="0.95"/><circle cx="7.00" cy="21.00" r="0.95"/><circle cx="11.75" cy="12.77" r="0.95"/><circle cx="21.25" cy="12.77" r="0.95"/></g>
+    <circle cx="16.5" cy="21" r="3.6" fill="#F5EADA" stroke="#1E1610" stroke-width="0.81"/>
+    <g stroke="#1E1610" stroke-linecap="round"><path d="M16.5 21 V19.20" stroke-width="0.81"><animateTransform attributeName="transform" type="rotate" values="0 16.5 21;360 16.5 21" dur="72s" repeatCount="indefinite"/></path>
+    <path d="M16.5 21 V18.12" stroke-width="0.54"><animateTransform attributeName="transform" type="rotate" values="0 16.5 21;360 16.5 21" dur="6s" repeatCount="indefinite"/></path></g>
+    <circle cx="16.5" cy="21" r="0.54" fill="#B8502A"/>
+    <g opacity="1"><path d="M80 14 L84.20 14.00 M80 14 L81.48 15.48 M80 14 L80.00 18.20 M80 14 L78.52 15.48 M80 14 L75.80 14.00 M80 14 L78.52 12.52 M80 14 L80.00 9.80 M80 14 L81.48 12.52" stroke="#F2C46D" stroke-width="0.60" stroke-linecap="round"/><circle cx="80" cy="14" r="0.92" fill="#F2C46D"/><animateTransform attributeName="transform" type="rotate" values="0 80 14;360 80 14" dur="18s" repeatCount="indefinite"/></g>
+    <g opacity="0.85"><path d="M70 26 L72.40 26.00 M70 26 L70.85 26.85 M70 26 L70.00 28.40 M70 26 L69.15 26.85 M70 26 L67.60 26.00 M70 26 L69.15 25.15 M70 26 L70.00 23.60 M70 26 L70.85 25.15" stroke="#6FCFC8" stroke-width="0.60" stroke-linecap="round"/><circle cx="70" cy="26" r="0.53" fill="#6FCFC8"/><animateTransform attributeName="transform" type="rotate" values="0 70 26;360 70 26" dur="14s" repeatCount="indefinite"/></g>
+    <g opacity="0.8"><path d="M10 44 L12.20 44.00 M10 44 L10.78 44.78 M10 44 L10.00 46.20 M10 44 L9.22 44.78 M10 44 L7.80 44.00 M10 44 L9.22 43.22 M10 44 L10.00 41.80 M10 44 L10.78 43.22" stroke="#D6A8E8" stroke-width="0.60" stroke-linecap="round"/><circle cx="10" cy="44" r="0.48" fill="#D6A8E8"/><animateTransform attributeName="transform" type="rotate" values="0 10 44;360 10 44" dur="16s" repeatCount="indefinite"/></g>
+    <ellipse cx="84" cy="59.26" rx="13.00" ry="20.40" fill="url(#mid-century-hg-lglow)"><animate attributeName="opacity" values=".8;1;.8" dur="5s" repeatCount="indefinite"/></ellipse>
+    <clipPath id="mid-century-hg-glass"><path d="M80.80 49.40 H87.20 L89.00 69.12 H79.00Z"/></clipPath>
+    <path d="M80.80 49.40 H87.20 L89.00 69.12 H79.00Z" fill="#6FCFC8" fill-opacity=".55"/>
+    <g clip-path="url(#mid-century-hg-glass)" fill="url(#mid-century-hg-lava)">
+      <ellipse cx="83.25" cy="67.08" rx="2.75" ry="2.72"/>
+      <ellipse cx="83.50" cy="65.04" rx="1.40" ry="2.38"><animate attributeName="cy" values="65.04;52.80;65.04" dur="9s" repeatCount="indefinite"/></ellipse>
+      <ellipse cx="85.00" cy="54.16" rx="1.00" ry="2.04"><animate attributeName="cy" values="54.16;63.68;54.16" dur="11s" repeatCount="indefinite"/></ellipse>
+    </g>
+    <path d="M80.80 49.40 H87.20 L89.00 69.12 H79.00Z" fill="none" stroke="#1E1610" stroke-opacity=".6" stroke-width="0.7" stroke-linejoin="round"/>
+    <path d="M82.40 51.44 L80.90 67.76" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="0.7" stroke-linecap="round"/>
+    <path d="M81.60 46.00 H86.40 L87.20 49.40 H80.80Z" fill="url(#mid-century-hg-chrome)" stroke="#1E1610" stroke-opacity=".6" stroke-width="0.7" stroke-linejoin="round"/>
+    <path d="M79.00 69.12 H89.00 L86.75 73.88 L89.25 80.00 H78.75 L81.25 73.88Z" fill="url(#mid-century-hg-chrome)" stroke="#1E1610" stroke-opacity=".6" stroke-width="0.7" stroke-linejoin="round"/>
+    <g transform="translate(9 -8) scale(0.085)">
+      <ellipse cx="460" cy="1032" rx="170" ry="34" fill="#1E1610" opacity=".35"/>
+      <path d="M432 925 H488 L496 1018 H424Z" fill="url(#mid-century-hg-chrome)" stroke="#1E1610" stroke-opacity=".5" stroke-width="9" stroke-linejoin="round"/>
+      <ellipse cx="460" cy="1022" rx="150" ry="28" fill="url(#mid-century-hg-chrome)" stroke="#1E1610" stroke-opacity=".5" stroke-width="9"/>
+      <path d="M460 250 C650 250 770 440 770 650 C770 840 640 935 460 935 C280 935 150 840 150 650 C150 440 270 250 460 250Z" fill="url(#mid-century-hg-shell)" stroke="#1E1610" stroke-opacity=".45" stroke-width="9"/>
+      <path d="M250 420 Q300 310 420 278" fill="none" stroke="#FFD9B8" stroke-opacity=".55" stroke-width="14.4" stroke-linecap="round"/>
+      <path d="M460 315 C610 315 706 470 706 650 C706 800 610 868 460 868 C310 868 214 800 214 650 C214 470 310 315 460 315Z" fill="url(#mid-century-hg-cav)"/>
+      <g fill="#7A2E14" opacity=".55"><circle cx="330" cy="470" r="10"/><circle cx="590" cy="470" r="10"/><circle cx="270" cy="610" r="10"/><circle cx="650" cy="610" r="10"/><circle cx="460" cy="380" r="10"/></g>
+      <ellipse cx="460" cy="800" rx="236" ry="58" fill="#E0A526" stroke="#1E1610" stroke-opacity=".35" stroke-width="9"/>
+      <g>
+        <path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#mid-century-hg-body)" stroke="#1E1610" stroke-opacity=".22" stroke-width="9"/>
+        <path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#mid-century-hg-rim)"/>
+        <path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.040 469.28 561.04H469.12Z" fill="#1E1610"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#1E1610"/>
+        <ellipse cx="420" cy="590" rx="26" ry="14" fill="#F08A5A" opacity=".35"/><ellipse cx="606" cy="590" rx="26" ry="14" fill="#F08A5A" opacity=".35"/>
+        <animateTransform attributeName="transform" type="translate" values="0 0;0 -14;0 0" dur="4s" repeatCount="indefinite"/>
+      </g>
+      <path d="M178 770 Q460 900 742 770 L738 842 Q460 990 182 842Z" fill="url(#mid-century-hg-shell)" stroke="#1E1610" stroke-opacity=".45" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M230 812 Q460 905 690 812" fill="none" stroke="#FFD9B8" stroke-opacity=".5" stroke-width="9" stroke-linecap="round"/>
+</g>
+  </g>
+  <rect x="4" y="4" width="88" height="88" rx="22" fill="url(#mid-century-hg-hl)"/>
+  <rect x="4.75" y="4.75" width="86.5" height="86.5" rx="21.25" fill="none" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="1.5"/>
+</svg>

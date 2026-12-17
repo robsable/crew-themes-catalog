@@ -1,0 +1,211 @@
+<!doctype html>
+<!-- origami idle-scene overlay.
+     Scene: origami. Faceted folded-paper mountains rise along the bottom over a paper-white desk; on the desk a red paper square folds itself in half and in half again, pops into a crane, and the crane lifts off and glides slowly away up and to the right; a second and a third follow, one every ~16 s; paper clouds drift; the folded-paper-hat ghost watches from the right beside a paper boat.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (paper-white and sky-blue palette, lighter veil); reducedMotion -> body.reduced (one finished still frame).
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>origami idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;
+  --far:#2A3440; --far-d:#222A34; --near:#33465A; --near-d:#283746; --cap:#A8A59E; --cap-op:.5;
+  --desk:#1C1F24; --desk-line:#363A42; --cloud:#2E333B; --cloud-d:#262A31; --ink:#000000; --wash:143,198,218; --wash-a:.08}
+body.light{--far:#B7DAE6; --far-d:#9CCADB; --near:#8FC6DA; --near-d:#5E9FBA; --cap:#FFFFFF; --cap-op:.95;
+  --desk:#F2EEE4; --desk-line:#E2DDD0; --cloud:#FFFFFF; --cloud-d:#E2DDD0; --ink:#2B2B2B; --wash:143,198,218; --wash-a:.30}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.28);animation:origami-ov-veil 3s ease-out both}
+body.light .veil{background:rgba(43,43,43,.08)}
+@keyframes origami-ov-veil{from{opacity:0}to{opacity:1}}
+svg{position:fixed;display:block;overflow:hidden}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+
+:root{--h:min(32vh,300px);--s:calc(var(--h)*.5);--sl:12vw;--sb:calc(var(--h)*.06)}
+.glow{position:fixed;inset:0;background:linear-gradient(to top,rgba(var(--wash),var(--wash-a)),rgba(var(--wash),calc(var(--wash-a)*.4)) 30%,rgba(var(--wash),0) 58%);animation:origami-ov-in 6s ease-out both}
+@keyframes origami-ov-in{from{opacity:0}to{opacity:1}}
+.rise{animation:origami-ov-rise 5s ease-out var(--del,0s) both}
+@keyframes origami-ov-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fade{animation:origami-ov-in 4s ease-out var(--del,0s) both}
+#origami-ov-mtn{left:0;bottom:calc(var(--h)*.27);width:100vw;height:calc(var(--h)*.62)}
+.far{fill:var(--far)} .far-d{fill:var(--far-d)} .near{fill:var(--near)} .near-d{fill:var(--near-d)}
+.cap{fill:var(--cap);opacity:var(--cap-op)}
+#origami-ov-desk{left:0;bottom:0;width:100vw;height:calc(var(--h)*.3)}
+.desk{fill:var(--desk)} .dl{stroke:var(--desk-line);fill:none}
+.cl{position:fixed;top:var(--ct);left:var(--cx);width:var(--cw);aspect-ratio:70/14;overflow:visible}
+.drift{animation:origami-ov-drift var(--dd) ease-in-out infinite}
+@keyframes origami-ov-drift{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--dx))}}
+.cloud{fill:var(--cloud)} .cloud-d{fill:var(--cloud-d)}
+/* the folding station */
+#origami-ov-station{left:var(--sl);bottom:var(--sb);height:var(--s);aspect-ratio:160/80;overflow:visible}
+.pp{stroke:#2B2B2B;stroke-opacity:.4;stroke-width:.8;stroke-linejoin:round}
+.paper{transform-box:view-box;transform-origin:70px 58px;animation:origami-ov-paper 16s ease-in-out 3s infinite both}
+@keyframes origami-ov-paper{0%{opacity:0;transform:scale(.7)}6%,40%{opacity:1;transform:scale(1)}48%,100%{opacity:0;transform:scale(.3)}}
+.f1{transform-box:view-box;transform-origin:70px 58px;animation:origami-ov-f1 16s ease-in-out 3s infinite both}
+@keyframes origami-ov-f1{0%,11%{transform:scaleY(1)}21%,100%{transform:scaleY(-1)}}
+.f1 .front{animation:origami-ov-f1t 16s linear 3s infinite both}
+@keyframes origami-ov-f1t{0%,16%{opacity:1}16.1%,100%{opacity:0}}
+.gone2{animation:origami-ov-gone 16s linear 3s infinite both}
+@keyframes origami-ov-gone{0%,25%{opacity:1}25.1%,100%{opacity:0}}
+.f2{opacity:0;transform-box:view-box;transform-origin:70px 58px;animation:origami-ov-f2 16s ease-in-out 3s infinite both}
+@keyframes origami-ov-f2{0%,25%{opacity:0;transform:scaleX(1)}25.1%,27%{opacity:1;transform:scaleX(1)}36%,100%{opacity:1;transform:scaleX(-1)}}
+.f2 .front{animation:origami-ov-f2t 16s linear 3s infinite both}
+@keyframes origami-ov-f2t{0%,31.5%{opacity:1}31.6%,100%{opacity:0}}
+/* the cranes: each pops in where the paper was folded, stands a moment, then lifts off and glides away */
+.fly{position:fixed;left:calc(var(--sl) + var(--s)*.565);bottom:calc(var(--sb) + var(--s)*.189);width:calc(var(--s)*.62);height:calc(var(--s)*.423);
+  opacity:1;transform:translate(var(--x2),var(--y2)) scale(.9);animation:origami-ov-fly 48s linear var(--fd) infinite both}
+.fly svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+@keyframes origami-ov-fly{0%,14.6%{opacity:0;transform:translate(0,0) scale(.3)}
+  17.5%,21%{opacity:1;transform:translate(0,0) scale(1)}
+  25%{transform:translate(var(--x1),var(--y1)) scale(.98)}
+  50%{transform:translate(var(--x2),var(--y2)) scale(.9)}
+  75%{transform:translate(var(--x3),var(--y3)) scale(.8)}
+  90%{opacity:1}
+  96%,100%{opacity:0;transform:translate(var(--x4),var(--y4)) scale(.68)}}
+.glide{animation:origami-ov-glide 5.5s ease-in-out infinite}
+@keyframes origami-ov-glide{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6%) rotate(-3deg)}}
+.flap{transform-box:view-box;transform-origin:0 2.5px;animation:origami-ov-flap 2.6s ease-in-out infinite}
+@keyframes origami-ov-flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.62)}}
+#origami-ov-ghost{right:6vw;bottom:calc(var(--h)*.08);height:calc(var(--h)*.62);aspect-ratio:66/68}
+.bob{animation:origami-ov-bob 4s ease-in-out infinite}
+@keyframes origami-ov-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+.rock{transform-box:fill-box;transform-origin:50% 100%;animation:origami-ov-rock 6s ease-in-out infinite}
+@keyframes origami-ov-rock{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+</style></head>
+<body>
+<div class="veil" id="origami-ov-veil"></div>
+<div class="glow" id="origami-ov-wash"></div>
+<svg class="cl fade" style="--ct:13vh;--cx:max(136px,9vw);--cw:clamp(90px,11vw,170px);--del:5s" viewBox="0 0 70 14" aria-hidden="true"><g class="drift" style="--dd:22s;--dx:3vw"><path class="cloud" d="M0 12 L18 2 L40 8 L54 2 L70 14Z"/><path class="cloud-d" d="M18 2 L26 13 L0 12Z"/><path class="cloud-d" d="M54 2 L50 14 L70 14Z" opacity=".6"/></g></svg>
+<svg class="cl fade" style="--ct:8vh;--cx:60vw;--cw:clamp(70px,8vw,130px);--del:7s" viewBox="0 0 70 14" aria-hidden="true"><g class="drift" style="--dd:28s;--dx:-2.5vw"><path class="cloud" d="M0 12 L20 2 L38 8 L54 4 L70 14Z"/><path class="cloud-d" d="M20 2 L26 12 L0 12Z"/></g></svg>
+<svg id="origami-ov-mtn" class="rise" viewBox="0 0 960 100" preserveAspectRatio="none" aria-hidden="true">
+ <path class="far" d="M-20 100 L80 32 L190 100Z M220 100 L330 44 L440 100Z M450 100 L560 26 L680 100Z M710 100 L830 38 L980 100Z"/>
+ <path class="far-d" d="M80 32 L100 100 L190 100Z M330 44 L350 100 L440 100Z M560 26 L582 100 L680 100Z M830 38 L852 100 L980 100Z"/>
+ <path class="near" d="M60 100 L200 8 L340 100Z M360 100 L470 52 L580 100Z M590 100 L720 4 L860 100Z M840 100 L930 40 L1000 90 V100Z"/>
+ <path class="near-d" d="M200 8 L224 100 L340 100Z M470 52 L488 100 L580 100Z M720 4 L744 100 L860 100Z M930 40 L948 100 L1000 100 V90Z"/>
+ <path class="cap" d="M200 8 L184 19 L201 23 L216 17Z M720 4 L703 16 L721 20 L737 14Z M560 26 L548 34 L561 37 L571 33Z"/>
+</svg>
+<svg id="origami-ov-desk" class="fade" viewBox="0 0 384 30" preserveAspectRatio="none" aria-hidden="true">
+ <rect class="desk" width="384" height="30"/>
+ <path class="dl" d="M0 .8 H384" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+ <path class="dl" d="M0 10 L384 7 M0 22 L384 19" stroke-width="1" opacity=".8" vector-effect="non-scaling-stroke"/>
+</svg>
+<svg id="origami-ov-station" viewBox="0 0 160 80" aria-hidden="true">
+ <g class="fade" style="--del:2s"><g transform="translate(16 60)"><ellipse cx="0" cy="9" rx="15" ry="2" style="fill:var(--ink)" opacity=".14"/><g class="rock"><path d="M-14 -1 L14 -1 L10 7 L-10 7Z" fill="#8FC6DA" class="pp"/><path d="M-6.5 -1 L0 4.5 L6.5 -1Z" fill="#B7DAE6"/><path d="M-6.5 -1 L0 -13 L6.5 -1Z" fill="#FFFFFF" class="pp"/><path d="M0 -13 L0 -1 L6.5 -1Z" fill="#E2DDD0"/></g></g></g>
+ <g class="fade" style="--del:3s"><ellipse cx="70" cy="66" rx="34" ry="3.4" style="fill:var(--ink)" opacity=".12"/></g>
+ <g class="paper">
+  <path d="M70 58 L100 58 L70 73Z" fill="#C23A28" class="pp"/>
+  <path d="M40 58 L70 58 L70 73Z" fill="#B03222" class="pp gone2"/>
+  <g class="f1">
+   <g class="gone2"><path d="M40 58 L70 43 L70 58Z" fill="#FFFFFF" class="pp"/><path class="front pp" d="M40 58 L70 43 L70 58Z" fill="#E8604C"/></g>
+   <path d="M70 43 L100 58 L70 58Z" fill="#F7F4EC" class="pp"/><path class="front pp" d="M70 43 L100 58 L70 58Z" fill="#D9503C"/>
+   <path class="front" d="M70 43 L70 58 M55 50.5 L85 50.5" stroke="#9A2C1E" stroke-width=".7" stroke-dasharray="2 2" opacity=".7"/>
+  </g>
+  <g class="f2"><path d="M40 58 L70 58 L70 73Z" fill="#E8604C" class="pp"/><path class="front pp" d="M40 58 L70 58 L70 73Z" fill="#FFFFFF"/></g>
+ </g>
+</svg>
+<div class="fly" style="--fd:3s;--x1:2vw;--y1:-7vh;--x2:22vw;--y2:-30vh;--x3:50vw;--y3:-52vh;--x4:82vw;--y4:-66vh"><svg viewBox="-11 -8 22 15" aria-hidden="true"><g class="glide"><g transform="scale(-1 1)"><g stroke="#2B2B2B" stroke-opacity=".55" stroke-width=".7" stroke-linejoin="round"><path d="M-6 2 L0 6 L6 2 L0 3.4Z" fill="#9A2C1E"/><path d="M-2 3.2 L-7.8 -5 L-0.6 2.6Z" fill="#C23A28"/><path d="M-7.8 -5 L-9.8 -3.2 L-6.8 -3.8Z" fill="#C23A28"/><path d="M2 3.2 L9.4 -4.4 L0.8 2.6Z" fill="#C23A28"/><g class="flap"><path d="M1 2.4 L3 -7 L4.4 2Z" fill="#9A2C1E"/><path d="M-2 2.6 L-4.2 -5.8 L2.6 2.4Z" fill="#E8604C"/></g></g></g></g></svg></div>
+<div class="fly" style="--fd:19s;--x1:3vw;--y1:-6vh;--x2:30vw;--y2:-20vh;--x3:56vw;--y3:-34vh;--x4:86vw;--y4:-42vh"><svg viewBox="-11 -8 22 15" aria-hidden="true"><g class="glide" style="animation-delay:-2s"><g transform="scale(-1 1)"><g stroke="#2B2B2B" stroke-opacity=".55" stroke-width=".7" stroke-linejoin="round"><path d="M-6 2 L0 6 L6 2 L0 3.4Z" fill="#9A2C1E"/><path d="M-2 3.2 L-7.8 -5 L-0.6 2.6Z" fill="#C23A28"/><path d="M-7.8 -5 L-9.8 -3.2 L-6.8 -3.8Z" fill="#C23A28"/><path d="M2 3.2 L9.4 -4.4 L0.8 2.6Z" fill="#C23A28"/><g class="flap" style="animation-delay:-1s"><path d="M1 2.4 L3 -7 L4.4 2Z" fill="#9A2C1E"/><path d="M-2 2.6 L-4.2 -5.8 L2.6 2.4Z" fill="#E8604C"/></g></g></g></g></svg></div>
+<div class="fly" style="--fd:35s;--x1:1.5vw;--y1:-8vh;--x2:12vw;--y2:-42vh;--x3:40vw;--y3:-60vh;--x4:70vw;--y4:-72vh"><svg viewBox="-11 -8 22 15" aria-hidden="true"><g class="glide" style="animation-delay:-4s"><g transform="scale(-1 1)"><g stroke="#2B2B2B" stroke-opacity=".55" stroke-width=".7" stroke-linejoin="round"><path d="M-6 2 L0 6 L6 2 L0 3.4Z" fill="#9A2C1E"/><path d="M-2 3.2 L-7.8 -5 L-0.6 2.6Z" fill="#C23A28"/><path d="M-7.8 -5 L-9.8 -3.2 L-6.8 -3.8Z" fill="#C23A28"/><path d="M2 3.2 L9.4 -4.4 L0.8 2.6Z" fill="#C23A28"/><g class="flap" style="animation-delay:-1.8s"><path d="M1 2.4 L3 -7 L4.4 2Z" fill="#9A2C1E"/><path d="M-2 2.6 L-4.2 -5.8 L2.6 2.4Z" fill="#E8604C"/></g></g></g></g></svg></div>
+<svg id="origami-ov-ghost" class="fade" style="--del:1.5s" viewBox="250 112 66 68" aria-hidden="true"><defs><linearGradient id="origami-ov-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6EEF2"/></linearGradient></defs><ellipse cx="292" cy="175" rx="17" ry="2.4" style="fill:var(--ink)" opacity=".18"/><g class="bob"><g transform="translate(257 109) scale(0.075)">
+ <path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.670 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#origami-ov-body)" stroke="#2B2B2B" stroke-opacity=".3" stroke-width="12"/>
+ <path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="#2B2B2B"/>
+ <path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#2B2B2B"/>
+ <g fill="#E8604C" opacity=".35"><ellipse cx="418" cy="600" rx="26" ry="14"/><ellipse cx="606" cy="600" rx="22" ry="14"/></g>
+ <g transform="rotate(-6 470 400)">
+  <ellipse cx="470" cy="446" rx="190" ry="18" fill="#2B2B2B" opacity=".12"/>
+  <path d="M318 404 L470 178 L622 404Z" fill="#C23A28" stroke="#2B2B2B" stroke-opacity=".35" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M326 400 L470 186 L470 400Z" fill="#E8604C"/>
+  <path d="M470 186 L470 400" stroke="#9A2C1E" stroke-width="7" stroke-opacity=".6"/>
+  <path d="M400 300 L470 340 L540 300" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="8" stroke-linejoin="round"/>
+  <g stroke="#2B2B2B" stroke-opacity=".35" stroke-width="12" stroke-linejoin="round"><path d="M292 384 L648 384 L654 440 L286 440Z" fill="#FFFFFF"/><path d="M424 384 L470 430 L516 384Z" fill="#F2EEE4"/></g>
+  <path d="M296 404 L648 404" stroke="#E2DDD0" stroke-width="10"/>
+  <circle cx="590" cy="414" r="14" fill="#2A6A86"/>
+ </g>
+</g></g></svg>
+<script>
+(function(){
+  var svgs = function(){ return Array.prototype.slice.call(document.querySelectorAll('svg')); };
+  var reduced = false;
+  function smil(){ svgs().forEach(function(s){ if (!s.pauseAnimations) return;
+    if (document.hidden || reduced) s.pauseAnimations(); else s.unpauseAnimations(); }); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); smil(); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced); smil();
+  });
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

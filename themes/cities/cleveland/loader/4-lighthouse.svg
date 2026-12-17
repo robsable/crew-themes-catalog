@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<g><path d="M11 6 L1 3 V9Z" fill="#F2C46D" opacity=".7"/><path d="M13 6 L23 3 V9Z" fill="#F2C46D" opacity=".7"/><animate attributeName="opacity" values="1;.1;1" dur="1.6s" repeatCount="indefinite"/></g><g stroke="#1A0E06" stroke-width="1.1" stroke-linejoin="round"><path d="M8.6 21 L9.8 9 H14.2 L15.4 21Z" fill="#F2E6D8"/><path d="M9.2 15 H14.8 L15 17.4 H9Z" fill="#D97A4A" stroke-width=".7"/><rect x="9.4" y="4.6" width="5.2" height="4.4" fill="#F2C46D"/><path d="M8.8 4.8 L12 2 L15.2 4.8Z" fill="#D97A4A"/><path d="M5 21.4 H19" stroke-linecap="round" stroke-width="1.4"/></g>
+</svg>

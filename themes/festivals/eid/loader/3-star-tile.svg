@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<rect x="2.6" y="2.6" width="18.8" height="18.8" rx="3.4" fill="#1E7A5E" stroke="#06201B" stroke-width="1.4"/>
+<g fill="#7FD6A8"><circle cx="5" cy="5" r=".9"/><circle cx="19" cy="5" r=".9"/><circle cx="5" cy="19" r=".9"/><circle cx="19" cy="19" r=".9"/></g>
+<g transform="translate(12 12)"><g><path d="M0 -7.6 L2.23 -5.37 L5.37 -5.37 L5.37 -2.23 L7.6 0 L5.37 2.23 L5.37 5.37 L2.23 5.37 L0 7.6 L-2.23 5.37 L-5.37 5.37 L-5.37 2.23 L-7.6 0 L-5.37 -2.23 L-5.37 -5.37 L-2.23 -5.37Z" fill="#E8C26A" stroke="#06201B" stroke-width="1.1" stroke-linejoin="round"/><path d="M1.22 -2.96 L1.73 -1.73 L2.96 -1.22 L2.45 0 L2.96 1.22 L1.73 1.73 L1.22 2.96 L0 2.45 L-1.22 2.96 L-1.73 1.73 L-2.96 1.22 L-2.45 0 L-2.96 -1.22 L-1.73 -1.73 L-1.22 -2.96 L-0 -2.45Z" fill="#1E7A5E" stroke="#06201B" stroke-width=".7" stroke-linejoin="round"/>
+<animateTransform attributeName="transform" type="rotate" values="0;45" dur="2.4s" repeatCount="indefinite"/></g></g>
+</svg>

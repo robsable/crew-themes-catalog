@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<g><path d="M12 2.4 C15.6 7.4 18 10.4 18 14 A6 6 0 0 1 6 14 C6 10.4 8.4 7.4 12 2.4Z" fill="#86BCCB" stroke="#0A1114" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M9 13.6 Q9.2 16.4 11.6 17.2" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+<animateTransform attributeName="transform" type="translate" values="0 -1.4;0 1;0 -1.4" dur="1.4s" repeatCount="indefinite"/></g>
+<ellipse cx="12" cy="22" rx="2" ry=".6" fill="none" stroke="#3D7385" stroke-width=".9"><animate attributeName="rx" values="2;6;2" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></ellipse>
+</svg>

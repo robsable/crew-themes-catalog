@@ -1,0 +1,325 @@
+<!doctype html>
+<!-- holi idle-scene overlay.
+     Scene: holi. A bright, sunny spring day: a blue-sky wash fades in over a sunlit courtyard wall with arches and a marigold garland that pops in flower by flower; puffs of pink, yellow, teal and violet powder bloom one by one, drift and settle as colorful dust on the warm paving; after ~18 s water splashes arc from a brass pot and sparkle in the sun; the smiling ghost, gradually dusted in color, holds a bowl heaped with powder.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (lighter sky wash, light-mode tints); reducedMotion -> body.reduced (one finished still frame).
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>holi idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+.veil{position:fixed;inset:0;background:linear-gradient(to bottom,rgba(63,162,234,.90),rgba(124,196,244,.84) 40%,rgba(191,229,255,.78) 62%,rgba(230,245,255,.72));animation:holi-ov-veil 3s ease-out both}
+body.light .veil{background:linear-gradient(to bottom,rgba(63,162,234,.62),rgba(124,196,244,.52) 40%,rgba(191,229,255,.44) 62%,rgba(230,245,255,.38))}
+@keyframes holi-ov-veil{from{opacity:0}to{opacity:1}}
+svg{position:fixed;display:block;overflow:hidden}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+body.reduced .drop{display:none}
+
+#holi-ov-scene{left:0;top:0;width:100vw;height:100vh}
+.fb{transform-box:fill-box;transform-origin:50% 50%}
+.fade{animation:holi-ov-fade var(--dur,3s) ease-out var(--del,0s) both}
+@keyframes holi-ov-fade{from{opacity:0}to{opacity:1}}
+.rise{animation:holi-ov-rise 3s ease-out .6s both}
+@keyframes holi-ov-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.halo{animation:holi-ov-halo 7s ease-in-out infinite}
+@keyframes holi-ov-halo{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
+.rays{transform-origin:330px 50px;animation:holi-ov-spin 16s linear infinite}
+@keyframes holi-ov-spin{from{transform:rotate(0)}to{transform:rotate(45deg)}}
+.cloud{animation:holi-ov-cloud var(--dur) ease-in-out infinite}
+@keyframes holi-ov-cloud{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--dx))}}
+.birds{animation:holi-ov-birds 12s ease-in-out infinite}
+@keyframes holi-ov-birds{0%,100%{transform:translate(0,0)}50%{transform:translate(10px,-3px)}}
+.sway{transform-origin:24px 132px;animation:holi-ov-sway 6s ease-in-out infinite}
+@keyframes holi-ov-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(1.2deg)}}
+.pop{animation:holi-ov-pop 1.2s ease-out var(--del) both}
+@keyframes holi-ov-pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.puff{opacity:.6;animation:holi-ov-puff 10s ease-out var(--del) infinite both}
+@keyframes holi-ov-puff{0%{opacity:0;transform:translate(0,4px) scale(.3)}
+  18%{opacity:var(--op,.75);transform:translate(calc(var(--dx)*.3px),-2px) scale(1)}
+  45%{opacity:var(--op,.75);transform:translate(calc(var(--dx)*.7px),-4px) scale(1.06)}
+  75%{opacity:calc(var(--op,.75)*.7);transform:translate(calc(var(--dx)*1px),6px) scale(1.1)}
+  100%{opacity:0;transform:translate(calc(var(--dx)*1px),20px) scale(1.15)}}
+.settle{animation:holi-ov-settle 6s ease-out var(--del) both}
+@keyframes holi-ov-settle{from{opacity:0;transform:scaleX(.1)}to{opacity:1;transform:scaleX(1)}}
+.breathe{animation:holi-ov-breathe 10s ease-in-out var(--del) infinite}
+@keyframes holi-ov-breathe{0%,100%{transform:scaleX(.5)}40%,80%{transform:scaleX(1)}}
+.speck{animation:holi-ov-speck var(--dur) linear var(--del) infinite both}
+@keyframes holi-ov-speck{0%{opacity:0;transform:translateY(0)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(var(--fall))}}
+.tw{animation:holi-ov-tw var(--dur) ease-in-out infinite}
+@keyframes holi-ov-tw{0%,100%{opacity:1}50%{opacity:.2}}
+.ring{animation:holi-ov-ring 3.6s ease-out 18s infinite both}
+@keyframes holi-ov-ring{from{opacity:.9;transform:scaleX(.25)}to{opacity:0;transform:scaleX(1.5)}}
+.enter{animation:holi-ov-enter 3s ease-out 1.5s both}
+@keyframes holi-ov-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.bob{animation:holi-ov-bob 4s ease-in-out infinite}
+@keyframes holi-ov-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.joy{animation:holi-ov-joy 4s ease-out var(--del) infinite both}
+@keyframes holi-ov-joy{0%{opacity:.7;transform:translateY(4px) scale(.4)}100%{opacity:0;transform:translateY(-18px) scale(1.6)}}
+body.light .wallc{opacity:.96}
+</style></head>
+<body>
+<div class="veil" id="holi-ov-veil"></div>
+<svg id="holi-ov-scene" viewBox="0 0 384 216" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <defs>
+  <radialGradient id="holi-ov-sun" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#FFF4B8"/><stop offset="1" stop-color="#FFD95C"/></radialGradient>
+  <radialGradient id="holi-ov-glow" cx=".5" cy=".5" r=".5"><stop offset=".2" stop-color="#FFF6C8" stop-opacity=".85"/><stop offset=".55" stop-color="#FFF6C8" stop-opacity=".3"/><stop offset="1" stop-color="#FFF6C8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="holi-ov-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE2B8"/><stop offset="1" stop-color="#F6C78E"/></linearGradient>
+  <linearGradient id="holi-ov-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEBCB"/><stop offset="1" stop-color="#F7D5A4"/></linearGradient>
+  <linearGradient id="holi-ov-arch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9AD4F6"/><stop offset="1" stop-color="#D4EEDB"/></linearGradient>
+  <linearGradient id="holi-ov-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1E8FF"/></linearGradient>
+  <linearGradient id="holi-ov-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7C25A"/><stop offset="1" stop-color="#C98A2A"/></linearGradient>
+  <clipPath id="holi-ov-gclip"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z"/></clipPath>
+  <filter id="holi-ov-soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter>
+  <filter id="holi-ov-dust" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="1.4"/></filter>
+ </defs>
+
+ <!-- sun (kept below the top bar) -->
+ <g class="fade" style="--dur:4s;--del:.5s">
+  <circle cx="330" cy="50" r="44" fill="url(#holi-ov-glow)" class="fb halo"/>
+  <g class="rays" stroke="#FFF1A8" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M330 24 V30 M330 70 V76 M304 50 H310 M350 50 H356 M311.6 31.6 L315.8 35.8 M344.2 64.2 L348.4 68.4 M348.4 31.6 L344.2 35.8 M315.8 64.2 L311.6 68.4"/></g>
+  <circle cx="330" cy="50" r="14" fill="url(#holi-ov-sun)" stroke="#F2B53A" stroke-opacity=".5" stroke-width="1"/>
+ </g>
+
+ <!-- fair-weather clouds -->
+ <g fill="#FFFFFF" class="fade" style="--dur:5s;--del:1s">
+  <g class="cloud" style="--dur:40s;--dx:14px" opacity=".95"><circle cx="46" cy="36" r="9"/><circle cx="58" cy="31" r="11"/><circle cx="72" cy="36" r="8"/><rect x="40" y="36" width="38" height="8" rx="4"/></g>
+  <g class="cloud" style="--dur:34s;--dx:-12px" opacity=".85"><circle cx="196" cy="30" r="7"/><circle cx="206" cy="26" r="9"/><circle cx="218" cy="31" r="6.5"/><rect x="190" y="30" width="32" height="7" rx="3.5"/></g>
+ </g>
+ <g class="fade" style="--dur:4s;--del:3s"><g class="birds" fill="none" stroke="#2E5A86" stroke-width="1.1" stroke-linecap="round" opacity=".55"><path d="M118 46 q3 -3 6 0 q3 -3 6 0"/><path d="M134 38 q2.4 -2.4 4.8 0 q2.4 -2.4 4.8 0"/></g></g>
+
+ <!-- courtyard: tree, wall, arches, garland, paving -->
+ <g class="rise">
+  <g class="sway">
+   <path d="M24 132 Q22 112 28 96" stroke="#8A5A32" stroke-width="5" fill="none" stroke-linecap="round"/>
+   <g stroke="#2E7A4F" stroke-opacity=".35" stroke-width="1"><circle cx="18" cy="88" r="16" fill="#4FB06E"/><circle cx="38" cy="80" r="17" fill="#5CC27A"/><circle cx="8" cy="72" r="13" fill="#4FB06E"/><circle cx="28" cy="64" r="14" fill="#6ED08A"/></g>
+   <g fill="#FF8FC4"><circle cx="16" cy="80" r="2"/><circle cx="34" cy="70" r="1.8"/><circle cx="42" cy="88" r="2"/><circle cx="24" cy="94" r="1.6"/><circle cx="8" cy="68" r="1.6"/></g>
+  </g>
+  <g class="wallc">
+   <path d="M0 112 H384 V166 H0Z" fill="url(#holi-ov-wall)"/>
+   <path d="M0 106 H384 V114 H0Z" fill="#E98A5E"/>
+   <path d="M0 114 H384" stroke="#C9653E" stroke-width="1"/>
+   <g fill="url(#holi-ov-arch)" stroke="#D99A62" stroke-width="1.6">
+    <path d="M64 166 V136 Q64 122 78 122 Q92 122 92 136 V166Z"/><path d="M118 166 V136 Q118 122 132 122 Q146 122 146 136 V166Z"/>
+    <path d="M238 166 V136 Q238 122 252 122 Q266 122 266 136 V166Z"/><path d="M292 166 V136 Q292 122 306 122 Q320 122 320 136 V166Z"/>
+   </g>
+   <g fill="#7CC48A" opacity=".8"><ellipse cx="78" cy="162" rx="11" ry="4"/><ellipse cx="132" cy="162" rx="11" ry="4"/><ellipse cx="252" cy="162" rx="11" ry="4"/><ellipse cx="306" cy="162" rx="11" ry="4"/></g>
+   <path d="M0 166 H384 V216 H0Z" fill="url(#holi-ov-floor)"/>
+   <path d="M0 166 H384" stroke="#E2B47C" stroke-width="1.2"/>
+   <g stroke="#E8C08C" stroke-width=".9" opacity=".8" fill="none"><path d="M0 180 H384 M0 198 H384"/><path d="M40 166 L28 216 M100 166 L92 216 M160 166 L156 216 M224 166 L228 216 M284 166 L292 216 M344 166 L356 216"/></g>
+  </g>
+ </g>
+
+ <!-- color streaks on the wall, appearing as the play goes on -->
+ <g opacity=".55" filter="url(#holi-ov-dust)">
+  <ellipse cx="104" cy="148" rx="7" ry="10" fill="#FF5FA8" class="fade" style="--dur:6s;--del:12s"/><ellipse cx="200" cy="140" rx="10" ry="7" fill="#FFD95C" class="fade" style="--dur:6s;--del:18s"/>
+  <ellipse cx="282" cy="150" rx="6" ry="9" fill="#7FE0C4" class="fade" style="--dur:6s;--del:24s"/><ellipse cx="350" cy="138" rx="9" ry="7" fill="#B79CFF" class="fade" style="--dur:6s;--del:30s"/>
+  <ellipse cx="30" cy="150" rx="8" ry="8" fill="#B79CFF" class="fade" style="--dur:6s;--del:36s"/>
+ </g>
+
+ <!-- marigold garland, flower by flower -->
+ <path d="M0 108 Q48 124 96 108 Q144 124 192 108 Q240 124 288 108 Q336 124 384 108" fill="none" stroke="#3E8A5E" stroke-width="1" class="fade" style="--dur:2s;--del:2s"/>
+ <g stroke="#C9653E" stroke-opacity=".5" stroke-width=".6">
+  <g fill="#FFB020">
+   <circle cx="12" cy="112.4" r="2.6" class="fb pop" style="--del:2.2s"/><circle cx="36" cy="116" r="2.6" class="fb pop" style="--del:2.5s"/><circle cx="60" cy="116" r="2.6" class="fb pop" style="--del:2.8s"/><circle cx="84" cy="112.4" r="2.6" class="fb pop" style="--del:3.1s"/>
+   <circle cx="108" cy="112.4" r="2.6" class="fb pop" style="--del:3.4s"/><circle cx="132" cy="116" r="2.6" class="fb pop" style="--del:3.7s"/><circle cx="156" cy="116" r="2.6" class="fb pop" style="--del:4.0s"/><circle cx="180" cy="112.4" r="2.6" class="fb pop" style="--del:4.3s"/>
+   <circle cx="204" cy="112.4" r="2.6" class="fb pop" style="--del:4.6s"/><circle cx="228" cy="116" r="2.6" class="fb pop" style="--del:4.9s"/><circle cx="252" cy="116" r="2.6" class="fb pop" style="--del:5.2s"/><circle cx="276" cy="112.4" r="2.6" class="fb pop" style="--del:5.5s"/>
+   <circle cx="300" cy="112.4" r="2.6" class="fb pop" style="--del:5.8s"/><circle cx="324" cy="116" r="2.6" class="fb pop" style="--del:6.1s"/><circle cx="348" cy="116" r="2.6" class="fb pop" style="--del:6.4s"/><circle cx="372" cy="112.4" r="2.6" class="fb pop" style="--del:6.7s"/>
+  </g>
+  <g fill="#FF7A2A">
+   <circle cx="24" cy="114.6" r="2.4" class="fb pop" style="--del:2.35s"/><circle cx="48" cy="116.6" r="2.4" class="fb pop" style="--del:2.65s"/><circle cx="72" cy="114.6" r="2.4" class="fb pop" style="--del:2.95s"/>
+   <circle cx="120" cy="114.6" r="2.4" class="fb pop" style="--del:3.55s"/><circle cx="144" cy="116.6" r="2.4" class="fb pop" style="--del:3.85s"/><circle cx="168" cy="114.6" r="2.4" class="fb pop" style="--del:4.15s"/>
+   <circle cx="216" cy="114.6" r="2.4" class="fb pop" style="--del:4.75s"/><circle cx="240" cy="116.6" r="2.4" class="fb pop" style="--del:5.05s"/><circle cx="264" cy="114.6" r="2.4" class="fb pop" style="--del:5.35s"/>
+   <circle cx="312" cy="114.6" r="2.4" class="fb pop" style="--del:5.95s"/><circle cx="336" cy="116.6" r="2.4" class="fb pop" style="--del:6.25s"/><circle cx="360" cy="114.6" r="2.4" class="fb pop" style="--del:6.55s"/>
+  </g>
+ </g>
+
+ <!-- settled powder on the stones: each patch settles after its puff -->
+ <g opacity=".7" filter="url(#holi-ov-dust)">
+  <ellipse cx="48" cy="190" rx="20" ry="3.2" fill="#FF5FA8" class="fb settle" style="--del:12s"/><ellipse cx="118" cy="204" rx="18" ry="3" fill="#FFD95C" class="fb settle" style="--del:17s"/>
+  <ellipse cx="290" cy="186" rx="18" ry="2.8" fill="#7FE0C4" class="fb settle" style="--del:22s"/><ellipse cx="346" cy="204" rx="17" ry="2.8" fill="#B79CFF" class="fb settle" style="--del:27s"/>
+  <ellipse cx="248" cy="208" rx="13" ry="2.4" fill="#FF5FA8" class="fb settle" style="--del:32s"/><ellipse cx="86" cy="178" rx="12" ry="2.2" fill="#B79CFF" class="fb settle" style="--del:37s"/>
+  <ellipse cx="154" cy="186" rx="10" ry="2" fill="#7FE0C4" class="fb settle" style="--del:42s"/>
+  <g class="fade" style="--del:8s"><ellipse cx="72" cy="196" rx="14" ry="2.6" fill="#FFD95C" class="fb breathe" style="--del:-2s"/></g>
+  <g class="fade" style="--del:14s"><ellipse cx="318" cy="196" rx="14" ry="2.6" fill="#FF5FA8" class="fb breathe" style="--del:-7s"/></g>
+ </g>
+
+ <!-- color plate on the ground (left) -->
+ <g transform="translate(70 188)"><g class="fade" style="--del:1s">
+  <ellipse cx="0" cy="3" rx="22" ry="4" fill="#B07A2A" opacity=".25"/>
+  <ellipse cx="0" cy="0" rx="22" ry="5.5" fill="url(#holi-ov-brass)" stroke="#9A6A20" stroke-width=".8"/>
+  <ellipse cx="0" cy="-.6" rx="18" ry="3.8" fill="#FFE29A" opacity=".6"/>
+  <g stroke="#7A4A18" stroke-opacity=".35" stroke-width=".6"><path d="M-15 0 Q-11 -8 -6 0Z" fill="#FF5FA8"/><path d="M-6 -1 Q-1 -10 4 -1Z" fill="#FFD95C"/><path d="M4 0 Q8 -8 12 0Z" fill="#7FE0C4"/><path d="M-3 2 Q1 -4 6 2Z" fill="#B79CFF"/></g>
+ </g></g>
+
+ <!-- brass water pot (right) -->
+ <g transform="translate(330 184)"><g class="fade" style="--del:1.2s">
+  <ellipse cx="0" cy="12" rx="16" ry="3" fill="#B07A2A" opacity=".25"/>
+  <path d="M-12 -6 Q-16 8 -6 12 H6 Q16 8 12 -6Z" fill="url(#holi-ov-brass)" stroke="#9A6A20" stroke-width=".9"/>
+  <ellipse cx="0" cy="-6" rx="12" ry="3" fill="#C98A2A" stroke="#9A6A20" stroke-width=".9"/>
+  <ellipse cx="0" cy="-6" rx="9.5" ry="2" fill="#7CCBF2"/>
+  <path d="M-8 0 Q-9 6 -5 9" stroke="#FFF4C8" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".8"/>
+ </g></g>
+
+ <!-- powder puffs: bloom one by one, drift, then fade as they settle -->
+ <g filter="url(#holi-ov-soft)">
+  <g transform="translate(96 88)"><g class="puff" style="--del:4s;--dx:14;--op:.75"><g fill="#FF5FA8"><circle r="18"/><circle cx="-14" cy="6" r="13"/><circle cx="15" cy="5" r="14"/><circle cx="4" cy="-10" r="11"/></g></g></g>
+  <g transform="translate(176 70)"><g class="puff" style="--del:9s;--dx:-10;--op:.8"><g fill="#FFD95C"><circle r="16"/><circle cx="-13" cy="6" r="11"/><circle cx="14" cy="5" r="12"/><circle cx="3" cy="-9" r="10"/></g></g></g>
+  <g transform="translate(254 84)"><g class="puff" style="--del:14s;--dx:12;--op:.75"><g fill="#3FCFAE"><circle r="17"/><circle cx="-14" cy="6" r="12"/><circle cx="15" cy="5" r="13"/><circle cx="4" cy="-10" r="10"/></g></g></g>
+  <g transform="translate(140 132)"><g class="puff" style="--del:19s;--dx:-8;--op:.7"><g fill="#A784FF"><circle r="14"/><circle cx="-11" cy="5" r="10"/><circle cx="12" cy="4" r="10.5"/><circle cx="3" cy="-8" r="8.5"/></g></g></g>
+  <g transform="translate(296 126)"><g class="puff" style="--del:24s;--dx:8;--op:.65"><g fill="#FF5FA8"><circle r="12"/><circle cx="-10" cy="4" r="8.5"/><circle cx="10" cy="4" r="9"/><circle cx="2" cy="-7" r="7.5"/></g></g></g>
+ </g>
+
+ <!-- drifting specks of color falling to the ground -->
+ <g>
+  <circle cx="104" cy="96" r="1.3" fill="#FF5FA8" class="speck" style="--dur:9s;--del:6s;--fall:90px"/>
+  <circle cx="170" cy="80" r="1.3" fill="#E8B400" class="speck" style="--dur:11s;--del:11s;--fall:110px"/>
+  <circle cx="262" cy="94" r="1.3" fill="#2FB894" class="speck" style="--dur:10s;--del:16s;--fall:94px"/>
+  <circle cx="146" cy="136" r="1.2" fill="#8A66F0" class="speck" style="--dur:8s;--del:21s;--fall:60px"/>
+  <circle cx="300" cy="130" r="1.2" fill="#FF5FA8" class="speck" style="--dur:9.5s;--del:26s;--fall:64px"/>
+ </g>
+
+ <!-- water splashes arcing up from the pot and sparkling in the sun -->
+ <g class="fade" style="--dur:3s;--del:18s">
+  <path d="M328 176 Q300 112 262 150" fill="none" stroke="#5DB8F0" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 6" opacity=".7"/>
+  <path d="M332 176 Q350 120 372 158" fill="none" stroke="#5DB8F0" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 6" opacity=".6"/>
+  <g fill="#9FDBFF" stroke="#2E7DC0" stroke-opacity=".55" stroke-width=".6" class="drop">
+   <circle r="2.8" opacity="0"><animateMotion path="M328 176 Q300 112 262 150" dur="3.6s" begin="18s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="3.6s" begin="18s" repeatCount="indefinite"/></circle>
+   <circle r="2" opacity="0"><animateMotion path="M328 176 Q300 112 262 150" dur="3.6s" begin="18.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="3.6s" begin="18.3s" repeatCount="indefinite"/></circle>
+   <circle r="1.4" opacity="0"><animateMotion path="M328 176 Q300 112 262 150" dur="3.6s" begin="18.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="3.6s" begin="18.6s" repeatCount="indefinite"/></circle>
+   <circle r="2.4" opacity="0"><animateMotion path="M332 176 Q350 120 372 158" dur="3.2s" begin="20s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="3.2s" begin="20s" repeatCount="indefinite"/></circle>
+   <circle r="1.6" opacity="0"><animateMotion path="M332 176 Q350 120 372 158" dur="3.2s" begin="20.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="3.2s" begin="20.3s" repeatCount="indefinite"/></circle>
+  </g>
+  <g fill="#FFFFFF">
+   <path d="M296 128 l1 2.6 l2.6 1 l-2.6 1 l-1 2.6 l-1 -2.6 l-2.6 -1 l2.6 -1z" class="tw" style="--dur:2.4s"/>
+   <path d="M352 132 l.8 2 l2 .8 l-2 .8 l-.8 2 l-.8 -2 l-2 -.8 l2 -.8z" class="tw" style="--dur:2.8s;animation-delay:-1.4s"/>
+   <path d="M272 144 l.8 2 l2 .8 l-2 .8 l-.8 2 l-.8 -2 l-2 -.8 l2 -.8z" class="tw" style="--dur:3.2s;animation-delay:-.8s"/>
+  </g>
+  <ellipse cx="262" cy="182" rx="6" ry="1.4" fill="none" stroke="#5DB8F0" stroke-width="1" class="fb ring"/>
+ </g>
+
+ <!-- the ghost, gradually dusted in color, with a bowl of powder -->
+ <g class="enter">
+ <ellipse cx="197" cy="198" rx="24" ry="2.8" fill="#B07A2A" opacity=".3"/>
+ <g class="bob"><g transform="translate(150 112) scale(0.1)">
+  <path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#holi-ov-body)" stroke="#2A1E36" stroke-opacity=".35" stroke-width="12"/>
+  <g clip-path="url(#holi-ov-gclip)">
+   <g class="fade" style="--dur:5s;--del:6s"><ellipse cx="310" cy="470" rx="60" ry="48" fill="#FF5FA8" opacity=".5"/><ellipse cx="440" cy="822" rx="40" ry="28" fill="#FF5FA8" opacity=".4"/></g>
+   <g class="fade" style="--dur:5s;--del:11s"><ellipse cx="650" cy="455" rx="52" ry="44" fill="#FFD95C" opacity=".6"/></g>
+   <g class="fade" style="--dur:5s;--del:16s"><ellipse cx="300" cy="710" rx="80" ry="54" fill="#3FCFAE" opacity=".45"/><ellipse cx="560" cy="372" rx="34" ry="20" fill="#3FCFAE" opacity=".4"/></g>
+   <g class="fade" style="--dur:5s;--del:21s"><ellipse cx="580" cy="800" rx="74" ry="50" fill="#A784FF" opacity=".5"/><ellipse cx="430" cy="360" rx="44" ry="24" fill="#A784FF" opacity=".4"/></g>
+   <g opacity=".85" class="fade" style="--dur:8s;--del:26s"><circle cx="350" cy="420" r="9" fill="#FF5FA8"/><circle cx="380" cy="452" r="6" fill="#E8B400"/><circle cx="618" cy="418" r="8" fill="#FF5FA8"/>
+    <circle cx="350" cy="640" r="8" fill="#E8B400"/><circle cx="390" cy="770" r="9" fill="#A784FF"/><circle cx="520" cy="744" r="7" fill="#E8B400"/>
+    <circle cx="300" cy="600" r="6" fill="#A784FF"/><circle cx="520" cy="336" r="7" fill="#FF5FA8"/><circle cx="470" cy="400" r="6" fill="#3FCFAE"/></g>
+  </g>
+  <path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="#2A1E36"/>
+  <path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#2A1E36"/>
+  <circle cx="478" cy="500" r="7" fill="#FFFFFF" opacity=".9"/><circle cx="565" cy="500" r="7" fill="#FFFFFF" opacity=".9"/>
+  <path d="M482 588 Q514 622 548 588" fill="none" stroke="#2A1E36" stroke-width="13" stroke-linecap="round"/>
+  <g transform="translate(655 690)">
+   <ellipse cx="0" cy="-6" rx="96" ry="26" fill="#2A1E36" opacity=".15"/>
+   <g stroke="#2A1E36" stroke-opacity=".45" stroke-width="12" stroke-linejoin="round">
+    <path d="M-50 -38 Q-34 -92 0 -94 Q14 -64 4 -36Z" fill="#FF5FA8"/><path d="M-6 -40 Q10 -104 44 -96 Q66 -66 54 -36Z" fill="#FFD95C"/>
+    <path d="M-84 -30 Q-74 -70 -44 -70 Q-26 -50 -30 -30Z" fill="#3FCFAE"/><path d="M44 -36 Q58 -80 84 -70 Q96 -48 86 -30Z" fill="#A784FF"/>
+    <path d="M-100 -34 H100 Q92 40 0 46 Q-92 40 -100 -34Z" fill="#E7A23A"/>
+   </g>
+   <path d="M-86 -14 Q0 -2 86 -14" fill="none" stroke="#FFE08A" stroke-width="10" stroke-dasharray="18 14" opacity=".9"/>
+   <path d="M-70 8 Q-40 26 -10 30" fill="none" stroke="#FFF6DE" stroke-opacity=".7" stroke-width="10" stroke-linecap="round"/>
+  </g>
+ </g></g>
+ <!-- a little puff of joy rising from the bowl -->
+ <g filter="url(#holi-ov-soft)">
+  <circle cx="216" cy="168" r="5" fill="#FFD95C" class="fb joy" style="--del:5s"/>
+  <circle cx="210" cy="168" r="4" fill="#FF5FA8" class="fb joy" style="--del:7s"/>
+ </g>
+ </g>
+</svg>
+<script>
+(function(){
+  var svgs = function(){ return Array.prototype.slice.call(document.querySelectorAll('svg')); };
+  var reduced = false;
+  function smil(){ svgs().forEach(function(s){ if (!s.pauseAnimations) return;
+    if (document.hidden || reduced) s.pauseAnimations(); else s.unpauseAnimations(); }); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); smil(); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced); smil();
+  });
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

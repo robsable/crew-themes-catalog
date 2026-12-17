@@ -1,0 +1,152 @@
+<!doctype html>
+<!-- neptune idle-scene overlay.
+     Scene: neptune. High in Neptune's deep-blue sky the ghost flies a diamond kite: pale cloud belts, a far tiny sun and Triton, a dark storm spot turning below, and white cloud streaks racing past in their bands.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Builds up over ~40 s: the deep-blue sky and a few far stars, then the far tiny sun and Triton; the pale cloud belts rise in one by one and the deep lower clouds settle; the dark storm spot rises into view below and starts to turn; faint cloud streaks and wind lines fade in; the ghost appears with its kite string, and the diamond kite climbs in with its ribbon tail (gentle loops: 3 white cloud streaks racing right in their bands, the kite's tug in the wind, the storm's slow turn).
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (a pale ice-blue sky, soft blue belts, no stars); reducedMotion -> body.reduced (one finished still frame).
+     Performance: the backdrop is one still <svg> that only fades in once; every loop is its own small <svg>, moved with transform and opacity only.
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>neptune idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--s:max(calc(100vw / 384),calc((100vh - 44px) / 216));--tail:#FFFFFF;--bow:#FFFFFF;--swirl:#6F93FF}
+body.light{--tail:#2440B0;--bow:#5B8CFF;--swirl:#BFD3FF}
+#neptune-ov-veil{position:fixed;inset:0;background:rgba(6,10,38,.4);animation:neptune-ov-in 3s ease-out both}
+body.light #neptune-ov-veil{background:rgba(240,243,255,.2)}
+svg{position:fixed;display:block;overflow:hidden}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+#neptune-ov-art{left:0;top:44px;width:100vw;height:calc(100vh - 44px)}
+.neptune-sc-lw{display:none}body.light .neptune-sc-lw{display:inline}body.light .neptune-sc-dk{display:none}
+.neptune-ov-p{left:calc(50vw + (var(--x) - 192) * var(--s));top:calc(100vh - (216 - var(--y)) * var(--s));width:calc(var(--w) * var(--s));height:calc(var(--h) * var(--s));overflow:visible;will-change:transform,opacity}
+.neptune-ov-in{animation:neptune-ov-in 3s ease-out var(--d,0s) both}
+@keyframes neptune-ov-in{from{opacity:0}to{opacity:1}}
+.neptune-ov-rise{animation:neptune-ov-rise 4s cubic-bezier(.2,.8,.3,1) var(--d,0s) both}
+@keyframes neptune-ov-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.neptune-ov-risebig{animation:neptune-ov-risebig 7s cubic-bezier(.25,.7,.3,1) var(--d,0s) both}
+@keyframes neptune-ov-risebig{from{opacity:0;transform:translateY(34px)}25%{opacity:1}to{opacity:1;transform:translateY(0)}}
+/* loops, each in its own small svg */
+.neptune-ov-turn{transform-box:fill-box;transform-origin:50% 50%;animation:neptune-ov-turn 60s linear infinite}
+@keyframes neptune-ov-turn{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.neptune-ov-race{opacity:0;animation:neptune-ov-race var(--t,8s) linear calc(var(--d,0s) + var(--k,0s)) infinite}
+@keyframes neptune-ov-race{0%{opacity:0;transform:translateX(0)}12%{opacity:1}78%{opacity:1}100%{opacity:0;transform:translateX(calc(var(--s) * var(--dx)))}}
+body.reduced .neptune-ov-race{opacity:1;transform:translateX(calc(var(--s) * var(--dx) * .4))}
+.neptune-ov-kite{transform-origin:var(--ox) var(--oy);animation:neptune-ov-kitein 4s cubic-bezier(.2,.8,.3,1) var(--d,0s) both,neptune-ov-tug 5.5s ease-in-out calc(var(--d,0s) + 4s) infinite}
+@keyframes neptune-ov-kitein{from{opacity:0;transform:translate(calc(var(--s) * -6),calc(var(--s) * 10)) rotate(-8deg)}to{opacity:1;transform:translate(0,0) rotate(0deg)}}
+@keyframes neptune-ov-tug{0%,100%{transform:rotate(0deg)}30%{transform:rotate(4deg)}48%{transform:rotate(-1.5deg)}70%{transform:rotate(2.5deg)}}
+body.done #neptune-ov-art *,body.done #neptune-ov-veil{animation:none!important}
+</style></head>
+<body>
+<div class="veil" id="neptune-ov-veil"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="neptune-sc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050822"/><stop offset=".55" stop-color="#0E1A5C"/><stop offset="1" stop-color="#1C3290"/></linearGradient><linearGradient id="neptune-sc-sky-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9C2F4"/><stop offset=".55" stop-color="#CCDCFA"/><stop offset="1" stop-color="#E6EEFF"/></linearGradient><linearGradient id="neptune-sc-b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C4BC8"/><stop offset="1" stop-color="#1A2C80"/></linearGradient><linearGradient id="neptune-sc-b2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D64E8"/><stop offset="1" stop-color="#24409E"/></linearGradient><linearGradient id="neptune-sc-b1l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FAEF0"/><stop offset="1" stop-color="#B4CAF6"/></linearGradient><linearGradient id="neptune-sc-b2l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C9EEC"/><stop offset="1" stop-color="#A6BFF4"/></linearGradient><linearGradient id="neptune-sc-deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2C80"/><stop offset="1" stop-color="#0C1650"/></linearGradient><linearGradient id="neptune-sc-deep-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E9FEA"/><stop offset="1" stop-color="#5E82DC"/></linearGradient><linearGradient id="neptune-sc-st" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".55" stop-color="#DCE7FF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient><linearGradient id="neptune-sc-k1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFD3FF"/><stop offset="1" stop-color="#5B8CFF"/></linearGradient><linearGradient id="neptune-sc-k2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B8CFF"/><stop offset="1" stop-color="#3557D8"/></linearGradient><radialGradient id="neptune-sc-sun"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".22" stop-color="#E8F0FF" stop-opacity=".7"/><stop offset="1" stop-color="#9EC0FF" stop-opacity="0"/></radialGradient><radialGradient id="neptune-sc-tri" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#F4E6E2"/><stop offset="1" stop-color="#9C8A9A"/></radialGradient><radialGradient id="neptune-sc-eye" cx=".42" cy=".45" r=".6"><stop offset="0" stop-color="#03061A"/><stop offset=".6" stop-color="#0A1446"/><stop offset="1" stop-color="#1D3394"/></radialGradient><radialGradient id="neptune-sc-halo"><stop offset=".55" stop-color="#2E4FD0" stop-opacity=".45"/><stop offset="1" stop-color="#2E4FD0" stop-opacity="0"/></radialGradient><radialGradient id="neptune-sc-glow" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="#5B8CFF" stop-opacity=".35"/><stop offset="1" stop-color="#5B8CFF" stop-opacity="0"/></radialGradient></defs></svg>
+<svg id="neptune-ov-art" viewBox="0 0 384 216" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="neptune-ov-in" style="--d:0s"><rect width="384" height="216" fill="url(#neptune-sc-sky)"/><rect class="neptune-sc-lw" width="384" height="216" fill="url(#neptune-sc-sky-l)"/><rect y="120" width="384" height="96" fill="url(#neptune-sc-glow)"/></g>
+<g class="neptune-ov-in" style="--d:2s"><g class="neptune-sc-dk"><circle cx="70" cy="14" r="0.5" fill="#FFFFFF" opacity="0.45"/><circle cx="128" cy="26" r="0.45" fill="#FFFFFF" opacity="0.4"/><circle cx="168" cy="10" r="0.55" fill="#FFFFFF" opacity="0.5"/><circle cx="204" cy="30" r="0.4" fill="#FFFFFF" opacity="0.35"/><circle cx="262" cy="12" r="0.5" fill="#FFFFFF" opacity="0.45"/><circle cx="296" cy="22" r="0.4" fill="#FFFFFF" opacity="0.4"/><circle cx="372" cy="52" r="0.5" fill="#FFFFFF" opacity="0.4"/><circle cx="150" cy="46" r="0.35" fill="#FFFFFF" opacity="0.3"/><circle cx="24" cy="34" r="0.45" fill="#FFFFFF" opacity="0.35"/><circle cx="330" cy="8" r="0.4" fill="#FFFFFF" opacity="0.35"/></g></g>
+<g class="neptune-ov-in" style="--d:4s"><circle cx="346" cy="26" r="16" fill="url(#neptune-sc-sun)"/><circle cx="346" cy="26" r="1.5" fill="#FFFFFF"/><circle cx="318" cy="40" r="3.6" fill="url(#neptune-sc-tri)"/><path d="M318 36.4 a3.6 3.6 0 0 1 0 7.2 a2.4 3.6 0 0 0 0 -7.2Z" fill="#0B1236" opacity=".35"/></g>
+<g class="neptune-ov-rise" style="--d:6s"><path class="neptune-sc-dk" d="M0 70 Q96 63 192 70 T384 68 V86 Q288 92 192 85 T0 88Z" fill="url(#neptune-sc-b1)" opacity=".55"/><path class="neptune-sc-lw" d="M0 70 Q96 63 192 70 T384 68 V86 Q288 92 192 85 T0 88Z" fill="url(#neptune-sc-b1l)" opacity=".6"/><path d="M0 70 Q96 63 192 70 T384 68" fill="none" stroke="#9EC0FF" stroke-opacity=".25" stroke-width=".6"/></g>
+<g class="neptune-ov-rise" style="--d:9s"><path class="neptune-sc-dk" d="M0 118 Q96 110 192 119 T384 115 V132 Q288 139 192 130 T0 134Z" fill="url(#neptune-sc-b2)" opacity=".5"/><path class="neptune-sc-lw" d="M0 118 Q96 110 192 119 T384 115 V132 Q288 139 192 130 T0 134Z" fill="url(#neptune-sc-b2l)" opacity=".6"/><path d="M0 118 Q96 110 192 119 T384 115" fill="none" stroke="#BFD3FF" stroke-opacity=".25" stroke-width=".6"/><path d="M52 98 h84" stroke="#9EC0FF" stroke-opacity="0.25" stroke-width=".55" stroke-linecap="round"/><path d="M168 102 h110" stroke="#9EC0FF" stroke-opacity="0.2" stroke-width=".55" stroke-linecap="round"/><path d="M290 96 h64" stroke="#9EC0FF" stroke-opacity="0.25" stroke-width=".55" stroke-linecap="round"/><path d="M76 146 h96" stroke="#9EC0FF" stroke-opacity="0.2" stroke-width=".55" stroke-linecap="round"/><path d="M244 144 h90" stroke="#9EC0FF" stroke-opacity="0.2" stroke-width=".55" stroke-linecap="round"/></g>
+<g class="neptune-ov-rise" style="--d:12s"><path class="neptune-sc-dk" d="M0 158 Q128 151 256 160 T384 157 V216 H0Z" fill="url(#neptune-sc-deep)"/><path class="neptune-sc-lw" d="M0 158 Q128 151 256 160 T384 157 V216 H0Z" fill="url(#neptune-sc-deep-l)"/><path d="M0 158 Q128 151 256 160 T384 157" fill="none" stroke="#6F93FF" stroke-opacity=".45" stroke-width=".7"/><path d="M0 182 Q140 176 260 184 T384 180 V216 H0Z" fill="#0A1240" class="neptune-sc-dk" opacity=".45"/><path d="M0 182 Q140 176 260 184 T384 180 V216 H0Z" fill="#4D72D2" class="neptune-sc-lw" opacity=".35"/></g>
+<g class="neptune-ov-risebig" style="--d:15s"><ellipse cx="296" cy="194" rx="67.6" ry="18" fill="url(#neptune-sc-halo)"/><ellipse cx="296" cy="194" rx="52" ry="12" fill="url(#neptune-sc-eye)" transform="rotate(-4 296 194)"/><path d="M249.2 183.2 Q285.6 176 332.4 181.4" fill="none" stroke="#FFFFFF" stroke-width="2.64" stroke-linecap="round" opacity=".85"/><path d="M264.8 181.4 Q296 177.8 316.8 180.8" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity=".6"/></g>
+<g class="neptune-ov-in" style="--d:21s"><path d="M46 80 Q101.2 76.4 138 78 Q141.6 80 138 82 Q101.2 82.8 46 80Z" fill="url(#neptune-sc-st)" opacity="0.55"/><path d="M78.2 80.4 Q110.4 79 136.16 79.4" fill="none" stroke="#FFFFFF" stroke-width="0.72" stroke-linecap="round" opacity="0.39"/><path d="M250 94 Q282.4 91.84 304 92.8 Q306.16 94 304 95.2 Q282.4 95.68 250 94Z" fill="url(#neptune-sc-st)" opacity="0.5"/><path d="M268.9 94.24 Q287.8 93.4 302.92 93.64" fill="none" stroke="#FFFFFF" stroke-width="0.43" stroke-linecap="round" opacity="0.35"/><path d="M70 128 Q112 125.3 140 126.5 Q142.7 128 140 129.5 Q112 130.1 70 128Z" fill="url(#neptune-sc-st)" opacity="0.45"/><path d="M94.5 128.3 Q119 127.25 138.6 127.55" fill="none" stroke="#FFFFFF" stroke-width="0.54" stroke-linecap="round" opacity="0.32"/><path d="M160 176 Q226 172.76 270 174.2 Q273.24 176 270 177.8 Q226 178.52 160 176Z" fill="url(#neptune-sc-st)" opacity="0.6"/><path d="M198.5 176.36 Q237 175.1 267.8 175.46" fill="none" stroke="#FFFFFF" stroke-width="0.65" stroke-linecap="round" opacity="0.42"/><path d="M20 204 Q92 200.4 140 202 Q143.6 204 140 206 Q92 206.8 20 204Z" fill="url(#neptune-sc-st)" opacity="0.5"/><path d="M62 204.4 Q104 203 137.6 203.4" fill="none" stroke="#FFFFFF" stroke-width="0.72" stroke-linecap="round" opacity="0.35"/><path d="M296 140 Q332 137.66 356 138.7 Q358.34 140 356 141.3 Q332 141.82 296 140Z" fill="url(#neptune-sc-st)" opacity="0.45"/><path d="M317 140.26 Q338 139.35 354.8 139.61" fill="none" stroke="#FFFFFF" stroke-width="0.47" stroke-linecap="round" opacity="0.32"/></g>
+<g class="neptune-ov-in" style="--d:25s"><path d="M80 112 q4.5 -1.6 9 0 t9 0" fill="none" stroke="#FFFFFF" stroke-width=".65" stroke-linecap="round" opacity=".4"/><path d="M76 117.5 q4.5 -1.6 9 0 t9 0" fill="none" stroke="#FFFFFF" stroke-width=".65" stroke-linecap="round" opacity=".4"/><path d="M252 22 q4.5 -1.6 9 0 t9 0" fill="none" stroke="#FFFFFF" stroke-width=".65" stroke-linecap="round" opacity=".4"/><path d="M258 28 q4.5 -1.6 9 0 t9 0" fill="none" stroke="#FFFFFF" stroke-width=".65" stroke-linecap="round" opacity=".4"/></g>
+<g class="neptune-ov-in" style="--d:28s"><g transform="translate(104 96) scale(0.1) translate(-230 -330)"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#14121C" stroke-opacity=".38" stroke-width="16" stroke-linejoin="round"/><ellipse cx="469" cy="520" rx="25" ry="40" fill="#14121C"/><ellipse cx="556" cy="520" rx="25" ry="40" fill="#14121C"/><circle cx="478" cy="502" r="8" fill="#FFFFFF"/><circle cx="565" cy="502" r="8" fill="#FFFFFF"/><circle cx="420" cy="600" r="22" fill="#FF9AAE" opacity=".4"/><circle cx="600" cy="600" r="20" fill="#FF9AAE" opacity=".4"/><path d="M300 560 Q330 640 360 700" fill="none" stroke="#DCE4F4" stroke-width="14" stroke-linecap="round" opacity=".7"/></g><path d="M144 127 Q196 123 236 60" fill="none" stroke="#FFFFFF" stroke-width=".55" opacity=".85"/><circle cx="144" cy="127" r="1.4" fill="#FFFFFF" stroke="#14121C" stroke-opacity=".35" stroke-width=".5"/></g>
+</svg>
+<svg class="neptune-ov-p neptune-ov-in" style="--x:242;--y:180;--w:108;--h:28;--d:19s" viewBox="242 180 108 28" aria-hidden="true"><g transform="translate(296 194) rotate(-4) scale(1 .23)"><g class="neptune-ov-turn"><circle cx="0" cy="0" r="46.8" fill="none" stroke="var(--swirl)" stroke-opacity="0.5" stroke-width="7" stroke-dasharray="121.68 65.52"/><circle cx="-3" cy="4" r="35.36" fill="none" stroke="var(--swirl)" stroke-opacity="0.4" stroke-width="6" stroke-dasharray="91.94 49.5"/><circle cx="-5" cy="6" r="23.92" fill="none" stroke="var(--swirl)" stroke-opacity="0.35" stroke-width="5" stroke-dasharray="62.19 33.49"/><circle cx="-6" cy="8" r="13" fill="none" stroke="var(--swirl)" stroke-opacity="0.35" stroke-width="4" stroke-dasharray="33.8 18.2"/><circle r="50.3" fill="none" stroke="#000" stroke-opacity="0"/></g></g></svg>
+<svg class="neptune-ov-p neptune-ov-race" style="--x:139;--y:74.6;--w:70.4;--h:8.8;--d:23s;--t:9s;--k:0s;--dx:150" viewBox="139 74.6 70.4 8.8" aria-hidden="true"><path d="M140 79 Q178.4 75.04 204 76.8 Q207.96 79 204 81.2 Q178.4 82.08 140 79Z" fill="url(#neptune-sc-st)" opacity="1.0"/><path d="M162.4 79.44 Q184.8 77.9 202.72 78.34" fill="none" stroke="#FFFFFF" stroke-width="0.79" stroke-linecap="round" opacity="0.7"/></svg>
+<svg class="neptune-ov-p neptune-ov-race" style="--x:175;--y:120;--w:81;--h:10;--d:23s;--t:11s;--k:3.5s;--dx:140" viewBox="175 120 81 10" aria-hidden="true"><path d="M176 125 Q220.4 120.5 250 122.5 Q254.5 125 250 127.5 Q220.4 128.5 176 125Z" fill="url(#neptune-sc-st)" opacity="1.0"/><path d="M201.9 125.5 Q227.8 123.75 248.52 124.25" fill="none" stroke="#FFFFFF" stroke-width="0.9" stroke-linecap="round" opacity="0.7"/></svg>
+<svg class="neptune-ov-p neptune-ov-race" style="--x:59;--y:163.2;--w:61.8;--h:7.6;--d:23s;--t:10s;--k:7s;--dx:210" viewBox="59 163.2 61.8 7.6" aria-hidden="true"><path d="M60 167 Q93.6 163.58 116 165.1 Q119.42 167 116 168.9 Q93.6 169.66 60 167Z" fill="url(#neptune-sc-st)" opacity="1.0"/><path d="M79.6 167.38 Q99.2 166.05 114.88 166.43" fill="none" stroke="#FFFFFF" stroke-width="0.68" stroke-linecap="round" opacity="0.7"/></svg>
+<svg class="neptune-ov-p neptune-ov-kite" style="--x:214;--y:32;--w:114;--h:66;--d:31s;--ox:19.3%;--oy:42.4%" viewBox="214 32 114 66" aria-hidden="true"><path d="M236 88.52 q8.68 9.92 21.08 4.96 t21.08 6.2 t21.08 -2.48 t18.6 4.96" fill="none" stroke="var(--tail)" stroke-opacity=".85" stroke-width="0.81" stroke-linecap="round"/><g transform="translate(254.6 95.34) rotate(10)"><path d="M0 0 l-3.72 -2.48 v4.96Z M0 0 l3.72 -2.48 v4.96Z" fill="#FFD166"/><circle r="0.99" fill="#FFD166"/></g><g transform="translate(276.92 97.82) rotate(-8)"><path d="M0 0 l-3.72 -2.48 v4.96Z M0 0 l3.72 -2.48 v4.96Z" fill="var(--bow)"/><circle r="0.99" fill="var(--bow)"/></g><g transform="translate(299.24 97.2) rotate(12)"><path d="M0 0 l-3.72 -2.48 v4.96Z M0 0 l3.72 -2.48 v4.96Z" fill="#FFD166"/><circle r="0.99" fill="#FFD166"/></g><g transform="translate(316.6 99.68) rotate(-6)"><path d="M0 0 l-3.72 -2.48 v4.96Z M0 0 l3.72 -2.48 v4.96Z" fill="var(--bow)"/><circle r="0.99" fill="var(--bow)"/></g><path d="M236 38.92 L253.36 60 L236 88.52 L218.64 60Z" fill="#000" opacity=".22" transform="translate(1.49 1.98)"/><path d="M236 38.92 L218.64 60 L236 60Z" fill="#FFFFFF"/><path d="M236 38.92 L253.36 60 L236 60Z" fill="url(#neptune-sc-k1)"/><path d="M218.64 60 L236 88.52 L236 60Z" fill="url(#neptune-sc-k2)"/><path d="M253.36 60 L236 88.52 L236 60Z" fill="#2440B0"/><path d="M236 38.92 L236 88.52 M218.64 60 L253.36 60" stroke="#14121C" stroke-opacity=".45" stroke-width="0.74"/><path d="M236 38.92 L253.36 60 L236 88.52 L218.64 60Z" fill="none" stroke="#14121C" stroke-opacity=".5" stroke-width="0.74" stroke-linejoin="round"/><path d="M236 42.02 L222.36 60" stroke="#FFFFFF" stroke-opacity=".8" stroke-width="0.68" stroke-linecap="round"/></svg>
+<script>
+(function(){
+  var svgs = function(){ return Array.prototype.slice.call(document.querySelectorAll('svg')); };
+  var reduced = false;
+  function smil(){ svgs().forEach(function(s){ if (!s.pauseAnimations) return;
+    if (document.hidden || reduced) s.pauseAnimations(); else s.unpauseAnimations(); }); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); smil(); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced); smil();
+  });
+  // once the build-up has finished, drop its one-shot animations: held fades still made the big picture redraw
+  var art = document.getElementById('neptune-ov-art'), left = art.querySelectorAll(':scope > g[class]').length;
+  art.addEventListener('animationend', function(e){
+    if (e.target.parentNode === art && --left <= 0) document.body.classList.add('done'); });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

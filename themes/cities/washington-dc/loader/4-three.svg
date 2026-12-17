@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0.6;0 0" dur="1.6s" repeatCount="indefinite"/><g transform="scale(.375)"><g transform="translate(14 52) scale(2)"><path d="M0 0 Q-2 -12 8 -14 L12 -20 L14 -12 Q20 -8 18 0 Q10 6 0 0Z" fill="#D8302A"/><path d="M0 0 l-10 4 l2 -6Z" fill="#A8201A"/><path d="M16 -10 l6 2 l-6 2Z" fill="#F2A030"/><circle cx="12" cy="-10" r="1.4" fill="#000"/><path d="M12 -12 l4 2 v-4Z" fill="#14121C"/><path d="M6 1 v5 M10 1 v5" stroke="#3A2A20" stroke-width="1.4"/></g></g></g>
+</svg>

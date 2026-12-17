@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<polygon points="12.00,1.60 21.01,6.80 21.01,17.20 12.00,22.40 2.99,17.20 2.99,6.80" fill="#5A3E08" stroke="#2A1A00" stroke-width="1.6" stroke-linejoin="round"/>
+<g><polygon points="12.00,4.40 18.58,8.20 18.58,15.80 12.00,19.60 5.42,15.80 5.42,8.20" fill="#FFCF5C" stroke="#2A1A00" stroke-width=".8" stroke-linejoin="round"/><animateTransform attributeName="transform" type="scale" values="1;.78;1" dur="1.6s" repeatCount="indefinite" additive="sum"/><animateTransform attributeName="transform" type="translate" values="0 0;2.64 2.64;0 0" dur="1.6s" repeatCount="indefinite" additive="sum"/></g>
+<path d="M8.4 8.6 Q10.4 6.8 13.4 7" stroke="#FFF6D6" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".9"/>
+</svg>

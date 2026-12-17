@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <!-- Desktop boot splash, drawn over the theme accent. -->
+  <svg x="50" y="30" width="140" height="140" viewBox="0 0 96 96">
+<defs>
+<linearGradient id="greenhouse-ghost-sky" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#3A6633"/><stop offset=".6" stop-color="#1F3A1E"/><stop offset="1" stop-color="#172C16"/></linearGradient>
+<radialGradient id="greenhouse-ghost-sun" cx=".18" cy=".1" r=".7"><stop offset="0" stop-color="#E8C26A" stop-opacity=".38"/><stop offset="1" stop-color="#E8C26A" stop-opacity="0"/></radialGradient>
+<linearGradient id="greenhouse-ghost-pot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F0B48F"/><stop offset=".45" stop-color="#E39A6F"/><stop offset="1" stop-color="#B8683F"/></linearGradient>
+<linearGradient id="greenhouse-ghost-can" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#BFE0EF"/><stop offset=".5" stop-color="#8EC5E0"/><stop offset="1" stop-color="#5E93AE"/></linearGradient>
+<linearGradient id="greenhouse-ghost-straw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3D88F"/><stop offset="1" stop-color="#D9AE52"/></linearGradient>
+<radialGradient id="greenhouse-ghost-hl" cx=".22" cy=".12" r=".75"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".16"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+<clipPath id="greenhouse-ghost-clip"><rect x="4" y="4" width="88" height="88" rx="22"/></clipPath>
+</defs>
+<rect x="4" y="4" width="88" height="88" rx="22" fill="#1F3A1E"/>
+<g clip-path="url(#greenhouse-ghost-clip)">
+<rect x="4" y="4" width="88" height="88" fill="url(#greenhouse-ghost-sky)"/>
+<rect x="4" y="4" width="88" height="88" fill="url(#greenhouse-ghost-sun)"/>
+<g fill="none" stroke="#9CCB7A" stroke-opacity=".16" stroke-width="1.4">
+<path d="M4 34 Q48 18 92 34"/><path d="M26 4 V78 M48 4 V78 M70 4 V78"/><path d="M4 56 H92"/>
+</g>
+<rect x="0" y="77" width="96" height="20" fill="#151D14"/>
+<rect x="0" y="77" width="96" height="2.4" fill="#2C3A28"/>
+<path d="M0 84 H96" stroke="#2C3A28" stroke-width=".8"/>
+<g>
+<path d="M94 6 C84 12 80 18 82 26 C84 32 88 34 90 40" fill="none" stroke="#5F9A45" stroke-width="1.3" stroke-linecap="round"/>
+<g fill="#9CCB7A" stroke="#10160F" stroke-opacity=".35" stroke-width=".6">
+<path d="M86 10 c-5 -1 -8 2 -8 5 c4 1 7 -1 8 -5z"/>
+<path d="M81 20 c-5 0 -7 3 -6 6 c4 0 6 -3 6 -6z"/>
+<path d="M83 28 c4 -2 8 0 8 3 c-4 1 -7 0 -8 -3z"/>
+<path d="M88 37 c-4 0 -6 3 -5 6 c3 0 5 -3 5 -6z"/>
+</g>
+<circle cx="80" cy="16" r="1.6" fill="#D9A6E0"/>
+<animateTransform attributeName="transform" type="rotate" values="0 94 6;3 94 6;0 94 6" dur="7s" repeatCount="indefinite"/>
+</g>
+<path d="M77 77 L78.4 69 H88.6 L90 77Z" fill="url(#greenhouse-ghost-pot)" stroke="#10160F" stroke-opacity=".3" stroke-width=".6"/>
+<rect x="77" y="67.4" width="13" height="2.6" rx="1" fill="#E39A6F" stroke="#10160F" stroke-opacity=".3" stroke-width=".6"/>
+<g><path d="M83.5 67.5 V62" stroke="#5F9A45" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M83.5 63 c-1 -3 -4 -4 -5.4 -3 c1 3 3.4 3.6 5.4 3z M83.5 62.4 c1 -3 4 -4 5.4 -3 c-1 3 -3.4 3.6 -5.4 3z" fill="#9CCB7A"/>
+<animateTransform attributeName="transform" type="rotate" values="0 83.5 67.5;-4 83.5 67.5;0 83.5 67.5" dur="3s" repeatCount="indefinite"/></g>
+<g fill="#8EC5E0">
+<ellipse cx="83.6" cy="53" rx=".8" ry="1.2"><animate attributeName="cy" values="53;61;53" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="3s" repeatCount="indefinite"/></ellipse>
+<ellipse cx="81.4" cy="57" rx=".8" ry="1.2"><animate attributeName="cy" values="57;61;53;57" keyTimes="0;.33;.34;1" dur="3s" repeatCount="indefinite"/></ellipse>
+<ellipse cx="85.8" cy="55.5" rx=".7" ry="1.1"/>
+</g>
+</g>
+<g>
+<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.2;0 0" dur="4s" repeatCount="indefinite"/>
+<ellipse cx="45" cy="78.6" rx="16" ry="1.6" fill="#10160F" opacity=".35"/>
+<svg x="16.6" y="7" width="64" height="64" viewBox="150 195 710 710" overflow="visible">
+<path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#10160F" stroke-opacity=".18" stroke-width="10"/>
+<ellipse cx="470" cy="521" rx="25" ry="40.5" fill="#10160F"/>
+<ellipse cx="556.9" cy="521" rx="25.2" ry="40.5" fill="#10160F"/>
+<ellipse cx="420" cy="590" rx="26" ry="15" fill="#F08A7A" opacity=".35"/><ellipse cx="606" cy="590" rx="24" ry="14" fill="#F08A7A" opacity=".35"/>
+<g stroke="#7A5A1E" stroke-opacity=".55" stroke-width="10" stroke-linejoin="round">
+<path d="M196 436 C230 382 340 372 470 372 C600 372 720 386 742 428 C700 456 560 452 470 450 C360 452 240 460 196 436Z" fill="url(#greenhouse-ghost-straw)"/>
+<path d="M334 404 C326 300 370 238 468 236 C566 238 606 300 600 404 C520 420 420 420 334 404Z" fill="url(#greenhouse-ghost-straw)"/>
+</g>
+<path d="M336 376 C420 392 520 392 600 376 L600 404 C520 420 420 420 334 404Z" fill="#3F7A2C"/>
+<g fill="none" stroke="#B8893A" stroke-width="7" stroke-linecap="round" opacity=".7">
+<path d="M380 300 C420 286 520 286 560 300"/><path d="M356 342 C420 330 520 330 584 342"/>
+<path d="M260 424 C330 414 380 410 420 412"/><path d="M540 412 C600 412 660 416 700 426"/>
+</g>
+<path d="M400 268 C420 254 450 248 470 248" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" opacity=".55"/>
+<g transform="translate(372 392)"><g fill="#F08A7A" stroke="#10160F" stroke-opacity=".3" stroke-width="5"><circle cx="0" cy="-26" r="20"/><circle cx="25" cy="-8" r="20"/><circle cx="15" cy="21" r="20"/><circle cx="-15" cy="21" r="20"/><circle cx="-25" cy="-8" r="20"/></g><circle r="14" fill="#E8C26A"/></g>
+<path d="M412 410 c20 -30 56 -36 76 -26 c-18 26 -50 34 -76 26z" fill="#9CCB7A" stroke="#10160F" stroke-opacity=".3" stroke-width="5"/>
+</svg>
+<g transform="translate(-3 0)">
+<g stroke="#10160F" stroke-opacity=".45" stroke-width=".7" stroke-linejoin="round">
+<path d="M66.4 57.4 C66 51 73.4 51 73.2 57.4" fill="none" stroke="#5E93AE" stroke-opacity="1" stroke-width="1.6"/>
+<path d="M74.6 61.6 L83.6 53.2 L84.8 54.6 L75.8 64Z" fill="#8EC5E0"/>
+<path d="M82.6 51.6 L86.6 55.6 L85 57.2 L81 53.2Z" fill="#5E93AE"/>
+<path d="M64.4 57.6 H75.4 L76 68.6 C76 70 74.8 70.6 73.6 70.6 H66.2 C65 70.6 63.8 70 63.8 68.6Z" fill="url(#greenhouse-ghost-can)"/>
+<path d="M64 61 H75.6" fill="none" stroke="#5E93AE" stroke-opacity="1" stroke-width=".9"/>
+<ellipse cx="65" cy="57.4" rx="4.2" ry="2.6" fill="#FFFFFF" stroke="none" transform="rotate(-38 65 57.4)"/>
+</g>
+<path d="M66 63 V68.4" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" opacity=".6"/>
+</g>
+</g>
+<g clip-path="url(#greenhouse-ghost-clip)">
+<g>
+<path d="M16 64Q12 52 3 45 M18 64Q16 50 23 37 M19 64Q25 55 32 52 M16 64Q9 58 1 60" fill="none" stroke="#5F9A45" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M14.4 59.8q-1.7-3.1-4.8-1.4q1.7 3.1 4.8 1.4zM14.4 59.8q3.3-1.1 2.2-4.5q-3.3 1.1-2.2 4.5zM12.7 56.5q-1.8-2.6-4.4-0.9q1.8 2.6 4.4 0.9zM12.7 56.5q2.9-1.3 1.6-4.2q-2.9 1.3-1.6 4.2zM10.8 53.3q-1.7-2.1-3.9-0.4q1.7 2.1 3.9 0.4zM10.8 53.3q2.4-1.3 1.1-3.8q-2.4 1.3-1.1 3.8zM8.6 50.4q-1.7-1.7-3.3-0.0q1.7 1.7 3.3 0.0zM8.6 50.4q1.9-1.4 0.6-3.3q-1.9 1.4-0.6 3.3zM6.2 47.8q-1.5-1.3-2.8 0.3q1.5 1.3 2.8-0.3zM6.2 47.8q1.5-1.3 0.2-2.8q-1.5 1.3-0.2 2.8zM3.5 45.4q-1.3-0.9-2.2 0.4q1.3 0.9 2.2-0.4zM3.5 45.4q1.1-1.1-0.0-2.2q-1.1 1.1 0.0 2.2zM17.6 59.0q-0.4-3.5-3.9-3.1q0.4 3.5 3.9 3.1zM17.6 59.0q3.5 0.2 3.7-3.3q-3.5-0.2-3.7 3.3zM17.7 54.7q-0.0-3.1-3.2-3.1q0.0 3.1 3.2 3.1zM17.7 54.7q3.1 0.5 3.6-2.6q-3.1-0.5-3.6 2.6zM18.2 50.4q0.3-2.7-2.5-3.0q-0.3 2.7 2.5 3.0zM18.2 50.4q2.7 0.7 3.4-1.9q-2.7-0.7-3.4 1.9zM19.2 46.1q0.5-2.3-1.9-2.8q-0.5 2.3 1.9 2.8zM19.2 46.1q2.2 0.9 3.1-1.4q-2.2-0.9-3.1 1.4zM20.7 41.9q0.6-1.9-1.3-2.5q-0.6 1.9 1.3 2.5zM20.7 41.9q1.8 0.9 2.7-0.9q-1.8-0.9-2.7 0.9zM22.6 37.8q0.6-1.5-0.9-2.1q-0.6 1.5 0.9 2.1zM22.6 37.8q1.3 0.9 2.2-0.5q-1.3-0.9-2.2 0.5zM21.2 61.0q1.9-3.0-1.0-4.9q-1.9 3.0 1.0 4.9zM21.2 61.0q2.6 2.4 5.0-0.2q-2.6-2.4-5.0 0.2zM23.7 58.1q1.9-2.4-0.5-4.3q-1.9 2.4 0.5 4.3zM23.7 58.1q2.0 2.3 4.3 0.3q-2.0-2.3-4.3-0.3zM26.2 55.6q1.8-1.8-0.0-3.6q-1.8 1.8 0.0 3.6zM26.2 55.6q1.5 2.1 3.6 0.6q-1.5-2.1-3.6-0.6zM28.9 53.7q1.6-1.3 0.4-2.9q-1.6 1.3-0.4 2.9zM28.9 53.7q1.0 1.8 2.8 0.9q-1.0-1.8-2.8-0.9zM31.6 52.2q1.4-0.8 0.6-2.2q-1.4 0.8-0.6 2.2zM31.6 52.2q0.5 1.5 2.0 1.0q-0.5-1.5-2.0-1.0zM13.4 62.1q-3.1-1.6-4.8 1.5q3.1 1.6 4.8-1.5zM13.4 62.1q2.1-2.8-0.7-5.0q-2.1 2.8 0.7 5.0zM10.6 60.6q-2.9-0.9-3.8 2.0q2.9 0.9 3.8-2.0zM10.6 60.6q1.4-2.7-1.3-4.1q-1.4 2.7 1.3 4.1zM7.6 59.7q-2.6-0.2-2.8 2.3q2.6 0.2 2.8-2.3zM7.6 59.7q0.7-2.5-1.8-3.2q-0.7 2.5 1.8 3.2zM4.6 59.5q-2.1 0.2-1.8 2.3q2.1-0.2 1.8-2.3zM4.6 59.5q0.1-2.1-1.9-2.2q-0.1 2.1 1.9 2.2zM1.5 59.9q-1.5 0.5-1.0 2.0q1.5-0.5 1.0-2.0zM1.5 59.9q-0.2-1.6-1.8-1.4q0.2 1.6 1.8 1.4z" fill="#9CCB7A" stroke="#3F7A2C" stroke-width=".35"/>
+<animateTransform attributeName="transform" type="rotate" values="0 17 64;-2.5 17 64;0 17 64;2 17 64;0 17 64" dur="6s" repeatCount="indefinite"/>
+</g>
+<path d="M7.6 66.6 L10.4 84 H24.6 L27.4 66.6Z" fill="url(#greenhouse-ghost-pot)" stroke="#10160F" stroke-opacity=".35" stroke-width=".7" stroke-linejoin="round"/>
+<rect x="6" y="62.6" width="23" height="5" rx="1.6" fill="#E39A6F" stroke="#10160F" stroke-opacity=".35" stroke-width=".7"/>
+<path d="M8 64.2 H26" stroke="#F6C9A8" stroke-width=".9" stroke-linecap="round" opacity=".8"/>
+<path d="M12 70 L13.6 82" stroke="#F6C9A8" stroke-width="1.1" stroke-linecap="round" opacity=".55"/>
+</g>
+<rect x="4" y="4" width="88" height="88" rx="22" fill="url(#greenhouse-ghost-hl)"/>
+<rect x="4.75" y="4.75" width="86.5" height="86.5" rx="21.25" fill="none" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="1.5"/>
+</svg>
+  <rect x="30" y="184" width="180" height="34" rx="17" fill="#1F3A1E"/>
+  <text x="120" y="205" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" letter-spacing="2" fill="#FFFFFF">GREENHOUSE CREW</text>
+</svg>

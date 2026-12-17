@@ -1,0 +1,275 @@
+<!doctype html>
+<!-- airship idle-scene overlay.
+     Scene: airship. A canvas airship drifts above a sea of clouds at dusk: its propellers turn, small floating islands with trees and waterfalls pass slowly by, and paper lanterns rise from the cloud tops; the ghost stands on the gondola deck looking through a brass spyglass.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Builds up over ~40 s: the sky, stars and low sun first, then the cloud layers roll in, the airship glides in from the left, floating islands drift into view one by one, then paper lanterns start rising (gentle loops: propellers, drifting clouds, bobbing islands).
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (lighter veil, bright high-altitude noon sky, stars faded); reducedMotion -> body.reduced (one finished still frame).
+     Pauses all CSS and SMIL animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>airship idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+#airship-ov-veil{position:fixed;inset:0;background:rgba(12,12,22,.32);animation:airship-ov-veil 3s ease-out both}
+body.light #airship-ov-veil{background:rgba(40,50,90,.10)}
+@keyframes airship-ov-veil{from{opacity:0}to{opacity:1}}
+svg{position:fixed;display:block;overflow:hidden}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+:root{--airship-s:max(100vw / 384, (100vh - 44px) / 216)}
+.airship-ov-full{left:0;top:44px;width:100vw;height:calc(100vh - 44px)}
+.airship-ov-part{left:calc(50vw + (var(--x) - 192) * var(--airship-s));top:calc(100vh - (216 - var(--y)) * var(--airship-s));width:calc(var(--w) * var(--airship-s));height:calc(var(--h) * var(--airship-s))}
+.airship-ov-in{animation:airship-ov-in 3s ease-out var(--d,0s) both}
+@keyframes airship-ov-in{from{opacity:0}to{opacity:1}}
+.airship-ov-rise{animation:airship-ov-rise 4s cubic-bezier(.2,.8,.3,1) var(--d,0s) both}
+@keyframes airship-ov-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.airship-ov-pop{transform-box:fill-box;transform-origin:50% 100%;animation:airship-ov-pop 1.6s cubic-bezier(.3,1.4,.6,1) var(--d,0s) both}
+@keyframes airship-ov-pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+.airship-ov-drop{animation:airship-ov-drop 1.4s cubic-bezier(.3,1.3,.6,1) var(--d,0s) both}
+@keyframes airship-ov-drop{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:translateY(0)}}
+.airship-ov-fly{animation:airship-ov-fly 7s cubic-bezier(.2,.7,.3,1) var(--d,0s) both}
+@keyframes airship-ov-fly{from{opacity:0;transform:translate(var(--fx,-220px),var(--fy,0px))}to{opacity:1;transform:translate(0,0)}}
+.airship-ov-sink{animation:airship-ov-sink 34s cubic-bezier(.3,0,.5,1) var(--d,0s) both}
+@keyframes airship-ov-sink{from{opacity:0;transform:translateY(-34px)}8%{opacity:1}to{opacity:1;transform:translateY(0)}}
+.airship-ov-drift{animation:airship-ov-drift var(--t,40s) ease-in-out var(--k,0s) infinite alternate}
+@keyframes airship-ov-drift{from{transform:translateX(0)}to{transform:translateX(var(--dx,8px))}}
+.airship-ov-skyL{opacity:0}body.light .airship-ov-skyD{opacity:0}body.light .airship-ov-skyL{opacity:1}
+body.light .airship-ov-night{opacity:.18}
+body.light .airship-ov-full,body.light .airship-ov-part{opacity:.9}
+</style></head>
+<body>
+<div class="veil" id="airship-ov-veil"></div>
+<svg id="airship-ov-art" class="airship-ov-full" viewBox="0 0 384 216" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+    <linearGradient id="airship-ov-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14161C"/><stop offset=".3" stop-color="#2A2A48"/><stop offset=".55" stop-color="#5E4E80"/><stop offset=".75" stop-color="#F28B85"/><stop offset=".9" stop-color="#F2C46D"/></linearGradient>
+    <linearGradient id="airship-ov-can" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAD8BC"/><stop offset=".6" stop-color="#D0B898"/><stop offset="1" stop-color="#A8906E"/></linearGradient>
+    <radialGradient id="airship-ov-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE2A0" stop-opacity=".7"/><stop offset="1" stop-color="#FFE2A0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="airship-ov-lglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F2C46D" stop-opacity=".6"/><stop offset="1" stop-color="#F28B85" stop-opacity="0"/></radialGradient>
+    <linearGradient id="airship-ov-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDE6F4"/></linearGradient>
+  <linearGradient id="airship-ov-sky2D" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14161C" stop-opacity="0.00"/><stop offset="0.3" stop-color="#2A2A48" stop-opacity="0.37"/><stop offset="0.55" stop-color="#5E4E80" stop-opacity="0.75"/><stop offset="0.75" stop-color="#F28B85" stop-opacity="0.94"/><stop offset="0.9" stop-color="#F2C46D" stop-opacity="0.94"/></linearGradient><linearGradient id="airship-ov-sky2L" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9DFF2" stop-opacity="0.00"/><stop offset="0.3" stop-color="#DCE9F5" stop-opacity="0.37"/><stop offset="0.55" stop-color="#EAF0F8" stop-opacity="0.75"/><stop offset="0.75" stop-color="#F6E6E0" stop-opacity="0.94"/><stop offset="0.9" stop-color="#F7E2B8" stop-opacity="0.94"/></linearGradient></defs>
+<g class="airship-ov-in" style="--d:0.0s"><rect class="airship-ov-skyD" width="384" height="216" fill="url(#airship-ov-sky2D)"/><rect class="airship-ov-skyL" width="384" height="216" fill="url(#airship-ov-sky2L)"/></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="344.9" cy="4.5" r="0.68" fill="#E8ECF8" opacity="0.71"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="15.7" cy="21.2" r="0.77" fill="#E8ECF8" opacity="0.63"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="278.4" cy="8.8" r="0.49" fill="#E8ECF8" opacity="0.46"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="39.0" cy="16.3" r="0.75" fill="#E8ECF8" opacity="0.76"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="162.0" cy="4.9" r="0.51" fill="#E8ECF8" opacity="0.50"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="108.0" cy="45.3" r="0.47" fill="#E8ECF8" opacity="0.84"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="348.1" cy="6.3" r="0.71" fill="#E8ECF8" opacity="0.46"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="222.2" cy="50.1" r="0.47" fill="#E8ECF8" opacity="0.40"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="32.1" cy="30.2" r="0.36" fill="#E8ECF8" opacity="0.44"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="222.6" cy="9.7" r="0.72" fill="#E8ECF8" opacity="0.88"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="20.8" cy="31.1" r="0.71" fill="#E8ECF8" opacity="0.47"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="103.0" cy="55.7" r="0.95" fill="#E8ECF8" opacity="0.46"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="258.9" cy="33.1" r="0.81" fill="#E8ECF8" opacity="0.44"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="133.3" cy="48.4" r="0.70" fill="#E8ECF8" opacity="0.63"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="154.4" cy="55.2" r="0.69" fill="#E8ECF8" opacity="0.41"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="34.1" cy="35.3" r="0.41" fill="#E8ECF8" opacity="0.79"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="9.8" cy="43.7" r="0.83" fill="#E8ECF8" opacity="0.65"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="272.4" cy="13.9" r="0.79" fill="#E8ECF8" opacity="0.61"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="256.3" cy="9.6" r="0.86" fill="#E8ECF8" opacity="0.53"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="19.4" cy="54.6" r="0.45" fill="#E8ECF8" opacity="0.87"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="378.7" cy="34.0" r="0.36" fill="#E8ECF8" opacity="0.43"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="215.8" cy="7.7" r="0.40" fill="#E8ECF8" opacity="0.68"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="267.3" cy="3.7" r="0.62" fill="#E8ECF8" opacity="0.75"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="293.4" cy="21.4" r="0.88" fill="#E8ECF8" opacity="0.48"></circle></g></g>
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="203.1" cy="9.7" r="0.73" fill="#E8ECF8" opacity="0.44"></circle></g></g>
+<g class="airship-ov-in" style="--d:2.0s"><circle cx="300" cy="150" r="70" fill="url(#airship-ov-sun)"/></g>
+<g class="airship-ov-in" style="--d:2.0s"><circle cx="300" cy="150" r="16" fill="#FFE2A0"/></g>
+<g class="airship-ov-in" style="--d:3.0s"><g><g><g fill="#7A6490"><circle cx="-20" cy="147.9" r="20.5"/><circle cx="13" cy="152.3" r="14.6"/><circle cx="46" cy="150.5" r="16.5"/><circle cx="79" cy="151.6" r="19.9"/><circle cx="112" cy="147.7" r="12.3"/><circle cx="145" cy="152.9" r="16.3"/><circle cx="178" cy="152.3" r="12.0"/><circle cx="211" cy="150.1" r="19.2"/><circle cx="244" cy="148.6" r="21.5"/><circle cx="277" cy="153.3" r="12.3"/><circle cx="310" cy="147.2" r="17.4"/><circle cx="343" cy="153.6" r="15.8"/><circle cx="376" cy="148.5" r="16.2"/><circle cx="409" cy="147.2" r="14.2"/><rect x="-40" y="150" width="480" height="80"/></g><g fill="none" stroke="#F2C46D" stroke-width="1.4" stroke-linecap="round" opacity=".5"><path d="M-18 138.2 q8 -4 16 0" /><path d="M48 138.0 q8 -4 16 0" /><path d="M114 139.1 q8 -4 16 0" /><path d="M180 139.1 q8 -4 16 0" /><path d="M246 139.1 q8 -4 16 0" /><path d="M312 138.2 q8 -4 16 0" /><path d="M378 138.8 q8 -4 16 0" /></g></g></g></g>
+<g class="airship-ov-in" style="--d:4.0s"><g><g><g fill="#A68AA8"><circle cx="-20" cy="171.7" r="17.6"/><circle cx="8" cy="165.4" r="10.7"/><circle cx="36" cy="170.8" r="15.9"/><circle cx="64" cy="169.7" r="12.5"/><circle cx="92" cy="169.2" r="14.9"/><circle cx="120" cy="169.1" r="11.3"/><circle cx="148" cy="168.0" r="13.1"/><circle cx="176" cy="170.1" r="18.0"/><circle cx="204" cy="171.6" r="14.4"/><circle cx="232" cy="168.1" r="12.1"/><circle cx="260" cy="165.3" r="10.2"/><circle cx="288" cy="168.3" r="12.5"/><circle cx="316" cy="167.7" r="17.1"/><circle cx="344" cy="168.7" r="14.5"/><circle cx="372" cy="166.7" r="10.2"/><circle cx="400" cy="167.3" r="11.1"/><rect x="-40" y="168" width="480" height="80"/></g><g fill="none" stroke="#FFE2A0" stroke-width="1.4" stroke-linecap="round" opacity=".5"><path d="M-18 156.0 q8 -4 16 0" /><path d="M39 154.0 q8 -4 16 0" /><path d="M96 155.3 q8 -4 16 0" /><path d="M153 157.3 q8 -4 16 0" /><path d="M210 154.4 q8 -4 16 0" /><path d="M267 154.8 q8 -4 16 0" /><path d="M324 155.1 q8 -4 16 0" /><path d="M381 154.4 q8 -4 16 0" /></g></g></g></g>
+</svg>
+<svg id="airship-ov-a1" class="airship-ov-part" viewBox="175.9 19 3.9 3.9" style="--x:175.9;--y:19;--w:3.9;--h:3.9" aria-hidden="true">
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="177.8" cy="20.9" r="0.43" fill="#E8ECF8" opacity="0.83"><animate attributeName="opacity" values="1;.3;1" dur="3.0s" begin="1.0s" repeatCount="indefinite"/></circle></g></g>
+</svg>
+<svg id="airship-ov-a2" class="airship-ov-part" viewBox="192.2 49.5 4.4 4.5" style="--x:192.2;--y:49.5;--w:4.4;--h:4.5" aria-hidden="true">
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="194.4" cy="51.7" r="0.70" fill="#E8ECF8" opacity="0.79"><animate attributeName="opacity" values="1;.3;1" dur="4.5s" begin="1.5s" repeatCount="indefinite"/></circle></g></g>
+</svg>
+<svg id="airship-ov-a3" class="airship-ov-part" viewBox="335.6 1 4.2 4.2" style="--x:335.6;--y:1;--w:4.2;--h:4.2" aria-hidden="true">
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="337.7" cy="3.1" r="0.58" fill="#E8ECF8" opacity="0.65"><animate attributeName="opacity" values="1;.3;1" dur="3.1s" begin="0.8s" repeatCount="indefinite"/></circle></g></g>
+</svg>
+<svg id="airship-ov-a4" class="airship-ov-part" viewBox="188.6 49.5 4.2 4.2" style="--x:188.6;--y:49.5;--w:4.2;--h:4.2" aria-hidden="true">
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="190.7" cy="51.6" r="0.60" fill="#E8ECF8" opacity="0.60"><animate attributeName="opacity" values="1;.3;1" dur="5.6s" begin="0.2s" repeatCount="indefinite"/></circle></g></g>
+</svg>
+<svg id="airship-ov-a5" class="airship-ov-part" viewBox="268.9 51.3 4 4" style="--x:268.9;--y:51.3;--w:4;--h:4" aria-hidden="true">
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="270.9" cy="53.3" r="0.49" fill="#E8ECF8" opacity="0.71"><animate attributeName="opacity" values="1;.3;1" dur="3.2s" begin="0.7s" repeatCount="indefinite"/></circle></g></g>
+</svg>
+<svg id="airship-ov-a6" class="airship-ov-part" viewBox="304.9 16.3 4.3 4.3" style="--x:304.9;--y:16.3;--w:4.3;--h:4.3" aria-hidden="true">
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="307.0" cy="18.4" r="0.61" fill="#E8ECF8" opacity="0.51"><animate attributeName="opacity" values="1;.3;1" dur="4.8s" begin="0.6s" repeatCount="indefinite"/></circle></g></g>
+</svg>
+<svg id="airship-ov-a7" class="airship-ov-part" viewBox="86.6 51.9 4.2 4.2" style="--x:86.6;--y:51.9;--w:4.2;--h:4.2" aria-hidden="true">
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="88.7" cy="54.0" r="0.59" fill="#E8ECF8" opacity="0.59"><animate attributeName="opacity" values="1;.3;1" dur="6.4s" begin="0.7s" repeatCount="indefinite"/></circle></g></g>
+</svg>
+<svg id="airship-ov-a8" class="airship-ov-part" viewBox="77.9 19.6 4.5 4.5" style="--x:77.9;--y:19.6;--w:4.5;--h:4.5" aria-hidden="true">
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="80.1" cy="21.8" r="0.72" fill="#E8ECF8" opacity="0.88"><animate attributeName="opacity" values="1;.3;1" dur="4.4s" begin="0.3s" repeatCount="indefinite"/></circle></g></g>
+</svg>
+<svg id="airship-ov-a9" class="airship-ov-part" viewBox="272.3 40.8 4.8 4.8" style="--x:272.3;--y:40.8;--w:4.8;--h:4.8" aria-hidden="true">
+<g class="airship-ov-in" style="--d:1.0s"><g class="airship-ov-night"><circle cx="274.7" cy="43.2" r="0.88" fill="#E8ECF8" opacity="0.65"><animate attributeName="opacity" values="1;.3;1" dur="3.4s" begin="0.1s" repeatCount="indefinite"/></circle></g></g>
+</svg>
+<svg id="airship-ov-a10" class="airship-ov-part" viewBox="2.4 57.7 71.2 53.9" style="--x:2.4;--y:57.7;--w:71.2;--h:53.9" aria-hidden="true">
+<g class="airship-ov-in" style="--d:12.0s"><g class="airship-ov-drift" style="--t:40s;--dx:-16px"><g transform="translate(46 74) scale(0.9)"><g>
+    <path d="M-28 0 Q-24 14 -10 22 L-2 40 L4 24 Q20 16 28 0Z" fill="#5A4A50"/><path d="M-28 0 Q-14 8 0 4 Q14 10 28 0 Q20 10 6 12 Q-10 14 -28 0Z" fill="#7A6460"/>
+    <path d="M-12 10 L-6 30 M10 8 L6 22" stroke="#3E3238" stroke-width="1"/>
+    <ellipse cx="0" cy="0" rx="29" ry="5" fill="#6FAE6A"/><ellipse cx="-4" cy="-1" rx="20" ry="2.6" fill="#8FD08A" opacity=".6"/>
+    <path d="M16.4 -2 V-7.0" stroke="#6E4A2A" stroke-width="1.4"/><circle cx="16.4" cy="-8.2" r="5.3" fill="#5E9A6A"/><circle cx="15.2" cy="-10.0" r="2.1" fill="#FFFFFF" opacity=".18"/><path d="M-14.7 -2 V-5.3" stroke="#6E4A2A" stroke-width="1.4"/><circle cx="-14.7" cy="-6.2" r="4.0" fill="#5E9A6A"/><circle cx="-15.9" cy="-7.5" r="1.6" fill="#FFFFFF" opacity=".18"/><path d="M8.5 -2 V-6.2" stroke="#6E4A2A" stroke-width="1.4"/><circle cx="8.5" cy="-7.2" r="4.7" fill="#7FBF7A"/><circle cx="7.3" cy="-8.8" r="1.9" fill="#FFFFFF" opacity=".18"/>
+    <path d="M20 2 Q22 14 20 30" stroke="#8FD3F0" stroke-width="1.4" fill="none" opacity=".7"><animate attributeName="stroke-dashoffset" values="0;-8" dur="1s" repeatCount="indefinite"/></path>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="8s" repeatCount="indefinite"/></g></g></g></g>
+</svg>
+<svg id="airship-ov-a11" class="airship-ov-part" viewBox="304.2 51.4 55.6 42.2" style="--x:304.2;--y:51.4;--w:55.6;--h:42.2" aria-hidden="true">
+<g class="airship-ov-in" style="--d:15.0s"><g class="airship-ov-drift" style="--t:50s;--dx:-12px"><g transform="translate(338 64) scale(0.7)"><g>
+    <path d="M-28 0 Q-24 14 -10 22 L-2 40 L4 24 Q20 16 28 0Z" fill="#5A4A50"/><path d="M-28 0 Q-14 8 0 4 Q14 10 28 0 Q20 10 6 12 Q-10 14 -28 0Z" fill="#7A6460"/>
+    <path d="M-12 10 L-6 30 M10 8 L6 22" stroke="#3E3238" stroke-width="1"/>
+    <ellipse cx="0" cy="0" rx="29" ry="5" fill="#6FAE6A"/><ellipse cx="-4" cy="-1" rx="20" ry="2.6" fill="#8FD08A" opacity=".6"/>
+    <path d="M-13.2 -2 V-6.7" stroke="#6E4A2A" stroke-width="1.4"/><circle cx="-13.2" cy="-7.9" r="5.1" fill="#5E9A6A"/><circle cx="-14.4" cy="-9.6" r="2.0" fill="#FFFFFF" opacity=".18"/><path d="M-8.8 -2 V-5.7" stroke="#6E4A2A" stroke-width="1.4"/><circle cx="-8.8" cy="-6.6" r="4.3" fill="#7FBF7A"/><circle cx="-10.0" cy="-8.1" r="1.7" fill="#FFFFFF" opacity=".18"/><path d="M-1.0 -2 V-5.3" stroke="#6E4A2A" stroke-width="1.4"/><circle cx="-1.0" cy="-6.2" r="4.0" fill="#5E9A6A"/><circle cx="-2.2" cy="-7.6" r="1.6" fill="#FFFFFF" opacity=".18"/>
+    <path d="M20 2 Q22 14 20 30" stroke="#8FD3F0" stroke-width="1.4" fill="none" opacity=".7"><animate attributeName="stroke-dashoffset" values="0;-8" dur="1s" repeatCount="indefinite"/></path>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="7s" repeatCount="indefinite"/></g></g></g></g>
+</svg>
+<svg id="airship-ov-a12" class="airship-ov-part" viewBox="208.9 26.8 36.3 24.7" style="--x:208.9;--y:26.8;--w:36.3;--h:24.7" aria-hidden="true">
+<g class="airship-ov-in" style="--d:18.0s"><g class="airship-ov-drift" style="--t:44s;--dx:-10px"><g transform="translate(232 34) scale(0.4)"><g>
+    <path d="M-28 0 Q-24 14 -10 22 L-2 40 L4 24 Q20 16 28 0Z" fill="#5A4A50"/><path d="M-28 0 Q-14 8 0 4 Q14 10 28 0 Q20 10 6 12 Q-10 14 -28 0Z" fill="#7A6460"/>
+    <path d="M-12 10 L-6 30 M10 8 L6 22" stroke="#3E3238" stroke-width="1"/>
+    <ellipse cx="0" cy="0" rx="29" ry="5" fill="#6FAE6A"/><ellipse cx="-4" cy="-1" rx="20" ry="2.6" fill="#8FD08A" opacity=".6"/>
+    <path d="M-9.4 -2 V-5.8" stroke="#6E4A2A" stroke-width="1.4"/><circle cx="-9.4" cy="-6.8" r="4.4" fill="#7FBF7A"/><circle cx="-10.6" cy="-8.3" r="1.7" fill="#FFFFFF" opacity=".18"/><path d="M15.0 -2 V-5.6" stroke="#6E4A2A" stroke-width="1.4"/><circle cx="15.0" cy="-6.6" r="4.2" fill="#4E8A62"/><circle cx="13.8" cy="-8.0" r="1.7" fill="#FFFFFF" opacity=".18"/><path d="M-15.6 -2 V-4.2" stroke="#6E4A2A" stroke-width="1.4"/><circle cx="-15.6" cy="-4.9" r="3.2" fill="#7FBF7A"/><circle cx="-16.8" cy="-6.0" r="1.3" fill="#FFFFFF" opacity=".18"/>
+    <path d="M20 2 Q22 14 20 30" stroke="#8FD3F0" stroke-width="1.4" fill="none" opacity=".7"><animate attributeName="stroke-dashoffset" values="0;-8" dur="1s" repeatCount="indefinite"/></path>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="9s" repeatCount="indefinite"/></g></g></g></g>
+</svg>
+<svg id="airship-ov-a13" class="airship-ov-part airship-ov-fly" viewBox="73.9 48.4 184.1 101.5" style="--x:73.9;--y:48.4;--w:184.1;--h:101.5;--d:6.0s;--fx:calc(-160 * var(--airship-s));--fy:calc(8 * var(--airship-s))" aria-hidden="true">
+<g data-hoisted="1"><g><g transform="translate(172 92)"><g transform="translate(0 0) scale(1.15)">
+    <path d="M-62 -4 L-84 -26 L-74 -2 L-84 20Z" fill="#A8906E" stroke="#14161C" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M-66 -2 L-80 -34 L-58 -12Z" fill="#B07A5A" stroke="#14161C" stroke-width="1.1" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="0" rx="70" ry="24" fill="url(#airship-ov-can)" stroke="#14161C" stroke-width="1.4"/>
+    <g fill="none" stroke="#A8906E" stroke-width="1"><path d="M-46 -18 Q-52 0 -46 18"/><path d="M-24 -23 Q-28 0 -24 23"/><path d="M0 -24 V24"/><path d="M24 -23 Q28 0 24 23"/><path d="M46 -18 Q52 0 46 18"/></g>
+    <path d="M-66 -2 H68" stroke="#8A6A2E" stroke-width="1.2" opacity=".6"/>
+    <path d="M-50 -14 Q0 -26 50 -14" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-30 22 L-22 36 M30 22 L22 36 M0 24 V36 M-14 23 L-12 36 M14 23 L12 36" stroke="#6E5A44" stroke-width=".8"/>
+    <path d="M-30 36 H32 Q36 36 34 40 L30 46 H-28 L-34 40 Q-36 36 -30 36Z" fill="#C9A15A" stroke="#14161C" stroke-width="1.1"/>
+    <rect x="-24" y="38.6" width="6" height="4" rx="1" fill="#F2C46D"/><rect x="-14" y="38.6" width="6" height="4" rx="1" fill="#F2C46D"/><rect x="-4" y="38.6" width="6" height="4" rx="1" fill="#F2C46D"/><rect x="6" y="38.6" width="6" height="4" rx="1" fill="#F2C46D"/>
+    <path d="M-32 36 H34" stroke="#E8C77E" stroke-width="1.4"/>
+    <path d="M-34 32 V36 M-26 32 V36 M-18 32 V36 M-10 32 V36 M-2 32 V36 M6 32 V36" stroke="#8A6A2E" stroke-width=".8"/><path d="M-35 32 H8" stroke="#8A6A2E" stroke-width=".8"/>
+    <g transform="translate(-40 41)"><path d="M6 0 H0" stroke="#8A6A2E" stroke-width="1.4"/><ellipse cx="-1" cy="0" rx="1.6" ry="1.6" fill="#8A6A2E"/>
+      <g><ellipse cx="-1.5" cy="0" rx="1.4" ry="8" fill="#D0B898" opacity=".85"/><animate attributeName="ry" values="8;1.5;8" dur=".35s" repeatCount="indefinite"/></g></g>
+    <g transform="translate(-64 22)"><path d="M10 -14 L2 0" stroke="#8A6A2E" stroke-width="1.2"/><circle cx="2" cy="0" r="1.6" fill="#8A6A2E"/>
+      <g><ellipse cx="2" cy="0" rx="1.2" ry="7" fill="#D0B898" opacity=".8"/><animate attributeName="ry" values="7;1.2;7" dur=".3s" repeatCount="indefinite"/></g></g>
+  </g>
+    <g><g transform="translate(14.84 11.08) scale(0.034)"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#airship-ov-body)" stroke="#0A0B18" stroke-opacity=".25" stroke-width="9"/><ellipse cx="470" cy="521" rx="25" ry="40" fill="#0A0B18"/><ellipse cx="557" cy="521" rx="25" ry="40" fill="#0A0B18"/><circle cx="478" cy="506" r="8" fill="#FFFFFF"/><circle cx="565" cy="506" r="8" fill="#FFFFFF"/><ellipse cx="420" cy="578" rx="22" ry="12" fill="#FF8FB1" opacity=".45"/><ellipse cx="606" cy="576" rx="20" ry="11" fill="#FF8FB1" opacity=".45"/><g transform="rotate(-16 560 520)" stroke="#14161C" stroke-opacity=".45" stroke-width="8"><rect x="540" y="494" width="70" height="54" rx="10" fill="#8A6A2E"/><rect x="604" y="480" width="104" height="82" rx="10" fill="#C9A15A"/><rect x="700" y="462" width="96" height="118" rx="14" fill="#E8C77E"/><rect x="690" y="470" width="20" height="102" rx="6" fill="#8A6A2E"/><ellipse cx="796" cy="521" rx="14" ry="56" fill="#8FD3F0" opacity=".85"/><path d="M620 496 H700 M716 480 H786" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="10" stroke-linecap="round"/></g><path d="M610 706 Q664 690 690 746 Q664 784 618 760 Q596 734 610 706Z" fill="url(#airship-ov-body)" stroke="#0A0B18" stroke-opacity=".25" stroke-width="9" transform="translate(20 -150)"/></g><animateTransform attributeName="transform" type="translate" values="0 0;0 -1.4;0 0" dur="2.6s" repeatCount="indefinite" additive="sum"/></g>
+    <path d="M10 41 H44" stroke="#E8C77E" stroke-width="1.6"/><path d="M12 41 V35 M20 41 V35 M28 41 V35 M36 41 V35 M44 41 V35 M10 35 H44" stroke="#8A6A2E" stroke-width="1"/>
+  </g><animateTransform attributeName="transform" type="translate" values="0 0;4 -3;0 0" dur="8s" repeatCount="indefinite"/></g></g>
+</svg>
+<svg id="airship-ov-a14" class="airship-ov-part" viewBox="31.5 102.6 20 65.9" style="--x:31.5;--y:102.6;--w:20;--h:65.9" aria-hidden="true">
+<g class="airship-ov-in" style="--d:22.0s"><g transform="translate(40 150) scale(1)"><g><circle cx="0" cy="0" r="7" fill="url(#airship-ov-lglow)"/><path d="M-2.6 -3.6 H2.6 L3.2 3 Q0 4.4 -3.2 3Z" fill="#F2C46D" stroke="#B0603A" stroke-width=".5"/><path d="M-1.6 -3.6 V3.6 M1.6 -3.6 V3.6" stroke="#F28B85" stroke-width=".4" opacity=".7"/><animateTransform attributeName="transform" type="translate" values="0 10;3 -40" dur="9s" begin="-0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.75;1" dur="9s" begin="-0s" repeatCount="indefinite"/></g></g></g>
+</svg>
+<svg id="airship-ov-a15" class="airship-ov-part" viewBox="80.9 123.6 16.6 53.5" style="--x:80.9;--y:123.6;--w:16.6;--h:53.5" aria-hidden="true">
+<g class="airship-ov-in" style="--d:23.5s"><g transform="translate(88 162) scale(0.8)"><g><circle cx="0" cy="0" r="7" fill="url(#airship-ov-lglow)"/><path d="M-2.6 -3.6 H2.6 L3.2 3 Q0 4.4 -3.2 3Z" fill="#F2C46D" stroke="#B0603A" stroke-width=".5"/><path d="M-1.6 -3.6 V3.6 M1.6 -3.6 V3.6" stroke="#F28B85" stroke-width=".4" opacity=".7"/><animateTransform attributeName="transform" type="translate" values="0 10;3 -40" dur="11s" begin="-4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.75;1" dur="11s" begin="-4s" repeatCount="indefinite"/></g></g></g>
+</svg>
+<svg id="airship-ov-a16" class="airship-ov-part" viewBox="140.8 87.9 21.7 72.4" style="--x:140.8;--y:87.9;--w:21.7;--h:72.4" aria-hidden="true">
+<g class="airship-ov-in" style="--d:25.0s"><g transform="translate(150 140) scale(1.1)"><g><circle cx="0" cy="0" r="7" fill="url(#airship-ov-lglow)"/><path d="M-2.6 -3.6 H2.6 L3.2 3 Q0 4.4 -3.2 3Z" fill="#F2C46D" stroke="#B0603A" stroke-width=".5"/><path d="M-1.6 -3.6 V3.6 M1.6 -3.6 V3.6" stroke="#F28B85" stroke-width=".4" opacity=".7"/><animateTransform attributeName="transform" type="translate" values="0 10;3 -40" dur="10s" begin="-2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.75;1" dur="10s" begin="-2s" repeatCount="indefinite"/></g></g></g>
+</svg>
+<svg id="airship-ov-a17" class="airship-ov-part" viewBox="268.2 112.9 18.3 59.9" style="--x:268.2;--y:112.9;--w:18.3;--h:59.9" aria-hidden="true">
+<g class="airship-ov-in" style="--d:26.5s"><g transform="translate(276 156) scale(0.9)"><g><circle cx="0" cy="0" r="7" fill="url(#airship-ov-lglow)"/><path d="M-2.6 -3.6 H2.6 L3.2 3 Q0 4.4 -3.2 3Z" fill="#F2C46D" stroke="#B0603A" stroke-width=".5"/><path d="M-1.6 -3.6 V3.6 M1.6 -3.6 V3.6" stroke="#F28B85" stroke-width=".4" opacity=".7"/><animateTransform attributeName="transform" type="translate" values="0 10;3 -40" dur="12s" begin="-6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.75;1" dur="12s" begin="-6s" repeatCount="indefinite"/></g></g></g>
+</svg>
+<svg id="airship-ov-a18" class="airship-ov-part" viewBox="321.5 98.6 20 65.9" style="--x:321.5;--y:98.6;--w:20;--h:65.9" aria-hidden="true">
+<g class="airship-ov-in" style="--d:28.0s"><g transform="translate(330 146) scale(1)"><g><circle cx="0" cy="0" r="7" fill="url(#airship-ov-lglow)"/><path d="M-2.6 -3.6 H2.6 L3.2 3 Q0 4.4 -3.2 3Z" fill="#F2C46D" stroke="#B0603A" stroke-width=".5"/><path d="M-1.6 -3.6 V3.6 M1.6 -3.6 V3.6" stroke="#F28B85" stroke-width=".4" opacity=".7"/><animateTransform attributeName="transform" type="translate" values="0 10;3 -40" dur="9s" begin="-3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.75;1" dur="9s" begin="-3s" repeatCount="indefinite"/></g></g></g>
+</svg>
+<svg id="airship-ov-a19" class="airship-ov-part" viewBox="352.9 125.7 16.6 53.5" style="--x:352.9;--y:125.7;--w:16.6;--h:53.5" aria-hidden="true">
+<g class="airship-ov-in" style="--d:29.5s"><g transform="translate(360 164) scale(0.8)"><g><circle cx="0" cy="0" r="7" fill="url(#airship-ov-lglow)"/><path d="M-2.6 -3.6 H2.6 L3.2 3 Q0 4.4 -3.2 3Z" fill="#F2C46D" stroke="#B0603A" stroke-width=".5"/><path d="M-1.6 -3.6 V3.6 M1.6 -3.6 V3.6" stroke="#F28B85" stroke-width=".4" opacity=".7"/><animateTransform attributeName="transform" type="translate" values="0 10;3 -40" dur="10s" begin="-7s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.75;1" dur="10s" begin="-7s" repeatCount="indefinite"/></g></g></g>
+</svg>
+<svg id="airship-ov-a20" class="airship-ov-part" viewBox="53.6 76.3 14.9 47.2" style="--x:53.6;--y:76.3;--w:14.9;--h:47.2" aria-hidden="true">
+<g class="airship-ov-in" style="--d:31.0s"><g transform="translate(60 110) scale(0.7)"><g><circle cx="0" cy="0" r="7" fill="url(#airship-ov-lglow)"/><path d="M-2.6 -3.6 H2.6 L3.2 3 Q0 4.4 -3.2 3Z" fill="#F2C46D" stroke="#B0603A" stroke-width=".5"/><path d="M-1.6 -3.6 V3.6 M1.6 -3.6 V3.6" stroke="#F28B85" stroke-width=".4" opacity=".7"/><animateTransform attributeName="transform" type="translate" values="0 10;3 -40" dur="10s" begin="-5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.75;1" dur="10s" begin="-5s" repeatCount="indefinite"/></g></g></g>
+</svg>
+<svg id="airship-ov-a21" class="airship-ov-part" viewBox="293.6 62.2 14.9 47.2" style="--x:293.6;--y:62.2;--w:14.9;--h:47.2" aria-hidden="true">
+<g class="airship-ov-in" style="--d:32.5s"><g transform="translate(300 96) scale(0.7)"><g><circle cx="0" cy="0" r="7" fill="url(#airship-ov-lglow)"/><path d="M-2.6 -3.6 H2.6 L3.2 3 Q0 4.4 -3.2 3Z" fill="#F2C46D" stroke="#B0603A" stroke-width=".5"/><path d="M-1.6 -3.6 V3.6 M1.6 -3.6 V3.6" stroke="#F28B85" stroke-width=".4" opacity=".7"/><animateTransform attributeName="transform" type="translate" values="0 10;3 -40" dur="11s" begin="-8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.75;1" dur="11s" begin="-8s" repeatCount="indefinite"/></g></g></g>
+</svg>
+<svg id="airship-ov-a22" class="airship-ov-part" viewBox="232.9 81.8 16.6 53.4" style="--x:232.9;--y:81.8;--w:16.6;--h:53.4" aria-hidden="true">
+<g class="airship-ov-in" style="--d:34.0s"><g transform="translate(240 120) scale(0.8)"><g><circle cx="0" cy="0" r="7" fill="url(#airship-ov-lglow)"/><path d="M-2.6 -3.6 H2.6 L3.2 3 Q0 4.4 -3.2 3Z" fill="#F2C46D" stroke="#B0603A" stroke-width=".5"/><path d="M-1.6 -3.6 V3.6 M1.6 -3.6 V3.6" stroke="#F28B85" stroke-width=".4" opacity=".7"/><animateTransform attributeName="transform" type="translate" values="0 10;3 -40" dur="9s" begin="-1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.75;1" dur="9s" begin="-1s" repeatCount="indefinite"/></g></g></g>
+</svg>
+<svg id="airship-ov-s2" class="airship-ov-full" viewBox="0 0 384 216" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="airship-ov-in" style="--d:5.0s"><g><g><g fill="#D6C2D6"><circle cx="-20" cy="186.7" r="13.3"/><circle cx="5" cy="187.6" r="13.6"/><circle cx="30" cy="189.4" r="10.4"/><circle cx="55" cy="185.1" r="15.0"/><circle cx="80" cy="186.8" r="11.4"/><circle cx="105" cy="192.0" r="12.8"/><circle cx="130" cy="190.9" r="12.9"/><circle cx="155" cy="189.5" r="10.9"/><circle cx="180" cy="189.4" r="15.2"/><circle cx="205" cy="188.7" r="14.4"/><circle cx="230" cy="189.7" r="10.4"/><circle cx="255" cy="190.3" r="13.5"/><circle cx="280" cy="187.1" r="10.2"/><circle cx="305" cy="191.1" r="12.8"/><circle cx="330" cy="190.0" r="15.3"/><circle cx="355" cy="190.0" r="15.5"/><circle cx="380" cy="187.8" r="14.8"/><circle cx="405" cy="188.1" r="15.6"/><rect x="-40" y="188" width="480" height="80"/></g><g fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity=".5"><path d="M-18 174.5 q8 -4 16 0" /><path d="M32 177.6 q8 -4 16 0" /><path d="M82 177.5 q8 -4 16 0" /><path d="M132 177.1 q8 -4 16 0" /><path d="M182 174.1 q8 -4 16 0" /><path d="M232 176.3 q8 -4 16 0" /><path d="M282 175.5 q8 -4 16 0" /><path d="M332 176.8 q8 -4 16 0" /><path d="M382 176.0 q8 -4 16 0" /></g></g></g></g>
+<g class="airship-ov-in" style="--d:5.5s"><g><g><g fill="#EADDEA"><circle cx="-20" cy="202.7" r="8.6"/><circle cx="2" cy="203.8" r="8.9"/><circle cx="24" cy="201.5" r="10.4"/><circle cx="46" cy="207.4" r="12.8"/><circle cx="68" cy="206.4" r="9.3"/><circle cx="90" cy="204.8" r="9.7"/><circle cx="112" cy="202.2" r="8.6"/><circle cx="134" cy="202.5" r="13.6"/><circle cx="156" cy="206.8" r="12.8"/><circle cx="178" cy="206.6" r="9.2"/><circle cx="200" cy="203.2" r="11.8"/><circle cx="222" cy="206.1" r="13.1"/><circle cx="244" cy="207.2" r="8.5"/><circle cx="266" cy="205.2" r="12.0"/><circle cx="288" cy="204.5" r="9.1"/><circle cx="310" cy="204.3" r="8.5"/><circle cx="332" cy="207.5" r="13.2"/><circle cx="354" cy="204.8" r="9.8"/><circle cx="376" cy="207.4" r="11.4"/><circle cx="398" cy="207.2" r="13.1"/><rect x="-40" y="204" width="480" height="80"/></g><g fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity=".5"><path d="M-18 192.0 q8 -4 16 0" /><path d="M26 192.3 q8 -4 16 0" /><path d="M70 191.6 q8 -4 16 0" /><path d="M114 192.3 q8 -4 16 0" /><path d="M158 193.4 q8 -4 16 0" /><path d="M202 192.8 q8 -4 16 0" /><path d="M246 190.7 q8 -4 16 0" /><path d="M290 193.8 q8 -4 16 0" /><path d="M334 193.8 q8 -4 16 0" /><path d="M378 191.5 q8 -4 16 0" /></g></g></g></g>
+</svg>
+<script>
+(function(){
+  var svgs = function(){ return Array.prototype.slice.call(document.querySelectorAll('svg')); };
+  var reduced = false;
+  function smil(){ svgs().forEach(function(s){ if (!s.pauseAnimations) return;
+    if (document.hidden || reduced) s.pauseAnimations(); else s.unpauseAnimations(); }); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); smil(); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced); smil();
+  });
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

@@ -1,0 +1,213 @@
+<!doctype html>
+<!-- Retro Diner always-on scene (overlay, layer "behind": fullscreen transparent iframe under the chat, click-through).
+Scene: A small cherry neon EAT sign hums in the top-left corner over a booth window where the soda-jerk ghost pops up and waves now and then; a thin checker strip runs along the bottom edge.
+     The neon breathes very gently and flickers only rarely (about once every 47 s); the ghost visits about every 34 s.
+     The middle of the screen is left empty.
+     Listens for: postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode -> body.light (mint-and-cream palette); reducedMotion -> body.reduced (one still frame: neon on, ghost waving).
+     CSS animations only; all paused while the tab is hidden (visibilitychange). -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+html, body { margin:0; height:100%; background:transparent; overflow:hidden }
+body { pointer-events:none }
+svg { position:fixed; display:block; overflow:visible }
+#retro-diner-amb-sign { left:clamp(8px,1.4vw,24px); top:clamp(44px,8vh,72px); width:clamp(56px,7vw,112px); height:auto; opacity:.62 }
+body.light #retro-diner-amb-sign { opacity:.6 }
+#retro-diner-amb-strip { left:0; bottom:0; width:100%; height:9px; opacity:.3 }
+body.light #retro-diner-amb-strip { opacity:.22 }
+
+.board { fill:#1E2228; stroke:#30363E }
+body.light .board { fill:#FFFFFF; stroke:#B6CDC4 }
+.tube-off { stroke:#4A2A30 }
+body.light .tube-off { stroke:#E8C9CE }
+.tube-glow { stroke:#FF4F64 }
+body.light .tube-glow { stroke:#FF697B; opacity:.45 }
+.tube { stroke:#FF8A96 }
+body.light .tube { stroke:#C8203A }
+.halo-stop { stop-color:#FF4F64 }
+body.light .halo-stop { stop-color:#C8203A }
+.frame { stroke:#6A6E72; fill:#0B0D10 }
+body.light .frame { stroke:#97AAA4; fill:#DDE7E4 }
+.pane-hi { stroke:#F3F1EC }
+body.light .pane-hi { stroke:#FFFFFF }
+.booth { fill:#7E1020 }
+body.light .booth { fill:#C8203A }
+.booth-hi { stroke:#C8203A }
+body.light .booth-hi { stroke:#E85A6E }
+.gh-ink { fill:#121418 }
+body.light .gh-ink { fill:#1D2226 }
+.gh-line { stroke:#121418 }
+body.light .gh-line { stroke:#1D2226 }
+.chk-a { fill:#F3F1EC }
+.chk-b { fill:#121418 }
+body.light .chk-a { fill:#FFFFFF }
+body.light .chk-b { fill:#1D2226 }
+.rail { fill:#A9AFB6 }
+body.light .rail { fill:#56636A }
+
+.hum { animation:retro-diner-amb-hum 6s ease-in-out infinite }
+.flick { animation:retro-diner-amb-flick 47s linear -20s infinite }
+.halo { animation:retro-diner-amb-hum 6s ease-in-out infinite }
+.visit { animation:retro-diner-amb-visit 34s ease-in-out -5s infinite }
+.wave { transform-box:fill-box; transform-origin:50% 90%; animation:retro-diner-amb-wave 34s ease-in-out -5s infinite }
+.eyes { transform-box:fill-box; transform-origin:center; animation:retro-diner-amb-blink 34s linear -5s infinite }
+@keyframes retro-diner-amb-hum { 0%,100% { opacity:1 } 50% { opacity:.9 } }
+@keyframes retro-diner-amb-flick { 0%,60%,60.6%,61.4%,100% { opacity:1 } 60.3% { opacity:.4 } 61% { opacity:.6 } }
+@keyframes retro-diner-amb-visit {
+  0%,3% { transform:translateY(40px) } 9%,30% { transform:translateY(0) } 36%,100% { transform:translateY(40px) } }
+@keyframes retro-diner-amb-wave {
+  0%,10% { transform:rotate(0) } 12%,16%,20%,24% { transform:rotate(-28deg) } 14%,18%,22% { transform:rotate(14deg) } 26%,100% { transform:rotate(0) } }
+@keyframes retro-diner-amb-blink { 0%,19%,20.4%,100% { transform:scaleY(1) } 19.7% { transform:scaleY(.12) } }
+body.paused * { animation-play-state:paused !important }
+body.reduced * { animation:none !important }
+body.reduced .wave { transform:rotate(-20deg) }
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#retro-diner-amb-sign{translate:122px 0}
+</style>
+</head>
+<body>
+<svg id="retro-diner-amb-sign" viewBox="0 0 80 112" aria-hidden="true">
+<defs>
+<radialGradient id="retro-diner-amb-halo" cx=".5" cy=".5" r=".5"><stop class="halo-stop" offset=".1" stop-opacity=".32"/><stop class="halo-stop" offset="1" stop-opacity="0"/></radialGradient>
+<filter id="retro-diner-amb-blur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter>
+<clipPath id="retro-diner-amb-pane"><rect x="9" y="47" width="62" height="56" rx="6"/></clipPath>
+</defs>
+<!-- neon glow spilling down onto the window -->
+<g class="flick"><ellipse class="halo" cx="40" cy="40" rx="52" ry="44" fill="url(#retro-diner-amb-halo)"/></g>
+
+<!-- booth window -->
+<rect class="frame" x="7" y="45" width="66" height="60" rx="8" stroke-width="2.4"/>
+<g clip-path="url(#retro-diner-amb-pane)">
+  <rect x="9" y="47" width="62" height="56" fill="#FF4F64" opacity=".07"/>
+  <!-- ghost: soda-jerk paper cap + cherry bow tie -->
+  <g class="visit"><g transform="translate(12 40) scale(.062)" stroke-linejoin="round">
+    <path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" class="gh-line" stroke-width="30"/>
+    <g class="eyes"><g class="gh-ink"><ellipse cx="470" cy="521" rx="27" ry="42"/><ellipse cx="557" cy="521" rx="27" ry="42"/></g></g>
+    <ellipse cx="412" cy="580" rx="24" ry="13" fill="#FF8A80" opacity=".5"/><ellipse cx="612" cy="576" rx="22" ry="12" fill="#FF8A80" opacity=".5"/>
+    <path d="M470 640 L384 596 V686 Z M470 640 L556 596 V686 Z" fill="#C8203A" class="gh-line" stroke-width="28"/>
+    <g transform="rotate(-9 470 380)" class="gh-line" stroke-width="30"><path d="M306 420 L346 300 Q470 268 594 300 L634 420 Q470 396 306 420Z" fill="#F3F1EC"/><path d="M318 384 Q470 360 622 384 L634 420 Q470 396 306 420Z" fill="#C8203A"/></g>
+    <!-- waving hand -->
+    <g class="wave"><path d="M652 600 Q700 560 722 470" fill="none" class="gh-line" stroke-width="30" stroke-linecap="round"/><path d="M652 600 Q700 560 722 470" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/><ellipse cx="724" cy="452" rx="40" ry="46" fill="#FFFFFF" class="gh-line" stroke-width="26"/></g>
+  </g></g>
+  <!-- booth back in front of the ghost -->
+  <path class="booth" d="M9 90 Q9 84 15 84 H65 Q71 84 71 90 V103 H9Z"/>
+  <path class="booth-hi" d="M14 88 H66" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+  <path class="booth-hi" d="M27 86 V103 M40 86 V103 M53 86 V103" stroke-width=".7" fill="none" opacity=".7"/>
+  <path class="pane-hi" d="M14 54 L24 49 M14 62 L32 52" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".25"/>
+</g>
+
+<!-- neon EAT sign on its board -->
+<path d="M28 41 L26 47 M52 41 L54 47" stroke="#6A6E72" stroke-width="1.2"/>
+<rect class="board" x="6" y="8" width="68" height="33" rx="7" stroke-width="1.6"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g class="tube-off" stroke-width="3"><path d="M24 15 H14 V34 H24 M14 24.5 H21"/><path d="M28 34 L34 15 L40 34 M30.4 27 H37.6"/><path d="M44 15 H58 M51 15 V34"/><path d="M63 15 Q66 13 67 16 Q66 19 63.5 18"/></g>
+<g class="flick"><g class="hum">
+<g class="tube-glow" stroke-width="5.5" filter="url(#retro-diner-amb-blur)" opacity=".85"><path d="M24 15 H14 V34 H24 M14 24.5 H21"/><path d="M28 34 L34 15 L40 34 M30.4 27 H37.6"/><path d="M44 15 H58 M51 15 V34"/></g>
+<g class="tube" stroke-width="2.2"><path d="M24 15 H14 V34 H24 M14 24.5 H21"/><path d="M28 34 L34 15 L40 34 M30.4 27 H37.6"/><path d="M44 15 H58 M51 15 V34"/></g>
+<!-- little cherry -->
+<g transform="translate(64 30)"><path d="M0 -4 Q1 -11 5 -13 M5 -13 Q7 -8 6 -4" stroke="#6FE3C1" stroke-width="1.2"/><circle cx="0" cy="-1" r="3" stroke="#FF8A96" stroke-width="1.6"/><circle cx="6.4" cy="-1" r="2.6" stroke="#FF8A96" stroke-width="1.6"/></g>
+</g></g>
+</g>
+</svg>
+
+<svg id="retro-diner-amb-strip" aria-hidden="true">
+<defs><pattern id="retro-diner-amb-chk" x="0" y="1" width="8" height="8" patternUnits="userSpaceOnUse"><rect class="chk-a" width="8" height="8"/><path class="chk-b" d="M0 0h4v4H0zM4 4h4v4H4z"/></pattern></defs>
+<rect y="1" width="100%" height="8" fill="url(#retro-diner-amb-chk)"/>
+<rect class="rail" y="0" width="100%" height="1"/>
+</svg>
+
+<script>
+(() => {
+  let reduced = false;
+  function sync() {
+    document.body.classList.toggle('paused', document.hidden);
+    document.body.classList.toggle('reduced', reduced);
+  }
+  document.addEventListener('visibilitychange', sync);
+  addEventListener('message', e => {
+    const d = e.data || {};
+    if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion;
+    sync();
+  });
+  sync();
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

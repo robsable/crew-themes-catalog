@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<g fill="none" stroke="#9FD0E8" stroke-width="1" stroke-linecap="round"><path d="M1 9 h3 M0 12 h3"><animateTransform attributeName="transform" type="translate" values="1 0;-1 0" dur=".4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.2;1" dur=".4s" repeatCount="indefinite"/></path></g>
+<g><g stroke="#141517" stroke-width="1.2" stroke-linejoin="round"><path d="M3.4 17 H21 Q22.4 17 22.4 15.6 V13.6 Q22.4 12.4 21 12.2 L18 11.8 L15.6 8.4 Q15.2 7.8 14.4 7.8 H8.6 Q7.8 7.8 7.4 8.4 L5.4 11.6 L4 12 Q3 12.4 3 13.4 V16.6Z" fill="#FFC832"/>
+<rect x="9.6" y="5.4" width="3.8" height="2.4" rx=".6" fill="#FFF2C2"/></g>
+<path d="M8.2 9 H11 V11.4 H6.8Z M12.2 9 H14.6 L16.2 11.4 H12.2Z" fill="#9FD0E8"/><rect x="5" y="14" width="1" height="1" fill="#141517"/><rect x="7" y="13" width="1" height="1" fill="#141517"/><rect x="9" y="14" width="1" height="1" fill="#141517"/><rect x="11" y="13" width="1" height="1" fill="#141517"/><rect x="13" y="14" width="1" height="1" fill="#141517"/><rect x="15" y="13" width="1" height="1" fill="#141517"/><rect x="17" y="14" width="1" height="1" fill="#141517"/>
+<animateTransform attributeName="transform" type="translate" values="0 0;0 -.5;0 0" dur=".5s" repeatCount="indefinite"/></g>
+<g stroke="#141517" stroke-width="1.2"><circle cx="7.6" cy="17.4" r="2.4" fill="#3A3D46"/><circle cx="18" cy="17.4" r="2.4" fill="#3A3D46"/></g>
+<g stroke="#C9CED6" stroke-width=".7"><path d="M6.6 17.4 h2"><animateTransform attributeName="transform" type="rotate" values="0 7.6 17.4;360 7.6 17.4" dur=".6s" repeatCount="indefinite"/></path><path d="M17 17.4 h2"><animateTransform attributeName="transform" type="rotate" values="0 18 17.4;360 18 17.4" dur=".6s" repeatCount="indefinite"/></path></g>
+</svg>

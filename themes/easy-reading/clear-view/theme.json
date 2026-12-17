@@ -1,0 +1,51 @@
+{
+  "slug": "clear-view",
+  "name": "Clear View",
+  "emoji": "♿",
+  "level": 2,
+  "formatVersion": 1,
+  "version": "1.0.0",
+  "branding": {
+    "botName": "CLEAR CREW"
+  },
+  "codeTheme": {
+    "dark": "github-dark-high-contrast",
+    "light": "github-light-high-contrast"
+  },
+  "fonts": [
+    {
+      "family": "Atkinson Hyperlegible",
+      "file": "atkinson-hyperlegible-400.woff2",
+      "weight": 400,
+      "role": "sans"
+    },
+    {
+      "family": "Atkinson Hyperlegible",
+      "file": "atkinson-hyperlegible-700.woff2",
+      "weight": 700,
+      "role": "sans"
+    },
+    {
+      "family": "Atkinson Hyperlegible Mono",
+      "file": "atkinson-hyperlegible-mono-vf.woff2",
+      "weight": 400,
+      "role": "mono"
+    },
+    {
+      "family": "Atkinson Hyperlegible Mono",
+      "file": "atkinson-hyperlegible-mono-vf.woff2",
+      "weight": 600,
+      "role": "mono"
+    }
+  ],
+  "overlays": [
+    {
+      "id": "ambient",
+      "src": "overlays/ambient.html",
+      "position": "fullscreen",
+      "layer": "behind",
+      "animation": "none",
+      "trigger": "continuous"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "slug": "blueprint",
+  "name": "Blueprint",
+  "emoji": "📐",
+  "level": 2,
+  "formatVersion": 1,
+  "version": "1.0.0",
+  "branding": {
+    "botName": "BLUEPRINT CREW"
+  },
+  "codeTheme": {
+    "dark": "github-dark-dimmed",
+    "light": "github-light"
+  },
+  "fonts": [
+    {
+      "family": "Nunito",
+      "file": "nunito-vf.woff2",
+      "weight": 400,
+      "role": "sans"
+    },
+    {
+      "family": "Nunito",
+      "file": "nunito-vf.woff2",
+      "weight": 600,
+      "role": "sans"
+    },
+    {
+      "family": "Nunito",
+      "file": "nunito-vf.woff2",
+      "weight": 700,
+      "role": "sans"
+    },
+    {
+      "family": "Source Code Pro",
+      "file": "source-code-pro-vf.woff2",
+      "weight": 400,
+      "role": "mono"
+    },
+    {
+      "family": "Source Code Pro",
+      "file": "source-code-pro-vf.woff2",
+      "weight": 600,
+      "role": "mono"
+    }
+  ],
+  "overlays": [
+    {
+      "id": "grid",
+      "src": "overlays/grid.html",
+      "position": "fullscreen",
+      "layer": "behind",
+      "animation": "none",
+      "trigger": "continuous"
+    },
+    {
+      "id": "scene",
+      "src": "overlays/scene.html",
+      "position": "fullscreen",
+      "layer": "above",
+      "zIndex": 40,
+      "animation": "continuous",
+      "trigger": "idle-60s"
+    }
+  ]
+}

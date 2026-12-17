@@ -1,0 +1,152 @@
+<!doctype html>
+<!-- venus idle-scene overlay.
+     Scene: venus. Thick yellow-amber cloud decks roll in layer by layer under a sun lost in the haze; a gold balloon research probe drifts by with its solar wings and a blinking light; lightning glows softly inside a far cloud; the ghost floats above the near deck holding a weather balloon on a string.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Builds up over ~40 s: the amber sky, then the hazy sun and its long haze streaks; the far cloud deck rises, lightning starts to glow inside it; the mid deck rolls in, then wisps and a few sparks; the near deck rises; a band of cloud tufts starts to drift over the mid deck; the gold probe drifts in from the right and starts to bob, its light blinking; a second band of tufts drifts along the near deck; the ghost rises over the near deck with its weather balloon; three sparks start to glint (gentle loops: 2 cloud bands drifting, the probe's bob and blink, 1 lightning glow, 3 glints, transform and opacity only).
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (a pale golden morning sky, cream cloud decks, a brighter sun); reducedMotion -> body.reduced (one finished still frame).
+     Performance: the backdrop is one still <svg> that only fades in once; every loop is its own small <svg>, moved with transform and opacity only.
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>venus idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--s:max(calc(100vw / 384),calc((100vh - 44px) / 216))}
+#venus-ov-veil{position:fixed;inset:0;background:rgba(42,30,12,.4);animation:venus-ov-in 3s ease-out both}
+body.light #venus-ov-veil{background:rgba(255,248,230,.22)}
+svg{position:fixed;display:block;overflow:hidden}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+#venus-ov-art{left:0;top:44px;width:100vw;height:calc(100vh - 44px)}
+.venus-sc-lw{display:none}body.light .venus-sc-lw{display:inline}body.light .venus-sc-dk{display:none}
+.venus-ov-p{left:calc(50vw + (var(--x) - 192) * var(--s));top:calc(100vh - (216 - var(--y)) * var(--s));width:calc(var(--w) * var(--s));height:calc(var(--h) * var(--s));overflow:visible;will-change:transform,opacity}
+.venus-ov-in{animation:venus-ov-in 3s ease-out var(--d,0s) both}
+@keyframes venus-ov-in{from{opacity:0}to{opacity:1}}
+.venus-ov-rise{animation:venus-ov-rise 4s cubic-bezier(.2,.8,.3,1) var(--d,0s) both}
+@keyframes venus-ov-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.venus-ov-come{animation:venus-ov-come 9s cubic-bezier(.2,.7,.3,1) var(--d,0s) both}
+@keyframes venus-ov-come{from{opacity:0;transform:translateX(calc(var(--s) * 70))}25%{opacity:1}to{opacity:1;transform:translateX(0)}}
+/* loops, each in its own small svg */
+.venus-ov-drift{opacity:0;animation:venus-ov-drift 44s linear var(--k,0s) infinite}
+@keyframes venus-ov-drift{0%{opacity:0;transform:translateX(-6px)}20%{opacity:.8}80%{opacity:.8}100%{opacity:0;transform:translateX(18px)}}
+body.reduced .venus-ov-drift{opacity:.7}
+.venus-ov-bob{animation:venus-ov-bob 7s ease-in-out infinite}
+@keyframes venus-ov-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.2px)}}
+.venus-ov-blink{animation:venus-ov-blink 2.6s steps(1,end) infinite}
+@keyframes venus-ov-blink{0%{opacity:1}30%{opacity:.15}100%{opacity:.15}}
+body.reduced .venus-ov-blink{opacity:1}
+.venus-ov-flash{opacity:0;animation:venus-ov-flash 11s ease-in-out 2s infinite}
+@keyframes venus-ov-flash{0%,78%{opacity:0}82%{opacity:1}85%{opacity:.3}88%{opacity:.85}100%{opacity:0}}
+body.reduced .venus-ov-flash{opacity:.55}
+.venus-ov-tw{opacity:0;animation:venus-ov-tw var(--t,9s) ease-in-out calc(var(--d,0s) + var(--k,0s)) infinite}
+@keyframes venus-ov-tw{0%,60%,100%{opacity:0}74%{opacity:.9}86%{opacity:.15}}
+body.reduced .venus-ov-tw{opacity:.7}
+body.done #venus-ov-art *,body.done #venus-ov-veil{animation:none!important}
+</style></head>
+<body>
+<div class="veil" id="venus-ov-veil"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="venus-sc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A1E0C"/><stop offset="0.45" stop-color="#4A3414"/><stop offset="0.8" stop-color="#7A5420"/><stop offset="1" stop-color="#A8722A"/></linearGradient><linearGradient id="venus-sc-skyl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4D8"/><stop offset="0.5" stop-color="#FCE7B4"/><stop offset="1" stop-color="#F4CF84"/></linearGradient><radialGradient id="venus-sc-sun"><stop offset="0" stop-color="#FFF4C8" stop-opacity="0.75"/><stop offset="0.25" stop-color="#FFD25A" stop-opacity="0.3"/><stop offset="1" stop-color="#FFD25A" stop-opacity="0"/></radialGradient><radialGradient id="venus-sc-sunl"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="0.3" stop-color="#FFF0B8" stop-opacity="0.55"/><stop offset="1" stop-color="#FFE08A" stop-opacity="0"/></radialGradient><radialGradient id="venus-sc-haze" cx=".78" cy=".2" r=".7"><stop offset="0" stop-color="#FFD27A" stop-opacity="0.18"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient><linearGradient id="venus-sc-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9A6E2A"/><stop offset="1" stop-color="#5A3E14"/></linearGradient><linearGradient id="venus-sc-farl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBC67A"/><stop offset="1" stop-color="#D6A452"/></linearGradient><linearGradient id="venus-sc-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8A042"/><stop offset="0.5" stop-color="#A8722A"/><stop offset="1" stop-color="#7A5218"/></linearGradient><linearGradient id="venus-sc-midl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8DA92"/><stop offset="0.5" stop-color="#EBC06C"/><stop offset="1" stop-color="#D9A452"/></linearGradient><linearGradient id="venus-sc-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD87A"/><stop offset="0.35" stop-color="#E8B04A"/><stop offset="1" stop-color="#9A6824"/></linearGradient><linearGradient id="venus-sc-nearl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6D6"/><stop offset="0.35" stop-color="#FBE2A0"/><stop offset="1" stop-color="#EFC676"/></linearGradient><linearGradient id="venus-sc-low" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0A848"/><stop offset="1" stop-color="#8A5C1E"/></linearGradient><linearGradient id="venus-sc-lowl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEFC0"/><stop offset="1" stop-color="#F2CF86"/></linearGradient><radialGradient id="venus-sc-bolt"><stop offset="0" stop-color="#FFFBE0" stop-opacity="1"/><stop offset="0.4" stop-color="#FFE48A" stop-opacity="0.55"/><stop offset="1" stop-color="#FFD25A" stop-opacity="0"/></radialGradient><linearGradient id="venus-env" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1C4"/><stop offset="0.5" stop-color="#E8C46A"/><stop offset="1" stop-color="#A9822E"/></linearGradient></defs></svg>
+<svg id="venus-ov-art" viewBox="0 0 384 216" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="venus-ov-in" style="--d:0.0s"><rect width="384" height="216" fill="url(#venus-sc-sky)" class="venus-sc-dk"/><rect width="384" height="216" fill="url(#venus-sc-skyl)" class="venus-sc-lw"/></g>
+<g class="venus-ov-in" style="--d:1.0s"><circle cx="318" cy="34" r="78" fill="url(#venus-sc-sun)" class="venus-sc-dk"/><circle cx="318" cy="34" r="78" fill="url(#venus-sc-sunl)" class="venus-sc-lw"/><rect width="384" height="216" fill="url(#venus-sc-haze)"/><circle cx="318" cy="34" r="9" fill="#FFF1C4" opacity=".55" class="venus-sc-dk"/><circle cx="318" cy="34" r="9" fill="#FFFFFF" opacity=".85" class="venus-sc-lw"/><circle cx="318" cy="34" r="13" fill="#FFF1C4" opacity=".12"/></g>
+<g class="venus-ov-in" style="--d:3.0s"><path d="M70 26 q55.0 -3 110 0" fill="none" stroke="#FFE6A0" stroke-width="1.8" stroke-linecap="round" opacity="0.12"/><path d="M176 16 q48.0 -3 96 0" fill="none" stroke="#FFE6A0" stroke-width="1.3" stroke-linecap="round" opacity="0.1"/><path d="M232 56 q55.0 -3 110 0" fill="none" stroke="#FFE6A0" stroke-width="1.5" stroke-linecap="round" opacity="0.12"/><path d="M110 66 q35.0 -3 70 0" fill="none" stroke="#FFE6A0" stroke-width="1" stroke-linecap="round" opacity="0.09"/><path d="M40 90 q40.0 -3 80 0" fill="none" stroke="#FFE6A0" stroke-width="1" stroke-linecap="round" opacity="0.07"/></g>
+<g class="venus-ov-rise" style="--d:5.0s"><path d="M-20 128 q12.0 -9.0 24.0 1.4 q14.9 -6.3 29.8 0.7 q10.6 -9.9 21.1 0.0 q13.4 -7.2 26.9 -0.7 q9.1 -10.8 18.2 -1.4 q12.0 -8.1 24.0 1.4 q14.9 -5.4 29.8 0.7 q10.6 -9.0 21.1 0.0 q13.4 -6.3 26.9 -0.7 q9.1 -9.9 18.2 -1.4 q12.0 -7.2 24.0 1.4 q14.9 -10.8 29.8 0.7 q10.6 -8.1 21.1 0.0 q13.4 -5.4 26.9 -0.7 q9.1 -9.0 18.2 -1.4 q12.0 -6.3 24.0 1.4 q14.9 -9.9 29.8 0.7 q10.6 -7.2 21.1 0.0 V216 H-20Z" fill="url(#venus-sc-far)" opacity=".92" class="venus-sc-dk"/><path d="M-20 128 q12.0 -9.0 24.0 1.4 q14.9 -6.3 29.8 0.7 q10.6 -9.9 21.1 0.0 q13.4 -7.2 26.9 -0.7 q9.1 -10.8 18.2 -1.4 q12.0 -8.1 24.0 1.4 q14.9 -5.4 29.8 0.7 q10.6 -9.0 21.1 0.0 q13.4 -6.3 26.9 -0.7 q9.1 -9.9 18.2 -1.4 q12.0 -7.2 24.0 1.4 q14.9 -10.8 29.8 0.7 q10.6 -8.1 21.1 0.0 q13.4 -5.4 26.9 -0.7 q9.1 -9.0 18.2 -1.4 q12.0 -6.3 24.0 1.4 q14.9 -9.9 29.8 0.7 q10.6 -7.2 21.1 0.0 V216 H-20Z" fill="url(#venus-sc-farl)" opacity=".92" class="venus-sc-lw"/><path d="M-20 128 q12.0 -9.0 24.0 1.4 q14.9 -6.3 29.8 0.7 q10.6 -9.9 21.1 0.0 q13.4 -7.2 26.9 -0.7 q9.1 -10.8 18.2 -1.4 q12.0 -8.1 24.0 1.4 q14.9 -5.4 29.8 0.7 q10.6 -9.0 21.1 0.0 q13.4 -6.3 26.9 -0.7 q9.1 -9.9 18.2 -1.4 q12.0 -7.2 24.0 1.4 q14.9 -10.8 29.8 0.7 q10.6 -8.1 21.1 0.0 q13.4 -5.4 26.9 -0.7 q9.1 -9.0 18.2 -1.4 q12.0 -6.3 24.0 1.4 q14.9 -9.9 29.8 0.7 q10.6 -7.2 21.1 0.0" fill="none" stroke="#FFE6A0" stroke-width=".7" opacity=".35"/></g>
+<g class="venus-ov-rise" style="--d:10.0s"><path d="M-26 154 q22.3 -9.1 44.6 1.0 q15.8 -14.3 31.7 0.0 q20.2 -10.4 40.3 -1.0 q13.7 -15.6 27.4 -2.1 q18.0 -11.7 36.0 2.1 q22.3 -7.8 44.6 1.0 q15.8 -13.0 31.7 0.0 q20.2 -9.1 40.3 -1.0 q13.7 -14.3 27.4 -2.1 q18.0 -10.4 36.0 2.1 q22.3 -15.6 44.6 1.0 q15.8 -11.7 31.7 0.0 V216 H-26Z" fill="url(#venus-sc-mid)" class="venus-sc-dk"/><path d="M-26 154 q22.3 -9.1 44.6 1.0 q15.8 -14.3 31.7 0.0 q20.2 -10.4 40.3 -1.0 q13.7 -15.6 27.4 -2.1 q18.0 -11.7 36.0 2.1 q22.3 -7.8 44.6 1.0 q15.8 -13.0 31.7 0.0 q20.2 -9.1 40.3 -1.0 q13.7 -14.3 27.4 -2.1 q18.0 -10.4 36.0 2.1 q22.3 -15.6 44.6 1.0 q15.8 -11.7 31.7 0.0 V216 H-26Z" fill="url(#venus-sc-midl)" class="venus-sc-lw"/><path d="M-26 154 q22.3 -9.1 44.6 1.0 q15.8 -14.3 31.7 0.0 q20.2 -10.4 40.3 -1.0 q13.7 -15.6 27.4 -2.1 q18.0 -11.7 36.0 2.1 q22.3 -7.8 44.6 1.0 q15.8 -13.0 31.7 0.0 q20.2 -9.1 40.3 -1.0 q13.7 -14.3 27.4 -2.1 q18.0 -10.4 36.0 2.1 q22.3 -15.6 44.6 1.0 q15.8 -11.7 31.7 0.0" fill="none" stroke="#F2C66A" stroke-width="1" opacity=".55"/><path d="M-26 166 q10.6 -7.2 21.3 -1.0 q14.0 -5.4 28.0 1.0 q17.4 -3.6 34.7 0.5 q12.3 -6.0 24.6 0.0 q15.7 -4.2 31.4 -0.5 q10.6 -6.6 21.3 -1.0 q14.0 -4.8 28.0 1.0 q17.4 -7.2 34.7 0.5 q12.3 -5.4 24.6 0.0 q15.7 -3.6 31.4 -0.5 q10.6 -6.0 21.3 -1.0 q14.0 -4.2 28.0 1.0 q17.4 -6.6 34.7 0.5 q12.3 -4.8 24.6 0.0 q15.7 -7.2 31.4 -0.5 q10.6 -5.4 21.3 -1.0 V216 H-26Z" fill="#7A5218" opacity=".22"/></g>
+<g class="venus-ov-in" style="--d:14.0s"><ellipse cx="176" cy="140" rx="30" ry="2.2" fill="#FFE6A0" opacity=".2"/><ellipse cx="232" cy="108" rx="22" ry="2.2" fill="#FFE6A0" opacity=".2"/><ellipse cx="300" cy="152" rx="34" ry="2.2" fill="#FFE6A0" opacity=".2"/><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="#FFE48A" opacity=".7" transform="translate(186 30) scale(0.8)"/><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="#FFE48A" opacity=".7" transform="translate(226 70) scale(0.55)"/><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="#FFE48A" opacity=".7" transform="translate(366 46) scale(0.7)"/><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="#FFE48A" opacity=".7" transform="translate(150 84) scale(0.55)"/></g>
+<g class="venus-ov-rise" style="--d:16.0s"><path d="M-26 180 q26.9 -13.6 53.8 -1.4 q18.2 -20.4 36.5 -2.7 q24.0 -15.3 48.0 2.7 q29.8 -10.2 59.5 1.4 q21.1 -17.0 42.2 0.0 q26.9 -11.9 53.8 -1.4 q18.2 -18.7 36.5 -2.7 q24.0 -13.6 48.0 2.7 q29.8 -20.4 59.5 1.4 V216 H-26Z" fill="url(#venus-sc-near)" class="venus-sc-dk"/><path d="M-26 180 q26.9 -13.6 53.8 -1.4 q18.2 -20.4 36.5 -2.7 q24.0 -15.3 48.0 2.7 q29.8 -10.2 59.5 1.4 q21.1 -17.0 42.2 0.0 q26.9 -11.9 53.8 -1.4 q18.2 -18.7 36.5 -2.7 q24.0 -13.6 48.0 2.7 q29.8 -20.4 59.5 1.4 V216 H-26Z" fill="url(#venus-sc-nearl)" class="venus-sc-lw"/><path d="M-26 180 q26.9 -13.6 53.8 -1.4 q18.2 -20.4 36.5 -2.7 q24.0 -15.3 48.0 2.7 q29.8 -10.2 59.5 1.4 q21.1 -17.0 42.2 0.0 q26.9 -11.9 53.8 -1.4 q18.2 -18.7 36.5 -2.7 q24.0 -13.6 48.0 2.7 q29.8 -20.4 59.5 1.4" fill="none" stroke="#FFF0B8" stroke-width="1.3" opacity=".65"/><path d="M-26 200 q15.0 -7.2 30.0 1.3 q18.6 -4.8 37.2 0.6 q13.2 -8.0 26.4 0.0 q16.8 -5.6 33.6 -0.6 q11.4 -8.8 22.8 -1.3 q15.0 -6.4 30.0 1.3 q18.6 -9.6 37.2 0.6 q13.2 -7.2 26.4 0.0 q16.8 -4.8 33.6 -0.6 q11.4 -8.0 22.8 -1.3 q15.0 -5.6 30.0 1.3 q18.6 -8.8 37.2 0.6 q13.2 -6.4 26.4 0.0 q16.8 -9.6 33.6 -0.6 q11.4 -7.2 22.8 -1.3 V216 H-26Z" fill="url(#venus-sc-low)" opacity=".7" class="venus-sc-dk"/><path d="M-26 200 q15.0 -7.2 30.0 1.3 q18.6 -4.8 37.2 0.6 q13.2 -8.0 26.4 0.0 q16.8 -5.6 33.6 -0.6 q11.4 -8.8 22.8 -1.3 q15.0 -6.4 30.0 1.3 q18.6 -9.6 37.2 0.6 q13.2 -7.2 26.4 0.0 q16.8 -4.8 33.6 -0.6 q11.4 -8.0 22.8 -1.3 q15.0 -5.6 30.0 1.3 q18.6 -8.8 37.2 0.6 q13.2 -6.4 26.4 0.0 q16.8 -9.6 33.6 -0.6 q11.4 -7.2 22.8 -1.3 V216 H-26Z" fill="url(#venus-sc-lowl)" opacity=".8" class="venus-sc-lw"/><path d="M-26 200 q15.0 -7.2 30.0 1.3 q18.6 -4.8 37.2 0.6 q13.2 -8.0 26.4 0.0 q16.8 -5.6 33.6 -0.6 q11.4 -8.8 22.8 -1.3 q15.0 -6.4 30.0 1.3 q18.6 -9.6 37.2 0.6 q13.2 -7.2 26.4 0.0 q16.8 -4.8 33.6 -0.6 q11.4 -8.0 22.8 -1.3 q15.0 -5.6 30.0 1.3 q18.6 -8.8 37.2 0.6 q13.2 -6.4 26.4 0.0 q16.8 -9.6 33.6 -0.6 q11.4 -7.2 22.8 -1.3" fill="none" stroke="#FFF0B8" stroke-width=".8" opacity=".4"/></g>
+</svg>
+<svg class="venus-ov-p venus-ov-in" style="--x:300;--y:104;--w:72;--h:34;--d:9s" viewBox="300 104 72 34" aria-hidden="true"><g class="venus-ov-flash"><ellipse cx="336" cy="126" rx="34" ry="11" fill="url(#venus-sc-bolt)" opacity=".8"/><path d="M334 117 l-3.2 5.6 l3.8 .6 l-4.4 7" fill="none" stroke="#FFFBE0" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></g></svg>
+<svg class="venus-ov-p venus-ov-in" style="--x:160;--y:128;--w:200;--h:18;--d:20s" viewBox="160 128 200 18" aria-hidden="true"><g class="venus-ov-drift" style="--k:0s"><g class="venus-sc-dk" fill="#D9A046"><ellipse cx="171.9" cy="146" rx="5.4" ry="2.2"/><ellipse cx="179.6" cy="146.4" rx="5.9" ry="2.0"/><ellipse cx="175.6" cy="144.6" rx="4.3" ry="2.7"/><ellipse cx="174.7" cy="143.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g><g class="venus-sc-lw" fill="#F6D896"><ellipse cx="171.9" cy="146" rx="5.4" ry="2.2"/><ellipse cx="179.6" cy="146.4" rx="5.9" ry="2.0"/><ellipse cx="175.6" cy="144.6" rx="4.3" ry="2.7"/><ellipse cx="174.7" cy="143.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g></g><g class="venus-ov-drift" style="--k:-11s"><g class="venus-sc-dk" fill="#D9A046"><ellipse cx="223.9" cy="146" rx="5.4" ry="2.2"/><ellipse cx="231.6" cy="146.4" rx="5.9" ry="2.0"/><ellipse cx="227.6" cy="144.6" rx="4.3" ry="2.7"/><ellipse cx="226.7" cy="143.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g><g class="venus-sc-lw" fill="#F6D896"><ellipse cx="223.9" cy="146" rx="5.4" ry="2.2"/><ellipse cx="231.6" cy="146.4" rx="5.9" ry="2.0"/><ellipse cx="227.6" cy="144.6" rx="4.3" ry="2.7"/><ellipse cx="226.7" cy="143.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g></g><g class="venus-ov-drift" style="--k:-22s"><g class="venus-sc-dk" fill="#D9A046"><ellipse cx="268.9" cy="146" rx="5.4" ry="2.2"/><ellipse cx="276.6" cy="146.4" rx="5.9" ry="2.0"/><ellipse cx="272.6" cy="144.6" rx="4.3" ry="2.7"/><ellipse cx="271.6" cy="143.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g><g class="venus-sc-lw" fill="#F6D896"><ellipse cx="268.9" cy="146" rx="5.4" ry="2.2"/><ellipse cx="276.6" cy="146.4" rx="5.9" ry="2.0"/><ellipse cx="272.6" cy="144.6" rx="4.3" ry="2.7"/><ellipse cx="271.6" cy="143.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g></g><g class="venus-ov-drift" style="--k:-33s"><g class="venus-sc-dk" fill="#D9A046"><ellipse cx="313.9" cy="146" rx="5.4" ry="2.2"/><ellipse cx="321.6" cy="146.4" rx="5.9" ry="2.0"/><ellipse cx="317.6" cy="144.6" rx="4.3" ry="2.7"/><ellipse cx="316.6" cy="143.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g><g class="venus-sc-lw" fill="#F6D896"><ellipse cx="313.9" cy="146" rx="5.4" ry="2.2"/><ellipse cx="321.6" cy="146.4" rx="5.9" ry="2.0"/><ellipse cx="317.6" cy="144.6" rx="4.3" ry="2.7"/><ellipse cx="316.6" cy="143.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g></g></svg>
+<svg class="venus-ov-p venus-ov-come" style="--x:240;--y:36;--w:52;--h:62;--d:22s" viewBox="240 36 52 62" aria-hidden="true"><g class="venus-ov-bob"><g transform="translate(266 58) scale(0.34)"><ellipse cx="0" cy="0" rx="58" ry="46" fill="url(#venus-env)"/><path d="M-58 0 Q0 -14 58 0 M-40 -32 Q0 -42 40 -32 M-44 30 Q0 40 44 30" fill="none" stroke="#8C6A2A" stroke-width="2" opacity=".55"/><path d="M0 -46 V46" stroke="#8C6A2A" stroke-width="2" opacity=".45"/><ellipse cx="-20" cy="-20" rx="16" ry="10" fill="#FFFFFF" opacity=".45"/><path d="M-18 42 L-10 70 M18 42 L10 70 M0 46 V70" stroke="#5B4A30" stroke-width="2"/><rect x="-60" y="74" width="34" height="10" rx="2" fill="#2C4A7A" stroke="#9FC0E8" stroke-width="1.5"/><rect x="26" y="74" width="34" height="10" rx="2" fill="#2C4A7A" stroke="#9FC0E8" stroke-width="1.5"/><path d="M-49 74 v10 M-38 74 v10 M37 74 v10 M48 74 v10" stroke="#9FC0E8" stroke-width="1"/><rect x="-16" y="68" width="32" height="24" rx="5" fill="#E8E4DA" stroke="#5B4A30" stroke-width="2"/><circle cx="0" cy="80" r="5" fill="#2A1E0C"/><circle cx="0" cy="80" r="2" fill="#7FE0FF"/><path d="M8 92 V104" stroke="#5B4A30" stroke-width="2"/><g class="venus-ov-blink"><circle cx="8" cy="106" r="3" fill="#FF5A3D"/><circle cx="8" cy="106" r="7" fill="#FF5A3D" opacity=".3"/></g></g></g></svg>
+<svg class="venus-ov-p venus-ov-in" style="--x:150;--y:160;--w:220;--h:22;--d:26s" viewBox="150 160 220 22" aria-hidden="true"><g class="venus-ov-drift" style="--k:0s"><g class="venus-sc-dk" fill="#F2C462"><ellipse cx="161.9" cy="180" rx="5.4" ry="2.2"/><ellipse cx="169.6" cy="180.4" rx="5.9" ry="2.0"/><ellipse cx="165.6" cy="178.6" rx="4.3" ry="2.7"/><ellipse cx="164.7" cy="177.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g><g class="venus-sc-lw" fill="#FFF2CC"><ellipse cx="161.9" cy="180" rx="5.4" ry="2.2"/><ellipse cx="169.6" cy="180.4" rx="5.9" ry="2.0"/><ellipse cx="165.6" cy="178.6" rx="4.3" ry="2.7"/><ellipse cx="164.7" cy="177.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g></g><g class="venus-ov-drift" style="--k:-11s"><g class="venus-sc-dk" fill="#F2C462"><ellipse cx="211.9" cy="180" rx="5.4" ry="2.2"/><ellipse cx="219.6" cy="180.4" rx="5.9" ry="2.0"/><ellipse cx="215.6" cy="178.6" rx="4.3" ry="2.7"/><ellipse cx="214.7" cy="177.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g><g class="venus-sc-lw" fill="#FFF2CC"><ellipse cx="211.9" cy="180" rx="5.4" ry="2.2"/><ellipse cx="219.6" cy="180.4" rx="5.9" ry="2.0"/><ellipse cx="215.6" cy="178.6" rx="4.3" ry="2.7"/><ellipse cx="214.7" cy="177.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g></g><g class="venus-ov-drift" style="--k:-22s"><g class="venus-sc-dk" fill="#F2C462"><ellipse cx="254.9" cy="180" rx="5.4" ry="2.2"/><ellipse cx="262.6" cy="180.4" rx="5.9" ry="2.0"/><ellipse cx="258.6" cy="178.6" rx="4.3" ry="2.7"/><ellipse cx="257.6" cy="177.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g><g class="venus-sc-lw" fill="#FFF2CC"><ellipse cx="254.9" cy="180" rx="5.4" ry="2.2"/><ellipse cx="262.6" cy="180.4" rx="5.9" ry="2.0"/><ellipse cx="258.6" cy="178.6" rx="4.3" ry="2.7"/><ellipse cx="257.6" cy="177.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g></g><g class="venus-ov-drift" style="--k:-33s"><g class="venus-sc-dk" fill="#F2C462"><ellipse cx="297.9" cy="180" rx="5.4" ry="2.2"/><ellipse cx="305.6" cy="180.4" rx="5.9" ry="2.0"/><ellipse cx="301.6" cy="178.6" rx="4.3" ry="2.7"/><ellipse cx="300.6" cy="177.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g><g class="venus-sc-lw" fill="#FFF2CC"><ellipse cx="297.9" cy="180" rx="5.4" ry="2.2"/><ellipse cx="305.6" cy="180.4" rx="5.9" ry="2.0"/><ellipse cx="301.6" cy="178.6" rx="4.3" ry="2.7"/><ellipse cx="300.6" cy="177.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g></g><g class="venus-ov-drift" style="--k:-44s"><g class="venus-sc-dk" fill="#F2C462"><ellipse cx="340.9" cy="180" rx="5.4" ry="2.2"/><ellipse cx="348.6" cy="180.4" rx="5.9" ry="2.0"/><ellipse cx="344.6" cy="178.6" rx="4.3" ry="2.7"/><ellipse cx="343.6" cy="177.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g><g class="venus-sc-lw" fill="#FFF2CC"><ellipse cx="340.9" cy="180" rx="5.4" ry="2.2"/><ellipse cx="348.6" cy="180.4" rx="5.9" ry="2.0"/><ellipse cx="344.6" cy="178.6" rx="4.3" ry="2.7"/><ellipse cx="343.6" cy="177.3" rx="2.7" ry="0.9" fill="#FFF6DA" opacity=".5"/></g></g></svg>
+<svg class="venus-ov-p venus-ov-rise" style="--x:88;--y:92;--w:58;--h:76;--d:28s" viewBox="88 92 58 76" aria-hidden="true"><g transform="translate(92 119) scale(0.075) translate(-230 -330)"><ellipse cx="450" cy="900" rx="190" ry="26" fill="#000" opacity=".18"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#14121C" stroke-opacity=".38" stroke-width="16" stroke-linejoin="round"/><ellipse cx="469" cy="520" rx="25" ry="40" fill="#14121C"/><ellipse cx="556" cy="520" rx="25" ry="40" fill="#14121C"/><circle cx="420" cy="600" r="22" fill="#FF9AAE" opacity=".35"/><circle cx="600" cy="600" r="20" fill="#FF9AAE" opacity=".35"/><defs><radialGradient id="venus-wb" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F4ECDA"/><stop offset="1" stop-color="#C9B48A"/></radialGradient></defs><path d="M652 640 Q756 470 750 300" fill="none" stroke="#14121C" stroke-opacity=".55" stroke-width="8"/><g transform="translate(722 460) rotate(8)" stroke="#14121C" stroke-opacity=".45" stroke-width="7"><rect x="0" y="0" width="44" height="40" rx="6" fill="#FF8A3D"/><rect x="8" y="9" width="28" height="10" rx="3" fill="#FFE7A0"/></g><ellipse cx="760" cy="160" rx="135" ry="140" fill="url(#venus-wb)" stroke="#14121C" stroke-opacity=".38" stroke-width="10"/><path d="M740 300 l20 8 l20 -8" fill="#E9DCC0" stroke="#14121C" stroke-opacity=".38" stroke-width="7"/><ellipse cx="715" cy="106" rx="35" ry="47" fill="#FFFFFF" opacity=".75"/><ellipse cx="652" cy="640" rx="22" ry="18" fill="#FFFFFF" stroke="#14121C" stroke-opacity=".38" stroke-width="10"/></g></svg>
+<svg class="venus-ov-p venus-ov-tw" style="--x:202;--y:42;--w:8;--h:8;--d:32s;--t:9s;--k:0s" viewBox="202 42 8 8" aria-hidden="true"><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="#FFF4C8" transform="translate(206 46) scale(1.0)"/></svg><svg class="venus-ov-p venus-ov-tw" style="--x:344;--y:72;--w:8;--h:8;--d:32s;--t:11s;--k:3.5s" viewBox="344 72 8 8" aria-hidden="true"><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="#FFF4C8" transform="translate(348 76) scale(0.8)"/></svg><svg class="venus-ov-p venus-ov-tw" style="--x:166;--y:100;--w:8;--h:8;--d:32s;--t:13s;--k:6.1s" viewBox="166 100 8 8" aria-hidden="true"><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="#FFF4C8" transform="translate(170 104) scale(0.7)"/></svg>
+<script>
+(function(){
+  var reduced = false;
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced);
+  });
+  // once the build-up has finished, drop its one-shot animations: held fades still made the big picture redraw
+  var art = document.getElementById('venus-ov-art'), left = art.querySelectorAll(':scope > g[class]').length;
+  art.addEventListener('animationend', function(e){
+    if (e.target.parentNode === art && --left <= 0) document.body.classList.add('done'); });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

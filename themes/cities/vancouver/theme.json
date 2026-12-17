@@ -1,0 +1,72 @@
+{
+  "slug": "vancouver",
+  "name": "Vancouver",
+  "emoji": "⛰️",
+  "level": 2,
+  "formatVersion": 1,
+  "version": "1.0.1",
+  "branding": {
+    "botName": "VANCOUVER CREW"
+  },
+  "codeTheme": {
+    "dark": "everforest-dark",
+    "light": "everforest-light"
+  },
+  "fonts": [
+    {
+      "family": "Exo 2",
+      "file": "exo-2-vf.woff2",
+      "weight": 400,
+      "role": "sans"
+    },
+    {
+      "family": "Exo 2",
+      "file": "exo-2-vf.woff2",
+      "weight": 500,
+      "role": "sans"
+    },
+    {
+      "family": "Exo 2",
+      "file": "exo-2-vf.woff2",
+      "weight": 600,
+      "role": "sans"
+    },
+    {
+      "family": "Exo 2",
+      "file": "exo-2-vf.woff2",
+      "weight": 700,
+      "role": "sans"
+    },
+    {
+      "family": "Fira Code",
+      "file": "fira-code-vf.woff2",
+      "weight": 400,
+      "role": "mono"
+    },
+    {
+      "family": "Fira Code",
+      "file": "fira-code-vf.woff2",
+      "weight": 600,
+      "role": "mono"
+    }
+  ],
+  "overlays": [
+    {
+      "id": "ambient",
+      "src": "overlays/ambient.html",
+      "position": "fullscreen",
+      "layer": "behind",
+      "animation": "continuous",
+      "trigger": "continuous"
+    },
+    {
+      "id": "scene",
+      "src": "overlays/scene.html",
+      "position": "fullscreen",
+      "layer": "above",
+      "zIndex": 40,
+      "animation": "continuous",
+      "trigger": "idle-60s"
+    }
+  ]
+}

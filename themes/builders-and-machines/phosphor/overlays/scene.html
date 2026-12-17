@@ -1,0 +1,168 @@
+<!doctype html>
+<!-- phosphor idle-scene overlay.
+     Scene: CRT screensaver. A green-glow bezel and vignette fade in; the phosphor ghost appears and bounces around the
+     screen like an old screensaver (X and Y bounce independently), trailed by three fading outline ghosts on the same path;
+     a little flash fires each time it hits the top edge. Terminal lines type themselves out top-left and bottom-left
+     (~3-17 s), then a prompt appears with a blinking block cursor; a power LED glows bottom-right. Loops: bounce, trails,
+     blink, cursor, LED, glow hum. The scanlines are drawn by the pack's own styles, not here.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (paper-printout greens); reducedMotion -> body.reduced (one finished still frame:
+       ghost just off the top edge, trails behind it, flash shown).
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>phosphor idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+#phosphor-ov-veil{position:fixed;inset:0;background:rgba(0,0,0,.30);animation:phosphor-ov-fade 3s ease-out both}
+body.light #phosphor-ov-veil{background:rgba(0,0,0,.08)}
+@keyframes phosphor-ov-fade{from{opacity:0}to{opacity:1}}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+
+:root{--g:clamp(64px,11vh,150px);--m:2.2vh;--rx:calc(100vw - var(--g)*.81 - var(--m)*2);--ry:calc(100vh - var(--g) - var(--m)*2 - 14vh)}
+/* CRT bezel + corner vignette (the scanlines themselves come from the pack's styles) */
+#phosphor-ov-bezel{position:fixed;inset:0;border-radius:clamp(14px,2.6vh,30px);
+  box-shadow:inset 0 0 0 3px #163016,inset 0 0 0 5px rgba(57,255,106,.08),inset 0 0 14vh rgba(0,0,0,.55);animation:phosphor-ov-fade 4s ease-out .5s both}
+body.light #phosphor-ov-bezel{box-shadow:inset 0 0 0 3px #CFD9C4,inset 0 0 0 5px rgba(30,122,46,.10),inset 0 0 14vh rgba(31,58,31,.12)}
+
+/* terminal text: top-left block and the bottom-left prompt that types itself out */
+.phosphor-ov-ln{position:fixed;left:calc(var(--m) + 2vh);height:max(3px,.5vh);border-radius:1px;background:#39FF6A;transform-origin:0 50%;
+  animation:phosphor-ov-type var(--d,1.4s) steps(var(--st,12)) var(--del) both}
+@keyframes phosphor-ov-type{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+body.light .phosphor-ov-ln{background:#1E7A2E}
+#phosphor-ov-prompt{position:fixed;left:calc(var(--m) + 2vh);bottom:calc(var(--m) + 2.2vh);height:clamp(16px,2.6vh,34px);aspect-ratio:50/14;overflow:visible;
+  animation:phosphor-ov-fade .3s steps(1) 15s both}
+.phosphor-ov-cur{animation:phosphor-ov-cur 1.2s steps(1) 15.5s infinite}
+@keyframes phosphor-ov-cur{0%{opacity:1}50%{opacity:0}}
+.phosphor-ov-cmd{transform-box:fill-box;transform-origin:0 50%;animation:phosphor-ov-type 1.6s steps(5) 17s both}
+.phosphor-ov-pg{fill:#39FF6A} .phosphor-ov-pf{fill:#9CF59C} .phosphor-ov-ps{stroke:#9CF59C} .phosphor-ov-pss{stroke:#39FF6A}
+body.light .phosphor-ov-pg{fill:#1E7A2E} body.light .phosphor-ov-pf{fill:#2E5C2E} body.light .phosphor-ov-ps{stroke:#1E7A2E} body.light .phosphor-ov-pss{stroke:#1E7A2E}
+#phosphor-ov-led{position:fixed;right:calc(var(--m) + 2vh);bottom:calc(var(--m) + 2vh);width:clamp(14px,2vh,24px);height:clamp(14px,2vh,24px);border-radius:50%;
+  background:radial-gradient(circle,#39FF6A 0 22%,rgba(57,255,106,.35) 30%,rgba(57,255,106,0) 70%);animation:phosphor-ov-fade 1s ease-out 1s both,phosphor-ov-led 3.4s ease-in-out 2s infinite}
+@keyframes phosphor-ov-led{0%,100%{opacity:1}50%{opacity:.45}}
+body.light #phosphor-ov-led{background:radial-gradient(circle,#1E7A2E 0 22%,rgba(30,122,46,.3) 30%,rgba(30,122,46,0) 70%)}
+
+/* the bouncing screensaver ghost: X and Y bounce independently (linear, alternate), like an old CRT screensaver.
+   Trails are copies of the same path, running the same timeline a little later. */
+.phosphor-ov-bx{position:fixed;left:var(--m);top:var(--m);width:calc(var(--g)*.81);height:var(--g);
+  transform:translateX(calc(var(--rx)*.56 - var(--k)*var(--g)*.62));animation:phosphor-ov-bx 19s linear calc(var(--kd) - 6s) infinite alternate both}
+.phosphor-ov-by{width:100%;height:100%;transform:translateY(calc(var(--g)*.2 + var(--k)*var(--g)*.42));animation:phosphor-ov-by 11s linear var(--kd) infinite alternate both}
+@keyframes phosphor-ov-bx{from{transform:translateX(0)}to{transform:translateX(var(--rx))}}
+@keyframes phosphor-ov-by{from{transform:translateY(0)}to{transform:translateY(var(--ry))}}
+.phosphor-ov-by svg{display:block;width:100%;height:100%;overflow:visible}
+.phosphor-ov-in{animation:phosphor-ov-fade 2.5s ease-out var(--ki) both}
+.phosphor-ov-eye{transform-box:fill-box;transform-origin:center;animation:phosphor-ov-eye 5s ease-in-out 4s infinite}
+@keyframes phosphor-ov-eye{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.phosphor-ov-hum{animation:phosphor-ov-hum 2.6s ease-in-out infinite}
+@keyframes phosphor-ov-hum{0%,100%{opacity:1}50%{opacity:.8}}
+.phosphor-ov-body{fill:#9CF59C} .phosphor-ov-eyes{fill:#050A05} .phosphor-ov-rim{stroke:#E4FFE4} .phosphor-ov-tf{fill:#39FF6A} .phosphor-ov-ts{stroke:#39FF6A}
+body.light .phosphor-ov-body{fill:#C9F5CF} body.light .phosphor-ov-eyes{fill:#0F240F} body.light .phosphor-ov-rim{stroke:#1E7A2E}
+body.light .phosphor-ov-tf{fill:#1E7A2E} body.light .phosphor-ov-ts{stroke:#1E7A2E}
+/* the flash where the ghost hits the top edge: rides along in X, fires when the Y bounce is at the top */
+.phosphor-ov-spark{position:absolute;left:50%;top:calc(var(--m)*-1 + 1px);width:calc(var(--g)*.9);height:calc(var(--g)*.375);transform:translateX(-50%);overflow:visible;
+  animation:phosphor-ov-spark 22s ease-out infinite both}
+@keyframes phosphor-ov-spark{0%{opacity:1}7%,100%{opacity:0}}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#phosphor-ov-prompt{translate:106px 0}
+</style></head>
+<body>
+<div id="phosphor-ov-veil"></div>
+<div id="phosphor-ov-bezel"></div>
+<div class="phosphor-ov-ln" style="top:calc(var(--m) + 2.2vh);width:10.5vw;opacity:.18;--del:3s;--st:16"></div>
+<div class="phosphor-ov-ln" style="top:calc(var(--m) + 3.9vh);width:6.8vw;opacity:.18;--del:4.6s;--st:10"></div>
+<div class="phosphor-ov-ln" style="top:calc(var(--m) + 5.6vh);width:8.9vw;opacity:.18;--del:6s;--st:14"></div>
+<div class="phosphor-ov-ln" style="bottom:calc(var(--m) + 9.8vh);width:16.6vw;opacity:0.22;--del:8s;--st:23"></div>
+<div class="phosphor-ov-ln" style="bottom:calc(var(--m) + 8.1vh);width:24vw;opacity:0.3;--del:10.5s;--st:33"></div>
+<div class="phosphor-ov-ln" style="bottom:calc(var(--m) + 6.4vh);width:12.5vw;opacity:0.38;--del:13s;--st:17"></div>
+<svg id="phosphor-ov-prompt" viewBox="0 0 50 14" aria-hidden="true"><path d="M1 1.5 l6 4.5 l-6 4.5" fill="none" class="phosphor-ov-pss" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".3"/><path d="M1 1.5 l6 4.5 l-6 4.5" fill="none" class="phosphor-ov-ps" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="14" y="7.5" width="20" height="3" rx="1" class="phosphor-ov-pf phosphor-ov-cmd" opacity=".75"/><g class="phosphor-ov-cur"><rect x="36" y="-1.5" width="11" height="14" rx="1.5" class="phosphor-ov-pg" opacity=".25"/><rect x="38" y="0.5" width="7" height="10" rx="1" class="phosphor-ov-pf"/></g></svg>
+<div id="phosphor-ov-led"></div>
+<div class="phosphor-ov-bx" style="--k:3;--kd:3.9s"><div class="phosphor-ov-by"><div class="phosphor-ov-in" style="--ki:6.9s"><svg viewBox="200 260 520 640" aria-hidden="true"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" class="phosphor-ov-tf" opacity=".05"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="none" class="phosphor-ov-ts" stroke-width="16" stroke-dasharray="40 26" opacity=".2"/><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="none" class="phosphor-ov-ts" stroke-width="10" opacity=".2"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="none" class="phosphor-ov-ts" stroke-width="10" opacity=".2"/></svg></div></div></div>
+<div class="phosphor-ov-bx" style="--k:2;--kd:2.6s"><div class="phosphor-ov-by"><div class="phosphor-ov-in" style="--ki:5.6s"><svg viewBox="200 260 520 640" aria-hidden="true"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" class="phosphor-ov-tf" opacity=".08"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="none" class="phosphor-ov-ts" stroke-width="16" stroke-dasharray="40 26" opacity=".32"/><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="none" class="phosphor-ov-ts" stroke-width="10" opacity=".32"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="none" class="phosphor-ov-ts" stroke-width="10" opacity=".32"/></svg></div></div></div>
+<div class="phosphor-ov-bx" style="--k:1;--kd:1.3s"><div class="phosphor-ov-by"><div class="phosphor-ov-in" style="--ki:4.3s"><svg viewBox="200 260 520 640" aria-hidden="true"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" class="phosphor-ov-tf" opacity=".12"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="none" class="phosphor-ov-ts" stroke-width="16" stroke-dasharray="40 26" opacity=".5"/><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="none" class="phosphor-ov-ts" stroke-width="10" opacity=".5"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="none" class="phosphor-ov-ts" stroke-width="10" opacity=".5"/></svg></div></div></div>
+<div class="phosphor-ov-bx" style="--k:0;--kd:0s"><div class="phosphor-ov-in" style="--ki:2s"><svg class="phosphor-ov-spark" viewBox="-36 -2 72 30" aria-hidden="true"><rect x="-30" y="-1" width="60" height="5" rx="2.5" class="phosphor-ov-tf" opacity=".22"/><rect x="-22" y="0" width="44" height="2.4" rx="1.2" class="phosphor-ov-tf" opacity=".7"/><path d="M0 8 V16 M-15 7 L-9 13 M15 7 L9 13" fill="none" class="phosphor-ov-ps" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></svg></div><div class="phosphor-ov-by"><div class="phosphor-ov-in" style="--ki:2s"><svg viewBox="200 260 520 640" aria-hidden="true"><defs><radialGradient id="phosphor-ov-halo"><stop offset="0" stop-color="#39FF6A" stop-opacity=".42"/><stop offset=".55" stop-color="#39FF6A" stop-opacity=".14"/><stop offset="1" stop-color="#39FF6A" stop-opacity="0"/></radialGradient><pattern id="phosphor-ov-scan" width="40" height="34" patternUnits="userSpaceOnUse"><rect width="40" height="12" fill="#1E7A2E" opacity=".38"/></pattern></defs><ellipse cx="450" cy="590" rx="330" ry="390" fill="url(#phosphor-ov-halo)" class="phosphor-ov-hum"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" class="phosphor-ov-body"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#phosphor-ov-scan)"/><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" class="phosphor-ov-eyes phosphor-ov-eye"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" class="phosphor-ov-eyes phosphor-ov-eye"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="none" class="phosphor-ov-rim" stroke-width="10" opacity=".4"/></svg></div></div></div>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

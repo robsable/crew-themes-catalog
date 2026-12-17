@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -0.8;0 0" dur="1.6s" repeatCount="indefinite"/><g transform="scale(.375)"><defs><linearGradient id="arp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A3E5C"/><stop offset="1" stop-color="#F6B07E"/></linearGradient></defs><circle cx="32" cy="32" r="27" fill="url(#arp)"/><circle cx="22" cy="36" r="9" fill="#FFF0D6"/><path d="M5 50 L24 30 L32 38 L44 20 L59 50 Q32 62 5 50Z" fill="#332D31" stroke="#FF8A5C" stroke-width="1.6" stroke-linejoin="round"/><path d="M44 20 L39 28 L44 26 L48 30Z" fill="#FF8A5C" opacity=".8"/></g></g>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<path d="M12 2.5 L21.5 12 L12 21.5 L2.5 12Z" fill="#C23A28" stroke="#2B2B2B" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M12 12 V21.5 M7.3 16.8 L16.7 7.3" stroke="#9A2C1E" stroke-width=".7" stroke-dasharray="1.2 1.2"/>
+<g transform="translate(0 12)"><g><g transform="translate(0 -12)"><path d="M2.5 12 L12 2.5 L21.5 12Z" fill="#E8604C" stroke="#2B2B2B" stroke-width="1.1" stroke-linejoin="round"><animate attributeName="fill" values="#E8604C;#FFFFFF;#E8604C" keyTimes="0;.15;.65" calcMode="discrete" dur="2.4s" repeatCount="indefinite"/></path></g>
+<animateTransform attributeName="transform" type="scale" values="1 1;1 -1;1 -1;1 1;1 1" keyTimes="0;.3;.5;.8;1" dur="2.4s" repeatCount="indefinite"/></g></g>
+</svg>

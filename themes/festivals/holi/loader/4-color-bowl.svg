@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<g stroke="#241A30" stroke-width="1.1" stroke-linejoin="round">
+<path d="M5.6 12 Q6.6 6.4 9.4 6.4 Q11.2 8.6 11 12Z" fill="#FF5FA8"/>
+<path d="M10.4 12 Q11 4.6 14.2 4.8 Q16.4 8 15.8 12Z" fill="#FFD95C"/>
+<path d="M14.8 12 Q15.8 7.6 18.2 8 Q19.4 10 18.8 12Z" fill="#7FE0C4"/>
+<path d="M2.6 12 H21.4 Q20.6 19.6 12 20.2 Q3.4 19.6 2.6 12Z" fill="#E7843A"/></g>
+<path d="M4.4 14 Q12 15.4 19.6 14" fill="none" stroke="#FFD95C" stroke-width="1" stroke-dasharray="1.6 1.2"/>
+<path d="M6 16.4 Q8 18 10 18.4" fill="none" stroke="#FFF1D6" stroke-width=".9" stroke-linecap="round" opacity=".7"/>
+<g stroke="#241A30" stroke-width=".4"><circle cx="9.4" cy="3.6" r=".9" fill="#FF5FA8"><animate attributeName="cy" values="6;2;6" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1.6s" repeatCount="indefinite"/></circle>
+<circle cx="17.6" cy="5" r=".8" fill="#B79CFF"><animate attributeName="cy" values="7;3;7" dur="1.6s" begin=".5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1.6s" begin=".5s" repeatCount="indefinite"/></circle>
+<circle cx="13.2" cy="2.4" r=".8" fill="#7FE0C4"><animate attributeName="cy" values="4.6;1.6;4.6" dur="1.6s" begin="1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1.6s" begin="1s" repeatCount="indefinite"/></circle></g>
+</svg>

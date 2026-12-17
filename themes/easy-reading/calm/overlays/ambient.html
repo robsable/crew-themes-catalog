@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- calm always-on scene (overlay, layer "behind": fullscreen transparent iframe under the chat, click-through).
+Scene: A still picture with no movement: a small lilac stone cairn sits faintly in the bottom-right corner and a pale crescent moon (a soft day disc in light mode) rests at the top right; the middle stays empty.
+     Nothing moves, fades or changes over time, so the theme's "no motion" promise holds and it costs nothing to show.
+     Listens for: postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (deeper lilac stones, a pale disc for the moon); reducedMotion -> body.reduced (changes nothing: already still).
+     Pauses nothing on visibilitychange (there is nothing to pause; body.paused is set for consistency).
+     No timers, no animation, no network. Self-contained: inline SVG + CSS + JS. -->
+<html lang="en"><head><meta charset="utf-8"><title>calm ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--a:.42;--s1:#6A6478;--s2:#8A84A0;--s3:#A49EBA;--s4:#C3B8E6;--moon:#C9C4D6;--shadow:#000}
+body.light{--a:.62;--s1:#9A94AE;--s2:#AEA8C2;--s3:#C0B9D6;--s4:#CFC6EC;--moon:#D9D4E5;--shadow:#5C5868}
+svg{position:fixed;display:block}
+#calm-amb-cairn{right:clamp(14px,2vw,30px);bottom:clamp(14px,3vh,30px);width:clamp(46px,4.2vw,64px);height:auto;opacity:var(--a)}
+#calm-amb-moon{right:clamp(22px,3vw,44px);top:clamp(64px,10vh,96px);width:clamp(26px,2.4vw,36px);height:auto;opacity:var(--a)}
+.st1{fill:var(--s1)}.st2{fill:var(--s2)}.st3{fill:var(--s3)}.st4{fill:var(--s4)}.mn{fill:var(--moon)}.sh{fill:var(--shadow)}
+.day{display:none}body.light .day{display:inline}body.light .night{display:none}
+</style></head>
+<body>
+<svg id="calm-amb-cairn" viewBox="0 0 64 56" aria-hidden="true">
+<ellipse class="sh" cx="32" cy="51" rx="27" ry="3.5" opacity=".18"/>
+<ellipse class="st1" cx="32" cy="44" rx="26" ry="8.5"/>
+<ellipse class="st2" cx="32" cy="31" rx="19" ry="7"/>
+<ellipse class="st3" cx="32" cy="20" rx="12.5" ry="5.6"/>
+<ellipse class="st4" cx="32" cy="11" rx="7.5" ry="4.2"/>
+</svg>
+<svg id="calm-amb-moon" viewBox="0 0 36 36" aria-hidden="true">
+<path class="mn night" d="M22 3 a15 15 0 1 0 11 24 a12 12 0 1 1 -11 -24z"/>
+<g class="day"><circle class="mn" cx="18" cy="18" r="12"/><circle cx="18" cy="18" r="16" fill="none" stroke="var(--moon)" stroke-width="1.5" opacity=".5"/></g>
+</svg>
+<script>
+(function(){
+  // Nothing in this picture moves. The script only follows light/dark, Reduce motion and tab visibility.
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.addEventListener('visibilitychange', function(){ document.body.classList.toggle('paused', document.hidden); });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+</body></html>

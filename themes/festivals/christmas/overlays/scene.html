@@ -1,0 +1,235 @@
+<!doctype html>
+<!-- christmas idle-scene overlay.
+     Scene: christmas. A cozy room on a snowy night: a swag of string lights below the top bar switches on bulb by bulb and then twinkles slowly, snow drifts past the window, a little tabletop pine lights its ornaments and gets its star, a gingerbread house builds piece by piece on the table, a mug of cocoa steams beside a plate of cookies; the ghost in its striped knit scarf keeps warm beside the tree.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (lighter veil, cozy-morning window, lighter wood); reducedMotion -> body.reduced (one finished still frame).
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>christmas idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+.veil{position:fixed;inset:0;background:rgba(10,7,4,.34);animation:christmas-ov-veil 3s ease-out both}
+body.light .veil{background:rgba(36,24,15,.16)}
+@keyframes christmas-ov-veil{from{opacity:0}to{opacity:1}}
+svg{position:fixed;display:block;overflow:hidden}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+
+:root{--u:min(.25vh,2.1px)}
+.fade{animation:christmas-ov-fade 4s ease-out var(--fd,0s) both}
+@keyframes christmas-ov-fade{from{opacity:0}to{opacity:1}}
+.warm{position:fixed;inset:0;background:radial-gradient(ellipse 40% 45% at 12% 92%,rgba(242,196,109,.16),rgba(242,196,109,0)),radial-gradient(ellipse 34% 40% at 84% 94%,rgba(242,196,109,.13),rgba(242,196,109,0)),linear-gradient(to bottom,rgba(242,196,109,0) 42px,rgba(242,196,109,.07) 60px,rgba(242,196,109,0) 24%)}
+body.light .warm{background:radial-gradient(ellipse 40% 45% at 12% 92%,rgba(242,196,109,.20),rgba(242,196,109,0)),radial-gradient(ellipse 34% 40% at 84% 94%,rgba(242,196,109,.16),rgba(242,196,109,0)),linear-gradient(to bottom,rgba(242,196,109,0) 42px,rgba(242,196,109,.10) 60px,rgba(242,196,109,0) 24%)}
+#christmas-ov-wire{left:0;top:46px;width:100vw;height:84px;overflow:visible}
+.bl{position:fixed;display:block;width:clamp(40px,4.4vw,60px);height:clamp(43px,4.77vw,65px);margin:-15px 0 0 calc(clamp(40px,4.4vw,60px)/-2)}
+.bl svg{position:static;width:100%;height:100%;overflow:visible}
+.bl .dim{opacity:0;animation:christmas-ov-off 1.4s ease-out var(--on) both}
+@keyframes christmas-ov-off{from{opacity:.6}to{opacity:0}}
+.bl .lit{animation:christmas-ov-fade 1.4s ease-out var(--on) both}
+.bl .lit circle{animation:christmas-ov-twk var(--tw) ease-in-out var(--td) infinite}
+@keyframes christmas-ov-twk{0%,100%{opacity:1}50%{opacity:.4}}
+#christmas-ov-window{left:50%;bottom:calc(84*var(--u));height:calc(110*var(--u));aspect-ratio:156/110;transform:translateX(-50%)}
+.sn1{animation:christmas-ov-snow1 9s linear infinite}
+.sn2{animation:christmas-ov-snow2 7s linear infinite}
+@keyframes christmas-ov-snow1{from{transform:translate(0,-8px)}to{transform:translate(4px,22px)}}
+@keyframes christmas-ov-snow2{from{transform:translate(0,-6px)}to{transform:translate(-3px,18px)}}
+body.light .nt0{stop-color:#9CC2E8}body.light .nt1{stop-color:#CFE0EE}body.light .nt2{stop-color:#F2EADC}
+body.light .moon{fill:#FFF4DC}
+body.light .hill{fill:#B9C8D8}
+.strip{left:0;bottom:0;width:100vw;height:calc(40*var(--u))}
+body.light .tb0{stop-color:#8A6A4A}body.light .tb1{stop-color:#5E4630}body.light .tbe{fill:#A07E58}
+#christmas-ov-left{left:0;bottom:0;height:calc(146*var(--u));aspect-ratio:150/146}
+#christmas-ov-house{left:50%;bottom:0;height:calc(100*var(--u));aspect-ratio:70/100;transform:translateX(-50%)}
+#christmas-ov-right{right:0;bottom:0;height:calc(100*var(--u));aspect-ratio:104/100}
+.pc{animation:christmas-ov-drop 1.6s cubic-bezier(.3,1.4,.6,1) var(--pd) both}
+@keyframes christmas-ov-drop{0%{opacity:0;transform:translateY(-10px)}60%{opacity:1}100%{opacity:1;transform:translateY(0)}}
+.orn{animation:christmas-ov-fade 2s ease-out var(--od) both}
+.otw{animation:christmas-ov-otw var(--ot) ease-in-out infinite}
+@keyframes christmas-ov-otw{0%,100%{opacity:1}50%{opacity:.4}}
+.star{transform-box:fill-box;transform-origin:50% 50%;animation:christmas-ov-star 2.4s cubic-bezier(.3,1.5,.6,1) 44s both}
+@keyframes christmas-ov-star{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.starg{transform-box:fill-box;transform-origin:50% 50%;animation:christmas-ov-pulse 4s ease-in-out 47s infinite}
+@keyframes christmas-ov-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.92)}}
+.ghost{animation:christmas-ov-fade 3s ease-out 3s both}
+.bob{animation:christmas-ov-bob 4s ease-in-out infinite}
+@keyframes christmas-ov-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.tail{transform-origin:560px 640px;animation:christmas-ov-tail 3.6s ease-in-out infinite}
+@keyframes christmas-ov-tail{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
+.steamwrap{animation:christmas-ov-fade 3s ease-out 6s both}
+.steam{animation:christmas-ov-steam 3s ease-in-out infinite}
+@keyframes christmas-ov-steam{0%{opacity:0;transform:translateY(2px)}50%{opacity:1}100%{opacity:0;transform:translateY(-5px)}}
+</style></head>
+<body>
+<div class="veil" id="christmas-ov-veil"></div>
+<div class="warm fade" id="christmas-ov-warm"></div>
+<svg width="0" height="0" style="position:fixed" aria-hidden="true"><defs>
+ <radialGradient id="christmas-ov-glow" cx=".5" cy=".5" r=".5"><stop offset=".15" stop-color="#F2C46D" stop-opacity=".45"/><stop offset="1" stop-color="#F2C46D" stop-opacity="0"/></radialGradient>
+ <linearGradient id="christmas-ov-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4ECF6"/></linearGradient>
+ <linearGradient id="christmas-ov-rim" x1="0" y1="0" x2="1" y2="0"><stop offset=".62" stop-color="#F2C46D" stop-opacity="0"/><stop offset="1" stop-color="#F2C46D" stop-opacity=".35"/></linearGradient>
+ <linearGradient id="christmas-ov-knit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0485A"/><stop offset="1" stop-color="#B02E44"/></linearGradient>
+ <linearGradient id="christmas-ov-pine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FB07A"/><stop offset="1" stop-color="#1F5A39"/></linearGradient>
+ <linearGradient id="christmas-ov-ginger" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D08A4A"/><stop offset="1" stop-color="#A8632E"/></linearGradient>
+ <clipPath id="christmas-ov-band"><path d="M264 596 Q460 652 656 590 L654 646 Q460 708 260 652 Z"/></clipPath>
+ <clipPath id="christmas-ov-tail"><path d="M520 650 Q550 642 586 632 L614 772 Q582 784 548 790 Z"/></clipPath>
+ <symbol id="christmas-ov-b" viewBox="-12 -4 24 26" overflow="visible"><rect x="-1.8" y="0" width="3.6" height="3" rx=".7" fill="#9A8A70" stroke="#1A120C" stroke-width=".7"/><path d="M-2.2 3 C-4 5 -3.2 8.4 0 11.8 C3.2 8.4 4 5 2.2 3Z" fill="currentColor" stroke="#1A120C" stroke-width=".8"/><path d="M-1.2 4.8 Q-1.8 7 -.6 8.8" fill="none" stroke="#FFFFFF" stroke-width=".8" stroke-linecap="round" opacity=".6"/></symbol>
+ <symbol id="christmas-ov-bd" viewBox="-12 -4 24 26" overflow="visible"><path d="M-2.2 3 C-4 5 -3.2 8.4 0 11.8 C3.2 8.4 4 5 2.2 3Z" fill="#1A120C"/></symbol>
+</defs></svg>
+<svg id="christmas-ov-window" class="fade" style="--fd:1s" viewBox="140 18 156 110" aria-hidden="true"><defs><linearGradient id="christmas-ov-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="nt0" stop-color="#0C1220"/><stop offset=".7" class="nt1" stop-color="#1A2638"/><stop offset="1" class="nt2" stop-color="#2C3A52"/></linearGradient><clipPath id="christmas-ov-win"><rect x="152" y="30" width="132" height="92" rx="4"/></clipPath></defs>
+ <g clip-path="url(#christmas-ov-win)"><rect x="152" y="30" width="132" height="92" fill="url(#christmas-ov-night)"/>
+  <circle class="moon" cx="256" cy="52" r="9" fill="#F5ECDF" opacity=".85"/><circle cx="256" cy="52" r="16" fill="#F5ECDF" opacity=".08"/>
+  <path class="hill" d="M152 108 Q180 96 210 104 T284 100 V122 H152Z" fill="#3A4A64"/>
+  <path d="M152 114 Q196 106 236 112 T284 110 V122 H152Z" fill="#E8EEF5" opacity=".9"/>
+  <g fill="#F5ECDF">
+   <g class="sn1" opacity=".85"><circle cx="164" cy="40" r="1.2"/><circle cx="186" cy="62" r="1"/><circle cx="210" cy="44" r="1.3"/><circle cx="232" cy="78" r="1"/><circle cx="276" cy="80" r="1.2"/><circle cx="172" cy="90" r="1"/><circle cx="222" cy="96" r=".9"/><circle cx="198" cy="20" r="1.1"/><circle cx="250" cy="22" r="1"/><circle cx="168" cy="18" r="1"/><circle cx="262" cy="56" r="1.1"/></g>
+   <g class="sn2" opacity=".5"><circle cx="178" cy="48" r=".8"/><circle cx="242" cy="64" r=".8"/><circle cx="268" cy="96" r=".7"/><circle cx="200" cy="80" r=".7"/><circle cx="160" cy="70" r=".7"/><circle cx="226" cy="12" r=".8"/><circle cx="254" cy="36" r=".7"/><circle cx="190" cy="30" r=".7"/></g>
+  </g></g>
+ <rect x="152" y="30" width="132" height="92" rx="4" fill="none" stroke="#3A2E22" stroke-width="6"/>
+ <path d="M218 30 V122 M152 76 H284" stroke="#3A2E22" stroke-width="4"/>
+ <rect x="146" y="120" width="144" height="6" rx="2" fill="#4A3826" stroke="#1A120C" stroke-opacity=".5" stroke-width="1"/>
+</svg>
+<svg id="christmas-ov-wire" class="fade" viewBox="0 0 384 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 2 Q48 26 96 4 Q144 28 192 4 Q240 28 288 4 Q336 26 384 2" fill="none" stroke="#3A2E22" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M0 2 Q48 26 96 4 Q144 28 192 4 Q240 28 288 4 Q336 26 384 2" fill="none" stroke="#7A6A54" stroke-width="1" opacity=".5" vector-effect="non-scaling-stroke"/></svg>
+<i class="bl" style="left:max(150px,6.25vw);top:77.1px;--on:2s;--tw:6.2s;--td:0s"><svg viewBox="-12 -4 24 26"><g class="lit"><circle cy="9" r="11" fill="url(#christmas-ov-glow)"/></g><use href="#christmas-ov-b" x="-12" y="-4" width="24" height="26" style="color:#E0485A"/><use href="#christmas-ov-bd" x="-12" y="-4" width="24" height="26" class="dim"/></svg></i>
+<i class="bl" style="left:max(210px,12.5vw);top:86.6px;--on:3.8s;--tw:7.4s;--td:1.7s"><svg viewBox="-12 -4 24 26"><g class="lit"><circle cy="9" r="11" fill="url(#christmas-ov-glow)"/></g><use href="#christmas-ov-b" x="-12" y="-4" width="24" height="26" style="color:#F2C46D"/><use href="#christmas-ov-bd" x="-12" y="-4" width="24" height="26" class="dim"/></svg></i>
+<i class="bl" style="left:18.75vw;top:79.9px;--on:5.6s;--tw:5.6s;--td:3.4s"><svg viewBox="-12 -4 24 26"><g class="lit"><circle cy="9" r="11" fill="url(#christmas-ov-glow)"/></g><use href="#christmas-ov-b" x="-12" y="-4" width="24" height="26" style="color:#7FC89A"/><use href="#christmas-ov-bd" x="-12" y="-4" width="24" height="26" class="dim"/></svg></i>
+<i class="bl" style="left:31.25vw;top:82.4px;--on:7.4s;--tw:6.8s;--td:1.1s"><svg viewBox="-12 -4 24 26"><g class="lit"><circle cy="9" r="11" fill="url(#christmas-ov-glow)"/></g><use href="#christmas-ov-b" x="-12" y="-4" width="24" height="26" style="color:#9CC2E8"/><use href="#christmas-ov-bd" x="-12" y="-4" width="24" height="26" class="dim"/></svg></i>
+<i class="bl" style="left:37.5vw;top:90.8px;--on:9.2s;--tw:8s;--td:2.8s"><svg viewBox="-12 -4 24 26"><g class="lit"><circle cy="9" r="11" fill="url(#christmas-ov-glow)"/></g><use href="#christmas-ov-b" x="-12" y="-4" width="24" height="26" style="color:#FF8A80"/><use href="#christmas-ov-bd" x="-12" y="-4" width="24" height="26" class="dim"/></svg></i>
+<i class="bl" style="left:43.75vw;top:82.4px;--on:11s;--tw:6s;--td:.5s"><svg viewBox="-12 -4 24 26"><g class="lit"><circle cy="9" r="11" fill="url(#christmas-ov-glow)"/></g><use href="#christmas-ov-b" x="-12" y="-4" width="24" height="26" style="color:#F2C46D"/><use href="#christmas-ov-bd" x="-12" y="-4" width="24" height="26" class="dim"/></svg></i>
+<i class="bl" style="left:56.25vw;top:82.4px;--on:12.8s;--tw:7.2s;--td:2.2s"><svg viewBox="-12 -4 24 26"><g class="lit"><circle cy="9" r="11" fill="url(#christmas-ov-glow)"/></g><use href="#christmas-ov-b" x="-12" y="-4" width="24" height="26" style="color:#E0485A"/><use href="#christmas-ov-bd" x="-12" y="-4" width="24" height="26" class="dim"/></svg></i>
+<i class="bl" style="left:62.5vw;top:90.8px;--on:14.6s;--tw:5.4s;--td:3.9s"><svg viewBox="-12 -4 24 26"><g class="lit"><circle cy="9" r="11" fill="url(#christmas-ov-glow)"/></g><use href="#christmas-ov-b" x="-12" y="-4" width="24" height="26" style="color:#F2C46D"/><use href="#christmas-ov-bd" x="-12" y="-4" width="24" height="26" class="dim"/></svg></i>
+<i class="bl" style="left:68.75vw;top:82.4px;--on:16.4s;--tw:6.6s;--td:1.6s"><svg viewBox="-12 -4 24 26"><g class="lit"><circle cy="9" r="11" fill="url(#christmas-ov-glow)"/></g><use href="#christmas-ov-b" x="-12" y="-4" width="24" height="26" style="color:#7FC89A"/><use href="#christmas-ov-bd" x="-12" y="-4" width="24" height="26" class="dim"/></svg></i>
+<i class="bl" style="left:81.25vw;top:79.9px;--on:18.2s;--tw:7.8s;--td:3.3s"><svg viewBox="-12 -4 24 26"><g class="lit"><circle cy="9" r="11" fill="url(#christmas-ov-glow)"/></g><use href="#christmas-ov-b" x="-12" y="-4" width="24" height="26" style="color:#9CC2E8"/><use href="#christmas-ov-bd" x="-12" y="-4" width="24" height="26" class="dim"/></svg></i>
+<i class="bl" style="left:87.5vw;top:86.6px;--on:20s;--tw:5.8s;--td:1s"><svg viewBox="-12 -4 24 26"><g class="lit"><circle cy="9" r="11" fill="url(#christmas-ov-glow)"/></g><use href="#christmas-ov-b" x="-12" y="-4" width="24" height="26" style="color:#FF8A80"/><use href="#christmas-ov-bd" x="-12" y="-4" width="24" height="26" class="dim"/></svg></i>
+<i class="bl" style="left:93.75vw;top:77.1px;--on:21.8s;--tw:7s;--td:2.6s"><svg viewBox="-12 -4 24 26"><g class="lit"><circle cy="9" r="11" fill="url(#christmas-ov-glow)"/></g><use href="#christmas-ov-b" x="-12" y="-4" width="24" height="26" style="color:#F2C46D"/><use href="#christmas-ov-bd" x="-12" y="-4" width="24" height="26" class="dim"/></svg></i>
+<svg id="christmas-ov-table" class="strip" viewBox="0 176 384 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="christmas-ov-tab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="tb0" stop-color="#4A3826"/><stop offset="1" class="tb1" stop-color="#2A2018"/></linearGradient></defs><rect x="0" y="176" width="384" height="40" fill="url(#christmas-ov-tab)"/><rect class="tbe" x="0" y="176" width="384" height="4" fill="#5A4430"/><path d="M0 192 H384 M0 206 H384" stroke="#1A120C" stroke-width="1" opacity=".35" vector-effect="non-scaling-stroke"/></svg>
+<svg id="christmas-ov-left" viewBox="0 70 150 146" aria-hidden="true">
+ <ellipse cx="64" cy="179" rx="26" ry="3" fill="#1A120C" opacity=".35"/><ellipse cx="114" cy="179.5" rx="19" ry="2.6" fill="#1A120C" opacity=".35"/>
+ <g stroke="#1A120C" stroke-opacity=".6" stroke-width="1.2" stroke-linejoin="round"><path d="M52 164 H76 L73 178 H55Z" fill="#B02E44"/><path d="M52 164 H76 V168 H52Z" fill="#E0485A"/><rect x="61.5" y="157" width="5" height="8" fill="#6A4A30"/><path d="M64 112 L88 160 H40Z" fill="url(#christmas-ov-pine)"/><path d="M64 96 L83 134 H45Z" fill="url(#christmas-ov-pine)"/><path d="M64 82 L78 110 H50Z" fill="url(#christmas-ov-pine)"/></g>
+ <g class="orn" style="--od:24s"><path d="M48 128 Q64 136 80 126 M44 150 Q64 162 86 148 M54 106 Q64 112 74 104" fill="none" stroke="#F2C46D" stroke-width=".8" opacity=".7"/></g>
+ <g class="orn" style="--od:26s"><circle class="otw" style="--ot:2.4s" cx="56" cy="138" r="2" fill="#F2C46D"/></g>
+ <g class="orn" style="--od:27.5s"><circle class="otw" style="--ot:2.7s" cx="72" cy="136" r="2" fill="#FF8A80"/></g>
+ <g class="orn" style="--od:29s"><circle class="otw" style="--ot:3s" cx="64" cy="120" r="2" fill="#9CC2E8"/></g>
+ <g class="orn" style="--od:30.5s"><circle class="otw" style="--ot:2.4s" cx="52" cy="158" r="2" fill="#7FC89A"/></g>
+ <g class="orn" style="--od:32s"><circle class="otw" style="--ot:2.7s" cx="66" cy="156" r="2" fill="#E0485A"/></g>
+ <g class="orn" style="--od:33.5s"><circle class="otw" style="--ot:3s" cx="80" cy="160" r="2" fill="#F2C46D"/></g>
+ <g class="orn" style="--od:35s"><circle class="otw" style="--ot:2.4s" cx="59" cy="104" r="2" fill="#E0485A"/></g>
+ <g class="orn" style="--od:36.5s"><circle class="otw" style="--ot:2.7s" cx="70" cy="104" r="2" fill="#7FC89A"/></g>
+ <g class="orn" style="--od:38s"><circle class="otw" style="--ot:3s" cx="46" cy="160" r="2" fill="#9CC2E8"/></g>
+ <g class="star"><g class="starg"><circle cx="64" cy="77.6" r="8" fill="url(#christmas-ov-glow)"/><path d="M64 72 l1.6 4 l4 1.6 l-4 1.6 l-1.6 4 l-1.6 -4 l-4 -1.6 l4 -1.6z" fill="#F2C46D"/></g></g>
+ <g class="ghost"><g class="bob"><g transform="translate(77.2 110) scale(0.08)">
+  <path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#christmas-ov-body)" stroke="#1A120C" stroke-opacity=".25" stroke-width="10"/>
+  <path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#christmas-ov-rim)"/>
+  <path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="#1A120C"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#1A120C"/>
+  <g class="tail"><path d="M520 650 Q550 642 586 632 L614 772 Q582 784 548 790 Z" fill="url(#christmas-ov-knit)" stroke="#1A120C" stroke-opacity=".3" stroke-width="10" stroke-linejoin="round"/><g clip-path="url(#christmas-ov-tail)"><path d="M500 698 L640 670 M500 722 L640 694" stroke="#F5ECDF" stroke-width="13"/><path d="M500 710 L640 682" stroke="#4FB07A" stroke-width="7"/></g><path d="M554 792 L550 818 M570 788 L568 814 M586 784 L586 810 M602 778 L604 804" stroke="#F5ECDF" stroke-width="9" stroke-linecap="round"/></g>
+  <path d="M264 596 Q460 652 656 590 L654 646 Q460 708 260 652 Z" fill="url(#christmas-ov-knit)" stroke="#1A120C" stroke-opacity=".3" stroke-width="10" stroke-linejoin="round"/>
+  <g clip-path="url(#christmas-ov-band)" fill="none"><path d="M262 614 Q460 670 656 608 M262 634 Q460 690 656 628" stroke="#F5ECDF" stroke-width="12"/><path d="M262 624 Q460 680 656 618" stroke="#4FB07A" stroke-width="6"/></g>
+  <path d="M528 628 Q560 618 590 626 Q598 652 586 670 Q556 680 530 668 Q520 648 528 628Z" fill="url(#christmas-ov-knit)" stroke="#1A120C" stroke-opacity=".3" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M536 646 Q558 640 582 646 M538 658 Q558 652 580 658" fill="none" stroke="#F5ECDF" stroke-width="7" opacity=".85"/>
+ </g></g></g>
+</svg>
+<svg id="christmas-ov-house" viewBox="187 116 70 100" aria-hidden="true"><ellipse cx="222" cy="179.5" rx="30" ry="3" fill="#1A120C" opacity=".35"/>
+ <g class="pc" style="--pd:8s"><path d="M198 178 V150 H246 V178Z" fill="url(#christmas-ov-ginger)" stroke="#1A120C" stroke-width="1.4" stroke-linejoin="round"/></g>
+ <g class="pc" style="--pd:12s"><path d="M196 151 L222 126 L248 151Z" fill="#A85F2C" stroke="#1A120C" stroke-width="1.4" stroke-linejoin="round"/></g>
+ <g class="pc" style="--pd:16s"><path d="M194 152.5 L222 125 L250 152.5" fill="none" stroke="#F5ECDF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M201 148 q2 3 4 0 q2 3 4 0 q2 3 4 0 M231 148 q2 3 4 0 q2 3 4 0 q2 3 4 0" fill="none" stroke="#F5ECDF" stroke-width="1.6" stroke-linecap="round"/></g>
+ <g class="pc" style="--pd:20s"><path d="M235 136 V126 H242 V143Z" fill="#A85F2C" stroke="#1A120C" stroke-width="1.2" stroke-linejoin="round"/><rect x="233.5" y="123.6" width="10" height="3.4" rx="1.4" fill="#F5ECDF" stroke="#1A120C" stroke-width="1"/></g>
+ <g class="pc" style="--pd:24s"><path d="M216 178 V166 Q222 160 228 166 V178Z" fill="#7A4420" stroke="#1A120C" stroke-width="1.2"/><circle cx="226" cy="171.5" r=".9" fill="#F2C46D"/></g>
+ <g class="pc" style="--pd:28s"><rect x="202.5" y="156" width="9" height="8" rx="1.4" fill="#F2C46D" stroke="#1A120C" stroke-width="1.1"/><rect x="232.5" y="156" width="9" height="8" rx="1.4" fill="#F2C46D" stroke="#1A120C" stroke-width="1.1"/><path d="M207 156 V164 M202.5 160 H211.5 M237 156 V164 M232.5 160 H241.5" stroke="#A85F2C" stroke-width=".9"/><circle cx="222" cy="141" r="3.4" fill="#F2C46D" stroke="#1A120C" stroke-width="1"/></g>
+ <g class="pc" style="--pd:32s"><g stroke="#1A120C" stroke-width=".7"><circle cx="201" cy="172" r="1.8" fill="#E0485A"/><circle cx="209" cy="172" r="1.8" fill="#4FB07A"/><circle cx="235" cy="172" r="1.8" fill="#E0485A"/><circle cx="243" cy="172" r="1.8" fill="#4FB07A"/><circle cx="214" cy="137" r="1.6" fill="#9CC2E8"/><circle cx="230" cy="137" r="1.6" fill="#FF8A80"/></g><path d="M198 150.5 H246" stroke="#F5ECDF" stroke-width="1.6" stroke-dasharray="2.4 2" stroke-linecap="round"/></g>
+</svg>
+<svg id="christmas-ov-right" viewBox="280 116 104 100" aria-hidden="true">
+ <ellipse cx="310" cy="179.5" rx="18" ry="2.6" fill="#1A120C" opacity=".35"/><ellipse cx="358" cy="179" rx="20" ry="2.6" fill="#1A120C" opacity=".35"/>
+ <g class="steamwrap"><g fill="none" stroke="#F5ECDF" stroke-width="1.8" stroke-linecap="round" opacity=".55"><path class="steam" d="M304 150 Q300 144 304 138 Q308 132 304 126"/><path class="steam" style="animation-delay:-1.5s" d="M314 152 Q310 146 314 140 Q318 134 314 128"/></g></g>
+ <g stroke="#1A120C" stroke-width="1.4" stroke-linejoin="round"><path d="M323 162 H327 Q334 162 334 169 Q334 176 327 176 H323" fill="none" stroke="#1A120C" stroke-width="5"/><path d="M323 162 H327 Q334 162 334 169 Q334 176 327 176 H323" fill="none" stroke="#E0485A" stroke-width="2.6"/><path d="M296 156 H324 V172 Q324 178 318 178 H302 Q296 178 296 172Z" fill="#E0485A"/><ellipse cx="310" cy="156" rx="14" ry="3" fill="#7A4420"/></g>
+ <path d="M297 163 H323 M297 168 H323" stroke="#F5ECDF" stroke-width="2.2"/><path d="M297 165.5 H323" stroke="#4FB07A" stroke-width="1.2"/>
+ <g stroke="#1A120C" stroke-width=".8"><rect x="303" y="152.6" width="4.4" height="3.6" rx="1" fill="#F5ECDF"/><rect x="309" y="153.4" width="4.4" height="3.6" rx="1" fill="#FFFDF8" transform="rotate(12 311 155)"/></g>
+ <g stroke="#1A120C" stroke-width="1.1"><ellipse cx="358" cy="176" rx="18" ry="3.4" fill="#F5ECDF"/><circle cx="352" cy="170" r="5.6" fill="#C47A3E"/><circle cx="364" cy="171" r="5" fill="#D08A4A"/></g>
+ <path d="M348.6 168 q1.6 -1.4 3.2 0 q1.6 1.4 3.2 0 M361 169.4 q1.5 -1.3 3 0 q1.5 1.3 3 0" fill="none" stroke="#F5ECDF" stroke-width="1" stroke-linecap="round"/>
+</svg>
+<script>
+(function(){
+  var svgs = function(){ return Array.prototype.slice.call(document.querySelectorAll('svg')); };
+  var reduced = false;
+  function smil(){ svgs().forEach(function(s){ if (!s.pauseAnimations) return;
+    if (document.hidden || reduced) s.pauseAnimations(); else s.unpauseAnimations(); }); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); smil(); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced); smil();
+  });
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

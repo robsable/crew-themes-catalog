@@ -1,0 +1,118 @@
+<!doctype html>
+<!-- churro-cart always-on ambient overlay (layer: behind).
+Scene: A quiet night fair at the edges: faint striped tents and a swag of fair lights along the bottom, a faint Ferris wheel turning very slowly in the lower right with a churro leaning beside it, and two soft stars up top; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives at the edges.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (cinnamon-brown and berry tints on the sugared-cream background); reducedMotion -> body.reduced (one still frame).
+     Performance: the tents are one still <svg>; the wheel and each star are their own small <svg>, moved with transform and opacity only (1 slow turn, 2 fades).
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>churro-cart ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--t1:#E8A04F;--t2:#CFAEC4;--tent-o:.07;--bulb:#F2C46D;--bulb-o:.22;--wheel:#E8A04F;--wheel-o:.16;--dough:#D98B3C;--choc:#6A3420;--star:#FFF1DC}
+body.light{--t1:#9A4F10;--t2:#B0647E;--tent-o:.07;--bulb:#9A4F10;--bulb-o:.2;--wheel:#9A4F10;--wheel-o:.14;--dough:#B8702C;--choc:#4A2416;--star:#9A4F10}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+#churro-amb-fair{left:0;bottom:0;width:100vw;height:13vh;opacity:var(--tent-o)}
+#churro-amb-bulbs{left:0;bottom:0;width:100vw;height:13vh;opacity:var(--bulb-o)}
+#churro-amb-wheel{right:clamp(40px,5vw,90px);bottom:clamp(40px,7vh,80px);width:clamp(110px,10vw,170px);opacity:var(--wheel-o)}
+#churro-amb-wheel .r{transform-origin:0 0;animation:churro-amb-turn 160s linear infinite}
+@keyframes churro-amb-turn{to{transform:rotate(360deg)}}
+#churro-amb-churro{right:clamp(150px,15vw,250px);bottom:clamp(30px,5vh,56px);width:clamp(36px,3.2vw,54px);opacity:.3}
+.churro-amb-tw{opacity:var(--o,.4);animation:churro-amb-tw var(--t,10s) ease-in-out var(--k,0s) infinite}
+@keyframes churro-amb-tw{0%,100%{opacity:var(--o,.4)}50%{opacity:.06}}
+</style></head>
+<body>
+<svg id="churro-amb-fair" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M130.0 64 L60 95 V120 H83 V95Z" fill="var(--t2)"/><path d="M130.0 64 L83 95 V120 H107 V95Z" fill="var(--t1)"/><path d="M130.0 64 L107 95 V120 H130 V95Z" fill="var(--t2)"/><path d="M130.0 64 L130 95 V120 H153 V95Z" fill="var(--t1)"/><path d="M130.0 64 L153 95 V120 H177 V95Z" fill="var(--t2)"/><path d="M130.0 64 L177 95 V120 H200 V95Z" fill="var(--t1)"/><path d="M130.0 64 v-12" stroke="var(--t1)" stroke-width="2"/><path d="M130.0 52 l10 4 l-10 4Z" fill="var(--t2)"/><path d="M280.0 80 L230 102 V120 H247 V102Z" fill="var(--t1)"/><path d="M280.0 80 L247 102 V120 H263 V102Z" fill="var(--t2)"/><path d="M280.0 80 L263 102 V120 H280 V102Z" fill="var(--t1)"/><path d="M280.0 80 L280 102 V120 H297 V102Z" fill="var(--t2)"/><path d="M280.0 80 L297 102 V120 H313 V102Z" fill="var(--t1)"/><path d="M280.0 80 L313 102 V120 H330 V102Z" fill="var(--t2)"/><path d="M280.0 80 v-12" stroke="var(--t1)" stroke-width="2"/><path d="M280.0 68 l10 4 l-10 4Z" fill="var(--t1)"/><path d="M915.0 74 L860 99 V120 H878 V99Z" fill="var(--t2)"/><path d="M915.0 74 L878 99 V120 H897 V99Z" fill="var(--t1)"/><path d="M915.0 74 L897 99 V120 H915 V99Z" fill="var(--t2)"/><path d="M915.0 74 L915 99 V120 H933 V99Z" fill="var(--t1)"/><path d="M915.0 74 L933 99 V120 H952 V99Z" fill="var(--t2)"/><path d="M915.0 74 L952 99 V120 H970 V99Z" fill="var(--t1)"/><path d="M915.0 74 v-12" stroke="var(--t1)" stroke-width="2"/><path d="M915.0 62 l10 4 l-10 4Z" fill="var(--t2)"/><path d="M1075.0 58 L1000 92 V120 H1025 V92Z" fill="var(--t1)"/><path d="M1075.0 58 L1025 92 V120 H1050 V92Z" fill="var(--t2)"/><path d="M1075.0 58 L1050 92 V120 H1075 V92Z" fill="var(--t1)"/><path d="M1075.0 58 L1075 92 V120 H1100 V92Z" fill="var(--t2)"/><path d="M1075.0 58 L1100 92 V120 H1125 V92Z" fill="var(--t1)"/><path d="M1075.0 58 L1125 92 V120 H1150 V92Z" fill="var(--t2)"/><path d="M1075.0 58 v-12" stroke="var(--t1)" stroke-width="2"/><path d="M1075.0 46 l10 4 l-10 4Z" fill="var(--t1)"/></svg>
+<svg id="churro-amb-bulbs" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M560 90 Q680 106 800 90" fill="none" stroke="var(--bulb)" stroke-width=".8"/><circle cx="560" cy="92.0" r="1.6" fill="var(--bulb)"/><circle cx="584" cy="94.3" r="1.6" fill="var(--bulb)"/><circle cx="608" cy="96.2" r="1.6" fill="var(--bulb)"/><circle cx="632" cy="97.5" r="1.6" fill="var(--bulb)"/><circle cx="656" cy="98.2" r="1.6" fill="var(--bulb)"/><circle cx="680" cy="98.5" r="1.6" fill="var(--bulb)"/><circle cx="704" cy="98.2" r="1.6" fill="var(--bulb)"/><circle cx="728" cy="97.5" r="1.6" fill="var(--bulb)"/><circle cx="752" cy="96.2" r="1.6" fill="var(--bulb)"/><circle cx="776" cy="94.3" r="1.6" fill="var(--bulb)"/><circle cx="800" cy="92.0" r="1.6" fill="var(--bulb)"/></svg>
+<svg id="churro-amb-wheel" viewBox="-50 -50 100 120" aria-hidden="true"><path d="M-22 70 L0 0 L22 70" fill="none" stroke="var(--wheel)" stroke-width="2"/><g class="r" fill="none" stroke="var(--wheel)" stroke-width="1"><circle r="40" stroke-width="2"/><circle r="22"/><path d="M0 0 L40.0 0.0"/><path d="M0 0 L34.6 20.0"/><path d="M0 0 L20.0 34.6"/><path d="M0 0 L0.0 40.0"/><path d="M0 0 L-20.0 34.6"/><path d="M0 0 L-34.6 20.0"/><path d="M0 0 L-40.0 0.0"/><path d="M0 0 L-34.6 -20.0"/><path d="M0 0 L-20.0 -34.6"/><path d="M0 0 L-0.0 -40.0"/><path d="M0 0 L20.0 -34.6"/><path d="M0 0 L34.6 -20.0"/><circle cx="40.0" cy="0.0" r="1.8" fill="var(--bulb)" stroke="none"/><circle cx="34.6" cy="20.0" r="1.8" fill="var(--bulb)" stroke="none"/><circle cx="20.0" cy="34.6" r="1.8" fill="var(--bulb)" stroke="none"/><circle cx="0.0" cy="40.0" r="1.8" fill="var(--bulb)" stroke="none"/><circle cx="-20.0" cy="34.6" r="1.8" fill="var(--bulb)" stroke="none"/><circle cx="-34.6" cy="20.0" r="1.8" fill="var(--bulb)" stroke="none"/><circle cx="-40.0" cy="0.0" r="1.8" fill="var(--bulb)" stroke="none"/><circle cx="-34.6" cy="-20.0" r="1.8" fill="var(--bulb)" stroke="none"/><circle cx="-20.0" cy="-34.6" r="1.8" fill="var(--bulb)" stroke="none"/><circle cx="-0.0" cy="-40.0" r="1.8" fill="var(--bulb)" stroke="none"/><circle cx="20.0" cy="-34.6" r="1.8" fill="var(--bulb)" stroke="none"/><circle cx="34.6" cy="-20.0" r="1.8" fill="var(--bulb)" stroke="none"/></g><circle r="3" fill="var(--wheel)"/></svg>
+<svg id="churro-amb-churro" viewBox="0 0 40 60" aria-hidden="true"><g transform="rotate(28 20 30)"><rect x="15" y="4" width="10" height="52" rx="5" fill="var(--dough)"/><path d="M18 8 V52 M22 8 V52" stroke="var(--choc)" stroke-width=".8" opacity=".5"/><path d="M15 9 a5 5 0 0 1 10 0 V20 q-2.5 2 -5 0 q-2.5 2 -5 0Z" fill="var(--choc)"/></g></svg>
+<svg class="churro-amb-tw" style="right:clamp(120px,12vw,200px);top:clamp(70px,10vh,110px);width:8px;--t:11s;--o:.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10Z" fill="var(--star)"/></svg>
+<svg class="churro-amb-tw" style="right:clamp(300px,30vw,520px);top:clamp(56px,7vh,80px);width:6px;--t:13s;--k:-5s;--o:.35" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="var(--star)"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

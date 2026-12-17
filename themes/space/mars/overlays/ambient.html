@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- mars always-on ambient overlay (layer: behind).
+Scene: A dusky Martian horizon: faint rust dunes rest along the bottom, a small pale sun glows blue low on the right, and the little moon Phobos drifts very slowly across the upper right; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives at the edges.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (deeper rust dunes and a soft blue glow on the dusty-peach morning background); reducedMotion -> body.reduced (one still frame).
+     Performance: the dunes and the sun are still <svg>s; Phobos and one dust mote are their own small <svg>s, moved with transform and opacity only (1 drift, 1 fade).
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>mars ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--dune:#C2603A;--d1o:.16;--d2o:.10;--glow:#8FC4F2;--glo:.16;--sun:#F4FAFF;--suno:.42;--moon:#C9B0A0;--mo:.32;--mote:#F2BE8C}
+body.light{--dune:#A23E14;--d1o:.10;--d2o:.06;--glow:#5A86B8;--glo:.14;--sun:#FFFFFF;--suno:.75;--moon:#8A6A58;--mo:.26;--mote:#A23E14}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+#mars-amb-dunes{left:0;bottom:0;width:100vw;height:15vh}
+#mars-amb-dunes .d1{fill:var(--dune);opacity:var(--d1o)}
+#mars-amb-dunes .d2{fill:var(--dune);opacity:var(--d2o)}
+#mars-amb-sun{right:clamp(70px,9vw,160px);bottom:clamp(64px,10vh,110px);width:clamp(60px,6vw,96px)}
+#mars-amb-moon{right:clamp(120px,14vw,240px);top:clamp(70px,10vh,110px);width:12px;opacity:var(--mo);will-change:transform;animation:mars-amb-drift 140s ease-in-out infinite alternate}
+@keyframes mars-amb-drift{from{transform:translate(0,0)}to{transform:translate(-90px,14px)}}
+.mars-amb-tw{opacity:var(--o,.4);animation:mars-amb-tw var(--t,11s) ease-in-out var(--k,0s) infinite}
+@keyframes mars-amb-tw{0%,100%{opacity:var(--o,.4)}50%{opacity:.06}}
+</style></head>
+<body>
+<svg id="mars-amb-dunes" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path class="d2" d="M0 84 Q300 70 600 66 Q860 58 1000 44 Q1110 34 1200 40 V120 H0Z"/><path class="d1" d="M0 104 Q360 92 720 94 Q960 92 1080 74 Q1150 64 1200 66 V120 H0Z"/></svg>
+<svg id="mars-amb-sun" viewBox="0 0 60 60" aria-hidden="true"><defs><radialGradient id="mars-amb-halo"><stop offset="0" stop-color="var(--glow)" stop-opacity="1"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient></defs><circle cx="30" cy="30" r="30" fill="url(#mars-amb-halo)" opacity="var(--glo)" style="opacity:var(--glo)"/><circle cx="30" cy="30" r="3.2" fill="var(--sun)" style="opacity:var(--suno)"/></svg>
+<svg id="mars-amb-moon" viewBox="0 0 12 9" aria-hidden="true"><g transform="translate(6 4.5) rotate(-20)"><ellipse rx="5" ry="3.6" fill="var(--moon)"/><circle cx="1.6" cy=".8" r=".9" fill="#000" opacity=".18"/></g></svg>
+<svg class="mars-amb-tw" style="right:clamp(220px,22vw,360px);bottom:clamp(30px,5vh,50px);width:6px;--t:11s;--o:.45" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="var(--mote)"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

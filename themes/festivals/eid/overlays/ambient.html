@@ -1,0 +1,242 @@
+<!doctype html>
+<!-- eid always-on ambient overlay (layer: behind).
+Scene: A golden crescent moon glows softly in the upper right corner below the top bar with a few slow-twinkling stars around it, while a faint band of geometric star tiles runs along the bottom edge with a slow gold glint travelling across it; light mode swaps to sand-and-ivory tints, a paler moon and no stars.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives along the bottom edge and the upper right corner, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (sand-and-ivory tints, paler moon, no stars); reducedMotion -> body.reduced (one still frame, no motion).
+     CSS animation only (moon glow, star twinkle, tile glint); no canvas.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>eid ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;
+  --glow:47,143,110; --glow-a:.10; --wall:#0B2E28; --wall-op:.55; --rule:#D4A93C; --rule-op:.45; --gold:#D4A93C; --em:#2F8F6E; --inner:#08241F; --dm:#7FD6A8;
+  --tile-op:.42; --moon-a:#FFF1C4; --moon-b:#E8C26A; --moon-c:#D4A93C; --moon-op:.62; --halo:#E8C26A; --star:#EEF5EF}
+body.light{--glow:15,107,92; --glow-a:.07; --wall:#F0E8D6; --wall-op:.7; --rule:#8A5D00; --rule-op:.4; --gold:#C79A3A; --em:#0F6B5C; --inner:#F8F3E8; --dm:#0F6B5C;
+  --tile-op:.30; --moon-a:#F6E2A8; --moon-b:#D4A93C; --moon-c:#A9822A; --moon-op:.5; --halo:#D4A93C}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+.dusk{position:fixed;left:0;right:0;bottom:0;height:22vh;background:linear-gradient(to top,rgba(var(--glow),var(--glow-a)),rgba(var(--glow),0))}
+#eid-am-band{position:fixed;left:0;bottom:0;width:100%;height:clamp(28px,4.6vh,42px)}
+#eid-am-moon{position:fixed;right:3.5vw;top:54px;height:clamp(64px,11vh,104px);aspect-ratio:1;overflow:visible;opacity:var(--moon-op)}
+.halo{transform-box:fill-box;transform-origin:50% 50%;animation:eid-am-halo 10s ease-in-out infinite}
+@keyframes eid-am-halo{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.14);opacity:1}}
+.drift{animation:eid-am-drift 16s ease-in-out infinite}
+@keyframes eid-am-drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+#eid-am-stars{position:fixed;right:0;top:46px;width:clamp(180px,22vw,300px);aspect-ratio:300/200;overflow:visible}
+body.light #eid-am-stars{display:none}
+.tw{animation:eid-am-tw var(--p) ease-in-out infinite}
+@keyframes eid-am-tw{0%,100%{opacity:.7}50%{opacity:.2}}
+.tl{fill-opacity:.38;stroke:var(--rule);stroke-opacity:.35;stroke-width:.7;animation:eid-am-glint 27s ease-in-out infinite}
+.tg{fill:var(--gold)}.te{fill:var(--em)}
+.ti{fill:var(--inner);opacity:.85}.td{fill:var(--dm);opacity:.3}
+@keyframes eid-am-glint{0%,10%,100%{fill-opacity:.38}5%{fill-opacity:.95}}
+</style></head>
+<body>
+<div class="dusk"></div>
+<svg id="eid-am-stars" viewBox="0 0 300 200" aria-hidden="true" style="fill:var(--star)">
+ <circle cx="30" cy="40" r="1" class="tw" style="--p:7s"/><circle cx="96" cy="16" r=".8" class="tw" style="--p:9s;animation-delay:-3s"/>
+ <circle cx="70" cy="110" r="1.1" class="tw" style="--p:8s;animation-delay:-5s"/><circle cx="150" cy="150" r=".8" class="tw" style="--p:10s;animation-delay:-2s"/>
+ <circle cx="270" cy="160" r="1" class="tw" style="--p:7.5s;animation-delay:-6s"/><circle cx="12" cy="150" r=".7" class="tw" style="--p:11s;animation-delay:-1s"/>
+ <path d="M130 30 l1.1 2.9 l2.9 1.1 l-2.9 1.1 l-1.1 2.9 l-1.1 -2.9 l-2.9 -1.1 l2.9 -1.1z" fill="#E8C26A" class="tw" style="--p:12s;animation-delay:-4s"/>
+</svg>
+<svg id="eid-am-moon" viewBox="278 6 80 80" aria-hidden="true"><defs><radialGradient id="eid-am-mglow" cx=".5" cy=".5" r=".5"><stop offset=".3" style="stop-color:var(--halo)" stop-opacity=".34"/><stop offset="1" style="stop-color:var(--halo)" stop-opacity="0"/></radialGradient><linearGradient id="eid-am-mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--moon-a)"/><stop offset=".6" style="stop-color:var(--moon-b)"/><stop offset="1" style="stop-color:var(--moon-c)"/></linearGradient></defs><circle cx="318" cy="46" r="40" fill="url(#eid-am-mglow)" class="halo"/><g class="drift"><path d="M315.24 28.21 A18 18 0 1 0 335.04 51.81 A15.4 15.4 0 0 1 315.24 28.21Z" fill="url(#eid-am-mg)"/></g></svg>
+<svg id="eid-am-band" viewBox="0 0 2496 34" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+ <defs><path id="eid-am-st" d="M0 -9.4 L2.75 -6.65 L6.65 -6.65 L6.65 -2.75 L9.4 0 L6.65 2.75 L6.65 6.65 L2.75 6.65 L0 9.4 L-2.75 6.65 L-6.65 6.65 L-6.65 2.75 L-9.4 0 L-6.65 -2.75 L-6.65 -6.65 L-2.75 -6.65Z"/><path id="eid-am-in" d="M1.61 -3.88 L2.27 -2.27 L3.88 -1.61 L3.21 0 L3.88 1.61 L2.27 2.27 L1.61 3.88 L0 3.21 L-1.61 3.88 L-2.27 2.27 L-3.88 1.61 L-3.21 0 L-3.88 -1.61 L-2.27 -2.27 L-1.61 -3.88 L0 -3.21Z"/><path id="eid-am-dm" d="M0 -3.4 L3.4 0 L0 3.4 L-3.4 0Z"/><clipPath id="eid-am-clip"><rect x="0" y="7" width="2496" height="27"/></clipPath></defs>
+ <rect x="0" y="5" width="2496" height="29" style="fill:var(--wall);opacity:var(--wall-op)"/>
+ <path d="M0 4.5 H2496" style="stroke:var(--rule);opacity:var(--rule-op)" stroke-width="1.6"/>
+ <path d="M0 7.2 H2496" style="stroke:var(--rule);opacity:calc(var(--rule-op)*.5)" stroke-width=".6"/>
+ <g clip-path="url(#eid-am-clip)" style="opacity:var(--tile-op)">
+<g transform="translate(12 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:0.00s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(36 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:0.26s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(60 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:0.52s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(84 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:0.78s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(108 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:1.04s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(132 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:1.30s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(156 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:1.56s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(180 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:1.82s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(204 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:2.08s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(228 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:2.34s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(252 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:2.60s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(276 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:2.86s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(300 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:3.12s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(324 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:3.38s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(348 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:3.64s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(372 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:3.90s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(396 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:4.16s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(420 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:4.42s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(444 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:4.68s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(468 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:4.94s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(492 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:5.20s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(516 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:5.46s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(540 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:5.72s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(564 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:5.98s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(588 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:6.24s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(612 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:6.50s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(636 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:6.76s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(660 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:7.02s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(684 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:7.28s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(708 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:7.54s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(732 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:7.80s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(756 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:8.06s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(780 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:8.32s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(804 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:8.58s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(828 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:8.84s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(852 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:9.10s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(876 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:9.36s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(900 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:9.62s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(924 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:9.88s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(948 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:10.14s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(972 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:10.40s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(996 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:10.66s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1020 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:10.92s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1044 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:11.18s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1068 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:11.44s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1092 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:11.70s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1116 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:11.96s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1140 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:12.22s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1164 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:12.48s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1188 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:12.74s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1212 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:13.00s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1236 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:13.26s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1260 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:13.52s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1284 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:13.78s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1308 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:14.04s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1332 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:14.30s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1356 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:14.56s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1380 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:14.82s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1404 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:15.08s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1428 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:15.34s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1452 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:15.60s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1476 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:15.86s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1500 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:16.12s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1524 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:16.38s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1548 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:16.64s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1572 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:16.90s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1596 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:17.16s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1620 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:17.42s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1644 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:17.68s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1668 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:17.94s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1692 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:18.20s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1716 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:18.46s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1740 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:18.72s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1764 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:18.98s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1788 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:19.24s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1812 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:19.50s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1836 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:19.76s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1860 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:20.02s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1884 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:20.28s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1908 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:20.54s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1932 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:20.80s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1956 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:21.06s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(1980 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:21.32s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2004 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:21.58s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2028 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:21.84s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2052 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:22.10s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2076 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:22.36s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2100 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:22.62s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2124 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:22.88s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2148 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:23.14s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2172 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:23.40s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2196 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:23.66s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2220 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:23.92s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2244 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:24.18s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2268 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:24.44s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2292 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:24.70s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2316 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:24.96s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2340 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:25.22s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2364 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:25.48s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2388 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:25.74s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2412 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:26.00s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2436 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:26.26s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2460 20)"><use href="#eid-am-st" class="tl tg" style="animation-delay:26.52s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+<g transform="translate(2484 20)"><use href="#eid-am-st" class="tl te" style="animation-delay:26.78s"/><use href="#eid-am-in" class="ti"/><use href="#eid-am-dm" x="12" class="td"/></g>
+ </g>
+</svg>
+<script>
+(function(){
+  var light = false, reduced = false;
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    light = d.mode === 'light'; document.body.classList.toggle('light', light);
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

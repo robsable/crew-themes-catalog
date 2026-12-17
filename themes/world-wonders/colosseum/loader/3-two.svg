@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -0.8;0 0" dur="1.6s" repeatCount="indefinite"/><g transform="scale(.375)"><defs><linearGradient id="coi-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3A7A"/><stop offset="1" stop-color="#E9A07A"/></linearGradient></defs><circle cx="32" cy="32" r="27" fill="url(#coi-sky)"/><path d="M32 30 Q20 18 4 20 Q18 26 26 34 Q16 40 12 52 Q24 44 32 38 Q40 44 52 52 Q48 40 38 34 Q46 26 60 20 Q44 18 32 30Z" fill="#2A2436"/><path d="M30 30 Q32 24 34 30" fill="#4A4060"/><path d="M8 20 Q18 22 26 30" stroke="#5A5070" stroke-width="1.6" fill="none"/></g></g>
+</svg>

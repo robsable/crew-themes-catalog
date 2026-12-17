@@ -1,0 +1,175 @@
+<!doctype html>
+<!-- trail-hike always-on ambient overlay (layer: behind).
+Scene: A low dusk sun glows in the upper-right corner with a few twinkling stars and two birds gliding past; in the bottom-left the deer stands among pines on a green hill with a trail marker; in the bottom-right a tent is pitched beside a flickering campfire with drifting fireflies while the small ghost, backpack on and walking stick in hand, bobs gently beside it.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives in the bottom corners and the upper-right corner, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (sunlit paper-map palette: hills and pines lifted to soft sage, warmer glows); reducedMotion -> body.reduced (one still frame, no motion).
+     CSS animation only (sun glow pulse, star twinkle, bird glide, campfire flicker, smoke drift, firefly blink, ghost bob); the script only handles messages and pausing.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>trail-hike ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--art:.62;--glow-a:.08;--g1:181,160,74;--g2:232,154,122;--g3:242,196,109}
+body.light{--art:.5;--glow-a:.07;--g1:138,75,30;--g2:193,65,13;--g3:242,196,109}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+.trail-hike-am-floor{position:fixed;left:0;right:0;bottom:0;height:26vh;background:radial-gradient(ellipse 30% 90% at 0% 100%,rgba(var(--g1),var(--glow-a)),rgba(var(--g1),0)),radial-gradient(ellipse 30% 90% at 100% 100%,rgba(var(--g2),var(--glow-a)),rgba(var(--g2),0))}
+.trail-hike-am-corner{position:fixed;right:0;top:44px;width:34vw;height:32vh;background:radial-gradient(ellipse 60% 60% at 86% 20%,rgba(var(--g3),calc(var(--glow-a)*1.1)),rgba(var(--g3),0) 70%);animation:trail-hike-am-glow 11s ease-in-out infinite;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 48px);mask-image:linear-gradient(to bottom,transparent,#000 48px)}
+@keyframes trail-hike-am-glow{0%,100%{opacity:1}50%{opacity:.55}}
+#trail-hike-am-ur{right:clamp(10px,1.6vw,28px);top:54px;width:clamp(150px,17vw,250px);aspect-ratio:134/84;opacity:var(--art);-webkit-mask-image:radial-gradient(ellipse 100% 100% at 100% 0%,#000 50%,rgba(0,0,0,.75) 72%,transparent 100%);mask-image:radial-gradient(ellipse 100% 100% at 100% 0%,#000 50%,rgba(0,0,0,.75) 72%,transparent 100%)}
+#trail-hike-am-bl{left:0;bottom:0;height:clamp(90px,15vh,170px);aspect-ratio:150/96;opacity:var(--art);-webkit-mask-image:radial-gradient(ellipse 100% 100% at 0% 100%,#000 50%,rgba(0,0,0,.75) 72%,transparent 100%);mask-image:radial-gradient(ellipse 100% 100% at 0% 100%,#000 50%,rgba(0,0,0,.75) 72%,transparent 100%)}
+#trail-hike-am-br{right:0;bottom:0;height:clamp(96px,17vh,190px);aspect-ratio:144/70;opacity:var(--art);-webkit-mask-image:radial-gradient(ellipse 100% 100% at 100% 100%,#000 50%,rgba(0,0,0,.75) 72%,transparent 100%);mask-image:radial-gradient(ellipse 100% 100% at 100% 100%,#000 50%,rgba(0,0,0,.75) 72%,transparent 100%)}
+.trail-hike-am-tw{animation:trail-hike-am-tw var(--t,7s) ease-in-out var(--k,0s) infinite}
+@keyframes trail-hike-am-tw{0%,100%{opacity:1}50%{opacity:.2}}
+.trail-hike-am-bob{animation:trail-hike-am-bob 6s ease-in-out infinite}
+@keyframes trail-hike-am-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.trail-hike-am-drift{animation:trail-hike-am-drift var(--t,40s) ease-in-out var(--k,0s) infinite alternate}
+@keyframes trail-hike-am-drift{from{transform:translate(0,0)}to{transform:translate(var(--dx,8px),var(--dy,0px))}}
+.trail-hike-am-rise{animation:trail-hike-am-rise var(--t,12s) ease-in-out var(--k,0s) infinite}
+@keyframes trail-hike-am-rise{0%{opacity:0;transform:translateY(8px)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+.trail-hike-am-flame{transform-box:fill-box;transform-origin:50% 100%;animation:trail-hike-am-flame 1.4s ease-in-out infinite}
+@keyframes trail-hike-am-flame{0%,100%{transform:scale(1,1)}35%{transform:scale(1.06,.9)}70%{transform:scale(.95,1.08)}}
+.trail-hike-am-fglow{animation:trail-hike-am-tw 3.6s ease-in-out infinite}
+.trail-hike-am-smoke{animation:trail-hike-am-smoke 5s ease-in-out infinite}
+@keyframes trail-hike-am-smoke{0%{opacity:0;transform:translateY(2px)}40%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+.trail-hike-am-ff{animation:trail-hike-am-ff var(--t,4s) ease-in-out var(--k,0s) infinite}
+@keyframes trail-hike-am-ff{0%,100%{opacity:0;transform:translate(0,0)}50%{opacity:1;transform:translate(2px,-4px)}}
+.trail-hike-am-sunpulse{animation:trail-hike-am-tw 12s ease-in-out infinite}
+body.light .trail-hike-am-land{filter:saturate(.75) brightness(1.9)}
+body.light .trail-hike-am-bird{stroke:#8A4B1E}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#trail-hike-am-bl{translate:136px 0}
+</style></head>
+<body>
+<div class="trail-hike-am-floor"></div>
+<div class="trail-hike-am-corner"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="trail-hike-am-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15160F"/><stop offset=".22" stop-color="#2E2A3A"/><stop offset=".36" stop-color="#7A5050"/><stop offset=".46" stop-color="#E89A7A"/><stop offset=".55" stop-color="#F2C46D"/></linearGradient>
+    <radialGradient id="trail-hike-am-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F2C46D" stop-opacity=".55"/><stop offset="1" stop-color="#F2C46D" stop-opacity="0"/></radialGradient>
+    <radialGradient id="trail-hike-am-fire" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F2C46D" stop-opacity=".5"/><stop offset=".5" stop-color="#E89A7A" stop-opacity=".18"/><stop offset="1" stop-color="#E89A7A" stop-opacity="0"/></radialGradient>
+    <linearGradient id="trail-hike-am-hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4E6A3C"/><stop offset="1" stop-color="#2C3D22"/></linearGradient>
+    <linearGradient id="trail-hike-am-tent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9B25A"/><stop offset="1" stop-color="#B5A04A"/></linearGradient>
+    <linearGradient id="trail-hike-am-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDE6F4"/></linearGradient>
+  </defs></svg>
+<svg id="trail-hike-am-ur" viewBox="250 0 134 84" aria-hidden="true">
+<circle class="trail-hike-am-tw" style="--t:5.0s;--k:-0.0s" cx="261.3" cy="19.7" r="0.70" fill="#E8ECF8" opacity="0.69"/><circle cx="305.0" cy="32.2" r="0.65" fill="#E8ECF8" opacity="0.69"/><circle class="trail-hike-am-tw" style="--t:8.4s;--k:-2.6s" cx="376.4" cy="5.4" r="0.78" fill="#E8ECF8" opacity="0.78"/><circle cx="336.2" cy="14.4" r="1.00" fill="#E8ECF8" opacity="0.70"/><circle class="trail-hike-am-tw" style="--t:5.0s;--k:-5.2s" cx="259.7" cy="2.5" r="1.16" fill="#E8ECF8" opacity="0.79"/><circle cx="335.8" cy="36.7" r="0.77" fill="#E8ECF8" opacity="0.60"/><circle class="trail-hike-am-tw" style="--t:8.4s;--k:-0.8s" cx="318.3" cy="7.4" r="0.47" fill="#E8ECF8" opacity="0.88"/><circle class="trail-hike-am-sunpulse" cx="338" cy="36" r="30" fill="url(#trail-hike-am-sun)"/><circle cx="338" cy="36" r="11" fill="#F7D98A" opacity=".9"/><path d="M318 39 h-22 M358 33 h20" stroke="#F7F6EF" stroke-opacity=".3" stroke-width="1.2" stroke-linecap="round"/><g class="trail-hike-am-drift" style="--t:26s;--dx:-30px;--dy:6px"><path d="M296 20 q3 -3 6 0 q3 -3 6 0 M310 28 q2.4 -2.4 4.8 0 q2.4 -2.4 4.8 0" fill="none" stroke="#3C3D37" stroke-width="1" stroke-linecap="round" class="trail-hike-am-bird"/></g>
+</svg>
+<svg id="trail-hike-am-bl" viewBox="0 120 150 96" aria-hidden="true">
+<g class="trail-hike-am-land"><path d="M0 126 Q50 104 110 116 Q170 96 220 112 Q290 100 384 120 V216 H0Z" fill="#435C36"/><path d="M40 216 Q110 128 200 98 Q260 104 320 140 Q360 160 384 168 V216Z" fill="url(#trail-hike-am-hill)"/><path d="M16 106 L22.552 117.7 H19.276 L26.92 129.4 H18.184 V132 H13.815999999999999 V129.4 H5.08 L12.724 117.7 H9.448Z" fill="#24301D"/><path d="M28 118 L32.536 126.1 H30.268 L35.56 134.2 H29.512 V136 H26.488 V134.2 H20.44 L25.732 126.1 H23.464Z" fill="#24301D"/></g><g transform="translate(44 188)">
+      <path d="M-7 -1 L-7.5 6 M-5 -1 L-4.6 6 M4 -1 L4.4 6 M6 -1 L6.6 6" stroke="#8A6A48" stroke-width="1.3" stroke-linecap="round"/>
+      <ellipse cx="0" cy="-2" rx="8.5" ry="4" fill="#8A6A48"/><path d="M-8 -3.5 q-2 -1 -2.4 1" stroke="#C9A06A" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M5 -4 Q7 -9 8 -12" stroke="#8A6A48" stroke-width="3.6" stroke-linecap="round"/>
+      <ellipse cx="9.4" cy="-12.6" rx="2.8" ry="2" fill="#8A6A48"/><circle cx="11.6" cy="-12.2" r=".6" fill="#15160F"/>
+      <circle cx="9.6" cy="-13" r=".55" fill="#15160F"/>
+      <path d="M7.6 -14 q-1.6 -1.6 -2.6 -1 M8.4 -14.4 q.2 -2 1.6 -2.2" stroke="#8A6A48" stroke-width="1" fill="none" stroke-linecap="round"/>
+      <path d="M7.4 -14.2 q-1 -3 -3 -4 M7.4 -15.6 l-2 -.4 M9.6 -14.6 q1 -3 3 -3.6 M10.8 -16.4 l1.8 -1" stroke="#C9A06A" stroke-width=".7" fill="none" stroke-linecap="round"/>
+      <path d="M-3 -5.6 Q2 -6.6 6 -4.6" stroke="#C9A06A" stroke-width=".8" fill="none" opacity=".6"/>
+      <g transform="translate(9.4 -12.6)"></g>
+    </g><g class="trail-hike-am-land"><path d="M108 216 L262 196 L146 176 L248 156 L172 138 L232 120 L206 104" fill="none" stroke="#6E6128" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M108 216 L262 196 L146 176 L248 156 L172 138 L232 120 L206 104" fill="none" stroke="#B5A04A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3"></path><path d="M8 164 L19.592 184.7 H13.796 L27.32 205.4 H11.864 V210 H4.135999999999999 V205.4 H-11.32 L2.2039999999999997 184.7 H-3.5920000000000005Z" fill="#121A0F"/><path d="M30 180 L38.568 195.3 H34.284 L44.28 210.6 H32.856 V214 H27.144 V210.6 H15.72 L25.716 195.3 H21.432000000000002Z" fill="#121A0F"/><path d="M0 196 Q90 184 170 204 Q260 190 384 196 V216 H0Z" fill="#1C2616"/><path d="M60 216 q2 -6 4 0 M64 216 q3 -8 5 0 M150 216 q2 -5 4 0 M240 216 q3 -7 5 0 M244 216 q2 -5 4 0 M300 216 q2 -6 4 0" stroke="#2C3D22" stroke-width="1.4" fill="none"/></g><g transform="translate(150 174)"><g><rect x="-.8" y="-7" width="1.6" height="7" fill="#6E5A3A"/><rect x="-2.4" y="-9.6" width="4.8" height="3.4" rx=".6" fill="#B5A04A" stroke="#15160F" stroke-width=".5"/><path d="M-1.2 -7.9 h2.4" stroke="#F7F6EF" stroke-width=".7"/></g></g>
+</svg>
+<svg id="trail-hike-am-br" viewBox="240 146 144 70" aria-hidden="true">
+<g class="trail-hike-am-land"><path d="M40 216 Q110 128 200 98 Q260 104 320 140 Q360 160 384 168 V216Z" fill="url(#trail-hike-am-hill)"/><path d="M360 174 L370.08 192.0 H365.04 L376.8 210.0 H363.36 V214 H356.64 V210.0 H343.2 L354.96 192.0 H349.92Z" fill="#121A0F"/><path d="M0 196 Q90 184 170 204 Q260 190 384 196 V216 H0Z" fill="#1C2616"/></g><ellipse class="trail-hike-am-fglow" cx="335" cy="200" rx="50" ry="26" fill="url(#trail-hike-am-fire)"></ellipse><g transform="translate(296 193)">
+    <path d="M-22 0 L0 -30 L4 0Z" fill="url(#trail-hike-am-tent)" stroke="#15160F" stroke-width="1"/>
+    <path d="M0 -30 L26 -26 L34 0 H4Z" fill="#8A7A34" stroke="#15160F" stroke-width="1"/>
+    <path d="M-8 0 L0 -18 L-1 0Z" fill="#3A3220"/>
+    <path d="M0 -30 L-1 -34 M-22 0 L-27 2 M34 0 L39 2" stroke="#A7A8A6" stroke-width=".7"/>
+    <path d="M-1 -2 Q-4 -10 0 -18" fill="none" stroke="#F2C46D" stroke-opacity=".5" stroke-width=".8"/>
+  </g><g transform="translate(340 200)">
+    <path d="M-8 2 L8 -2 M-8 -2 L8 2" stroke="#6E4A2A" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="-10" cy="2" r="1.8" fill="#5E6A58"/><circle cx="10" cy="2.4" r="1.6" fill="#5E6A58"/><circle cx="-6" cy="3.4" r="1.4" fill="#5E6A58"/><circle cx="6" cy="3.6" r="1.5" fill="#5E6A58"/>
+    <g class="trail-hike-am-flame"><path d="M-6 0 Q-7 -8 -2 -12 Q-2 -7 0 -6 Q1 -13 5 -16 Q4 -9 7 -6 Q8 -3 6 0Z" fill="#E89A7A"/>
+      <path d="M-3 0 Q-3 -5 0 -8 Q1 -4 3 -3 Q4 -1 3 0Z" fill="#F2C46D"/>
+      </g>
+    <g fill="none" stroke="#A7A8A6" stroke-width="1.1" stroke-linecap="round" opacity=".5">
+      <path class="trail-hike-am-smoke" d="M0 -18 q-3 -5 0 -10 q3 -5 0 -10"></path>
+    </g>
+  </g><circle class="trail-hike-am-ff" style="--t:43.2s;--k:-73.7s" cx="280" cy="178" r=".9" fill="#F2C46D"></circle><circle class="trail-hike-am-ff" style="--t:43.8s;--k:-74.8s" cx="296" cy="168" r=".9" fill="#F2C46D"></circle><circle class="trail-hike-am-ff" style="--t:44.4s;--k:-75.9s" cx="352" cy="176" r=".9" fill="#F2C46D"></circle><circle class="trail-hike-am-ff" style="--t:45.0s;--k:-77.0s" cx="366" cy="166" r=".9" fill="#F2C46D"></circle><circle class="trail-hike-am-ff" style="--t:45.6s;--k:-78.1s" cx="250" cy="186" r=".9" fill="#F2C46D"></circle><circle class="trail-hike-am-ff" style="--t:46.2s;--k:-79.2s" cx="322" cy="160" r=".9" fill="#F2C46D"></circle><ellipse cx="366" cy="209" rx="10" ry="1.6" fill="#000" opacity=".35"/><g class="trail-hike-am-bob"><g><g transform="translate(341.50 165.00) scale(0.05)"><rect x="196" y="468" width="120" height="226" rx="40" fill="#8A7A34" stroke="#15160F" stroke-opacity=".5" stroke-width="9"/><rect x="206" y="560" width="70" height="70" rx="16" fill="#B5A04A" stroke="#15160F" stroke-opacity=".4" stroke-width="7"/><path d="M206 500 Q256 470 312 492" fill="none" stroke="#6E6128" stroke-width="18"/><rect x="214" y="430" width="64" height="40" rx="14" fill="#C96A4A" stroke="#15160F" stroke-opacity=".4" stroke-width="7"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#trail-hike-am-body)" stroke="#0A0B18" stroke-opacity=".25" stroke-width="9"/><ellipse cx="470" cy="521" rx="25" ry="40" fill="#0A0B18"/><ellipse cx="557" cy="521" rx="25" ry="40" fill="#0A0B18"/><circle cx="478" cy="506" r="8" fill="#FFFFFF"/><circle cx="565" cy="506" r="8" fill="#FFFFFF"/><ellipse cx="420" cy="578" rx="22" ry="12" fill="#FF8FB1" opacity=".45"/><ellipse cx="606" cy="576" rx="20" ry="11" fill="#FF8FB1" opacity=".45"/><path d="M300 470 Q356 560 318 700" fill="none" stroke="#8A7A34" stroke-width="22" stroke-linecap="round"/><path d="M738 410 L692 900" stroke="#15160F" stroke-opacity=".45" stroke-width="30" stroke-linecap="round"/><path d="M738 410 L692 900" stroke="#A0703A" stroke-width="20" stroke-linecap="round"/><circle cx="739" cy="408" r="18" fill="#7FD6A0" stroke="#15160F" stroke-opacity=".4" stroke-width="6"/><path d="M610 706 Q664 690 690 746 Q664 784 618 760 Q596 734 610 706Z" fill="url(#trail-hike-am-body)" stroke="#15160F" stroke-opacity=".25" stroke-width="9" transform="translate(70 -110)"/></g></g></g>
+</svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<!-- cable-car always-on ambient overlay (layer: behind).
+Scene: A small yellow gondola sways on a cable in front of a snowy peak with a few twinkling stars in the upper-right corner below the top bar; pines and wildflowers sway on a little meadow in the bottom-left corner, and in the bottom-right the ghost with an edelweiss on its head bobs beside a fence post where a cow bell gently swings among more flowers.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives in the bottom corners and the upper-right corner, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (summer-meadow greens, pale rock and lighter pines); reducedMotion -> body.reduced (one still frame, no motion).
+     CSS animation only (gondola sway, bell swing, flower sway, star twinkle, ghost bob); the script only handles messages and pausing.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>cable-car ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--art:0.7}
+body.light{--art:0.8}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible;opacity:var(--art)}
+.cable-car-am-lt{display:none}body.light .cable-car-am-lt{display:inline}body.light .cable-car-am-dk{display:none}
+.cable-car-am-bob{animation:cable-car-am-bob 7s ease-in-out infinite}
+@keyframes cable-car-am-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.cable-car-am-sway{transform-box:fill-box;transform-origin:50% 100%;animation:cable-car-am-sway var(--t,7s) ease-in-out var(--k,0s) infinite}
+.cable-car-am-hang{transform-box:fill-box;transform-origin:50% 0%;animation:cable-car-am-sway var(--t,7s) ease-in-out var(--k,0s) infinite}
+@keyframes cable-car-am-sway{0%,100%{transform:rotate(calc(var(--a,2.5deg) * -1))}50%{transform:rotate(var(--a,2.5deg))}}
+.cable-car-am-tw{animation:cable-car-am-tw var(--t,7s) ease-in-out var(--k,0s) infinite}
+@keyframes cable-car-am-tw{0%,100%{opacity:1}50%{opacity:.35}}
+.cable-car-am-float{animation:cable-car-am-float var(--t,9s) ease-in-out var(--k,0s) infinite}
+@keyframes cable-car-am-float{0%,100%{transform:translateY(0)}50%{transform:translateY(var(--b,-4px))}}
+.cable-car-am-steam{animation:cable-car-am-steam var(--t,6s) ease-in-out var(--k,0s) infinite}
+@keyframes cable-car-am-steam{0%{opacity:0;transform:translate(0,2px)}50%{opacity:.8}100%{opacity:0;transform:translate(-3px,-8px)}}
+.cable-car-am-spin{transform-box:fill-box;transform-origin:50% 50%;animation:cable-car-am-spin var(--t,40s) linear infinite}
+@keyframes cable-car-am-spin{to{transform:rotate(360deg)}}
+.cable-car-am-blink{transform-box:fill-box;transform-origin:50% 50%;animation:cable-car-am-blink var(--t,8s) ease-in-out var(--k,0s) infinite}
+@keyframes cable-car-am-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.1)}}
+.cable-car-am-drift{animation:cable-car-am-drift var(--t,30s) ease-in-out var(--k,0s) infinite alternate}
+@keyframes cable-car-am-drift{from{transform:translateX(0)}to{transform:translateX(var(--dx,-16px))}}
+.cable-car-am-fly{animation:cable-car-am-fly var(--t,12s) ease-in-out var(--k,0s) infinite}
+@keyframes cable-car-am-fly{0%,100%{transform:translate(0,0)}33%{transform:translate(var(--fx),var(--fy))}66%{transform:translate(calc(var(--fx) * -.6),calc(var(--fy) * -1 - 4px))}}
+.cable-car-am-flap{transform-box:fill-box;transform-origin:50% 50%;animation:cable-car-am-flap var(--t,1s) ease-in-out infinite}
+@keyframes cable-car-am-flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.4)}}
+body.light .cable-car-am-gb{stroke-opacity:.55}
+.cable-car-am-fade{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40px);mask-image:linear-gradient(to bottom,transparent,#000 40px)}
+#cable-car-am-glow{position:fixed;right:0;top:42px;width:42vw;height:34vh;background:radial-gradient(ellipse 70% 60% at 100% 0%,rgba(242,224,106,.10),rgba(242,224,106,.03) 50%,rgba(242,224,106,0) 80%)}
+#cable-car-am-low{position:fixed;left:0;right:0;bottom:0;height:24vh;background:linear-gradient(to top,rgba(127,214,160,.07),rgba(127,214,160,.03) 50%,rgba(127,214,160,0))}
+body.light #cable-car-am-glow{background:radial-gradient(ellipse 70% 60% at 100% 0%,rgba(8,116,166,.14),rgba(8,116,166,.04) 50%,rgba(8,116,166,0) 80%)}
+body.light #cable-car-am-low{background:linear-gradient(to top,rgba(46,122,58,.12),rgba(46,122,58,.04) 50%,rgba(46,122,58,0))}
+#cable-car-am-sky{right:clamp(12px,2vw,36px);top:54px;width:clamp(200px,20vw,300px);aspect-ratio:260/100}
+#cable-car-am-left{left:0;bottom:0;height:clamp(64px,10.5vh,116px);aspect-ratio:200/90}
+#cable-car-am-nook{right:clamp(4px,1vw,18px);bottom:0;height:clamp(92px,15vh,160px);aspect-ratio:150/120}
+body{--cc-g:#1E3A2A;--cc-pine:#16302A;--cc-rock:#3A4844;--cc-cable:#0B1612}body.light{--cc-g:#B8D8A8;--cc-pine:#7AA87E;--cc-rock:#B8C4BE;--cc-cable:#4A5A54}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#cable-car-am-left{translate:136px 0}
+</style></head>
+<body>
+<div id="cable-car-am-glow" class="cable-car-am-fade"></div>
+<div id="cable-car-am-low"></div>
+<svg id="cable-car-am-sky" viewBox="0 0 260 100" aria-hidden="true"><g fill="#E8F2EC"><circle class="cable-car-am-tw" cx="30" cy="16" r="1.2"/><circle class="cable-car-am-tw" style="--t:9s;--k:-3s" cx="200" cy="12" r="1"/><circle class="cable-car-am-tw" style="--t:8s;--k:-5s" cx="110" cy="30" r="1.1"/></g><path d="M150 100 L232 18 L260 44 V100Z" fill="var(--cc-rock)"/><path d="M232 18 L216 36 L224 34 L232 42 L240 34 L248 36Z" fill="#E6EEE8"/><path d="M0 86 L250 26" stroke="var(--cc-cable)" stroke-width="1.2"/><g transform="translate(118 57.7)"><g class="cable-car-am-hang" style="--t:6s;--a:3deg"><g transform="scale(.22)"><rect x="-4" y="0" width="8" height="52" fill="#3A4040"/><rect x="-20" y="-9" width="40" height="15" rx="5" fill="#4A5050" stroke="#0B1612" stroke-width="2"/><rect x="-50" y="62" width="100" height="48" rx="8" fill="#9FD6F0"/><path d="M-62 70 Q-62 50 -42 50 H42 Q62 50 62 70 V124 Q62 142 42 142 H-42 Q-62 142 -62 124Z M-48 64 H48 V108 H-48Z" fill="#F2E06A" fill-rule="evenodd" stroke="#0B1612" stroke-width="3"/><rect x="-62" y="116" width="124" height="10" fill="#D9B840"/></g></g></g></svg>
+<svg id="cable-car-am-left" viewBox="0 40 200 90" aria-hidden="true"><defs><g id="cable-car-am-fl"><path d="M0 0 V-14" stroke="#2A5A34" stroke-width="2"/><circle cx="0" cy="-20" r="3.4"/><circle cx="3.8" cy="-17.2" r="3.4"/><circle cx="2.4" cy="-12.8" r="3.4"/><circle cx="-2.4" cy="-12.8" r="3.4"/><circle cx="-3.8" cy="-17.2" r="3.4"/><circle cx="0" cy="-16" r="2.4" fill="#F2E06A"/></g><path id="cable-car-am-pine" d="M0 0 L-24 0 L-8 -22 L-18 -22 L0 -52 L18 -22 L8 -22 L24 0Z" fill="var(--cc-pine)"/></defs><path d="M-10 130 V114 Q70 104 150 110 Q180 114 210 124 V130Z" fill="var(--cc-g)"/><use href="#cable-car-am-pine" transform="translate(20 112) scale(.5)"/><use href="#cable-car-am-pine" transform="translate(54 112) scale(.5)"/><use href="#cable-car-am-pine" transform="translate(160 112) scale(.5)"/><g class="cable-car-am-sway" style="--t:6.4s;--k:-4.3s"><use href="#cable-car-am-fl" fill="#FF8A80" transform="translate(8 121) scale(.8)"/></g><g class="cable-car-am-sway" style="--t:8.7s;--k:-0.4s"><use href="#cable-car-am-fl" fill="#E0A8F0" transform="translate(16 120) scale(.8)"/></g><g class="cable-car-am-sway" style="--t:6.1s;--k:-1.9s"><use href="#cable-car-am-fl" fill="#9FD6F0" transform="translate(30 119) scale(.8)"/></g><g class="cable-car-am-sway" style="--t:8.2s;--k:-0.8s"><use href="#cable-car-am-fl" fill="#FFFFFF" transform="translate(42 120) scale(.8)"/></g><g class="cable-car-am-sway" style="--t:7.5s;--k:-4.6s"><use href="#cable-car-am-fl" fill="#F2E06A" transform="translate(50 123) scale(.8)"/></g><g class="cable-car-am-sway" style="--t:7.2s;--k:-3.7s"><use href="#cable-car-am-fl" fill="#FFB27A" transform="translate(64 118) scale(.8)"/></g><g class="cable-car-am-sway" style="--t:8.0s;--k:-3.6s"><use href="#cable-car-am-fl" fill="#FF8A80" transform="translate(72 122) scale(.8)"/></g><g class="cable-car-am-sway" style="--t:6.8s;--k:-1.0s"><use href="#cable-car-am-fl" fill="#E0A8F0" transform="translate(85 123) scale(.8)"/></g><g class="cable-car-am-sway" style="--t:6.6s;--k:-4.4s"><use href="#cable-car-am-fl" fill="#9FD6F0" transform="translate(95 118) scale(.8)"/></g><g class="cable-car-am-sway" style="--t:7.1s;--k:-2.5s"><use href="#cable-car-am-fl" fill="#FFFFFF" transform="translate(109 124) scale(.8)"/></g><g class="cable-car-am-sway" style="--t:8.7s;--k:-0.6s"><use href="#cable-car-am-fl" fill="#F2E06A" transform="translate(115 121) scale(.8)"/></g><g class="cable-car-am-sway" style="--t:7.7s;--k:-4.5s"><use href="#cable-car-am-fl" fill="#FFB27A" transform="translate(130 123) scale(.8)"/></g><g class="cable-car-am-sway" style="--t:6.3s;--k:-2.7s"><use href="#cable-car-am-fl" fill="#FF8A80" transform="translate(138 124) scale(.8)"/></g><g class="cable-car-am-sway" style="--t:7.5s;--k:-4.6s"><use href="#cable-car-am-fl" fill="#E0A8F0" transform="translate(148 123) scale(.8)"/></g><g class="cable-car-am-sway" style="--t:7.9s;--k:-0.5s"><use href="#cable-car-am-fl" fill="#9FD6F0" transform="translate(162 121) scale(.8)"/></g><g class="cable-car-am-sway" style="--t:7.8s;--k:-4.8s"><use href="#cable-car-am-fl" fill="#FFFFFF" transform="translate(173 123) scale(.8)"/></g></svg>
+<svg id="cable-car-am-nook" viewBox="0 0 150 120" aria-hidden="true"><path d="M-10 120 V112 Q70 104 160 110 V120Z" fill="var(--cc-g)"/><ellipse cx="52" cy="111" rx="22" ry="2.6" fill="#05100A" opacity=".4"/><g class="cable-car-am-bob"><g transform="translate(6 22) scale(0.1)" stroke-linejoin="round"><path class="cable-car-am-gb" d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#0B1612" stroke-opacity=".25" stroke-width="9"/><ellipse cx="470" cy="521" rx="25" ry="40" fill="#0B1612"/><ellipse cx="557" cy="521" rx="25" ry="40" fill="#0B1612"/><circle cx="478" cy="506" r="8" fill="#FFFFFF"/><circle cx="565" cy="506" r="8" fill="#FFFFFF"/><ellipse cx="420" cy="578" rx="22" ry="12" fill="#FF8FB1" opacity=".45"/><ellipse cx="606" cy="576" rx="20" ry="11" fill="#FF8FB1" opacity=".45"/><path d="M488 590 Q512 612 536 590" fill="none" stroke="#0B1612" stroke-width="12" stroke-linecap="round"/><g transform="rotate(18 560 340)"><g><path d="M540.0 354.0 Q480.0 380.0 456.0 360.0 Q490.0 334.0 540.0 354.0Z" fill="#7FB87A" stroke="#0B1612" stroke-opacity=".35" stroke-width="6"/><path d="M580.0 354.0 Q640.0 380.0 664.0 360.0 Q630.0 334.0 580.0 354.0Z" fill="#6FA86A" stroke="#0B1612" stroke-opacity=".35" stroke-width="6"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(0 560 340)"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(45 560 340)"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(90 560 340)"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(135 560 340)"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(180 560 340)"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(225 560 340)"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(270 560 340)"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(315 560 340)"/><circle cx="560" cy="340" r="24.0" fill="#F2E06A" stroke="#0B1612" stroke-opacity=".35" stroke-width="6"/><circle cx="551.0" cy="334.0" r="6.0" fill="#D9B840"/><circle cx="568.0" cy="332.0" r="6.0" fill="#D9B840"/><circle cx="560.0" cy="348.0" r="6.0" fill="#D9B840"/><circle cx="570.0" cy="346.0" r="6.0" fill="#D9B840"/><circle cx="550.0" cy="348.0" r="6.0" fill="#D9B840"/></g></g></g></g><rect x="112" y="64" width="6" height="48" fill="#6A4A30"/><rect x="104" y="64" width="26" height="5" rx="1" fill="#6A4A30"/><g class="cable-car-am-hang" style="--t:3.6s;--a:10deg"><path d="M122 69 V76" stroke="#5A4A2A" stroke-width="1.4"/><path d="M116 90 L118 76 H126 L128 90Z" fill="#F2C46D" stroke="#0B1612" stroke-width="1"/><circle cx="122" cy="91" r="1.6" fill="#8A6A2A"/></g><g class="cable-car-am-sway" style="--t:7s;--k:-1s"><use href="#cable-car-am-fl" fill="#FF8A80" transform="translate(92 113) scale(.75)"/></g><g class="cable-car-am-sway" style="--t:8.4s;--k:-3s"><use href="#cable-car-am-fl" fill="#E0A8F0" transform="translate(100 113) scale(.75)"/></g><g class="cable-car-am-sway" style="--t:7.6s;--k:-5s"><use href="#cable-car-am-fl" fill="#FFFFFF" transform="translate(138 113) scale(.75)"/></g><g class="cable-car-am-sway" style="--t:6.8s;--k:-2s"><use href="#cable-car-am-fl" fill="#9FD6F0" transform="translate(144 113) scale(.75)"/></g></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

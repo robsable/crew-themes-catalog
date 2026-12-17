@@ -1,0 +1,117 @@
+<!doctype html>
+<!-- ocean-liner always-on ambient overlay (layer: behind).
+Scene: A calm sea at dusk: a faint striped Deco sun sits half-set on the horizon in the bottom-right corner, a low line of sea and a few soft swell marks run along the bottom edge, and now and then a single gull glides slowly across the upper right; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives at the edges.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (a deeper coral sun cut by ivory bands, a navy sea line on the ivory background); reducedMotion -> body.reduced (one still frame).
+     Performance: the sea line and the sun are still <svg>s; the gull is its own small <svg>, moved with transform and opacity only (1 drift).
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>ocean-liner ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--sun:#FF8A5C;--sun-o:.3;--cut:#0E1A2E;--glow:#FFB070;--glow-o:.1;--sea:#8FC6F2;--sea-o:.07;--sw:#A9B4C8;--sw-o:.14;--gull:#F4EEE2;--gull-o:.22}
+body.light{--sun:#D9553A;--sun-o:.22;--cut:#F8F3E8;--glow:#FF9A6B;--glow-o:.1;--sea:#2D5DA8;--sea-o:.06;--sw:#4F5B70;--sw-o:.12;--gull:#4F5B70;--gull-o:.2}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+#ocean-liner-amb-sea{left:0;bottom:0;width:100vw;height:clamp(40px,6vh,60px)}
+#ocean-liner-amb-sea .sea{fill:var(--sea);opacity:var(--sea-o)}
+#ocean-liner-amb-sea .sw{fill:none;stroke:var(--sw);stroke-width:1.4;opacity:var(--sw-o)}
+#ocean-liner-amb-glow{right:clamp(-20px,-1vw,0px);bottom:clamp(-80px,-5vh,-30px);width:clamp(260px,24vw,400px)}
+#ocean-liner-amb-sun{right:clamp(60px,7vw,130px);bottom:clamp(40px,6vh,60px);width:clamp(120px,10vw,170px);opacity:var(--sun-o)}
+#ocean-liner-amb-sun .sun{fill:var(--sun)}#ocean-liner-amb-sun .cut{fill:var(--cut)}
+#ocean-liner-amb-gull{right:clamp(160px,16vw,300px);top:clamp(80px,13vh,140px);width:clamp(20px,1.6vw,28px);opacity:0;animation:ocean-liner-amb-glide 60s ease-in-out infinite}
+@keyframes ocean-liner-amb-glide{0%{opacity:0;transform:translate(0,0)}12%{opacity:var(--gull-o)}55%{opacity:var(--gull-o);transform:translate(-110px,14px)}70%,100%{opacity:0;transform:translate(-150px,8px)}}
+body.reduced #ocean-liner-amb-gull{opacity:0}
+</style></head>
+<body>
+<svg id="ocean-liner-amb-sea" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><rect class="sea" y="0" width="1200" height="30"/><path class="sw" d="M140 8 q10 -3 20 0 M380 14 q12 -3 24 0 M620 7 q10 -3 20 0 M900 15 q12 -3 24 0 M1080 9 q10 -3 20 0"/></svg>
+<svg id="ocean-liner-amb-glow" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="ocean-liner-amb-halo"><stop offset="0" stop-color="var(--glow)" stop-opacity="1"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#ocean-liner-amb-halo)" style="opacity:var(--glow-o)"/></svg>
+<svg id="ocean-liner-amb-sun" viewBox="0 0 84 42" aria-hidden="true"><path class="sun" d="M2 42 A40 40 0 0 1 82 42Z"/><rect class="cut" x="0" y="22" width="84" height="2.4"/><rect class="cut" x="0" y="29" width="84" height="3.2"/><rect class="cut" x="0" y="36" width="84" height="4"/></svg>
+<svg id="ocean-liner-amb-gull" viewBox="-16 -9 32 12" aria-hidden="true"><path d="M-14 0 Q-7 -8 0 0 Q7 -8 14 0 Q7 -4 0 2 Q-7 -4 -14 0Z" fill="var(--gull)"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- calm idle-scene overlay.
+     Scene: Still, no motion: a quiet dusk lake with a stone cairn on the shore and the ghost resting there hugging its soft cushion; a crescent moon hangs over the water (light mode: a pale lilac morning with a soft day disc).
+     Trigger: shown fullscreen above the app (opaque picture under the 44px top bar, click-through) after 60 s idle; hidden on any input.
+     Does NOT build up: by design for Calm the scene simply appears and stays. There are no CSS keyframes, no SMIL and no timers,
+       so the picture is one still frame (free to show; Reduce motion changes nothing).
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (the pale morning palette); reducedMotion -> body.reduced (already still).
+     Performance: one still <svg>; nothing to pause on visibilitychange (body.paused is set for consistency). Self-contained, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>calm idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;
+  --sky1:#1C1A24;--sky2:#2A2734;--far:#312E3C;--hill:#2E2B38;--shore:#34313F;--water:#26242F;--line:#3C3948;
+  --s1:#5E5870;--s2:#7A7490;--s3:#958FAE;--s4:#B3AAD6;--moon:#E6E3EE;--glint:#E6E3EE;--reed:#7E8A78;--star:#C8C3D6;--shadow:#000}
+body.light{
+  --sky1:#E2DEEB;--sky2:#ECE9F2;--far:#DCD7E6;--hill:#D3CEDF;--shore:#CBC5D9;--water:#E0DCE9;--line:#CBC5D9;
+  --s1:#8F89A6;--s2:#A39DBA;--s3:#B6AFCE;--s4:#C9C0EA;--moon:#F8F7FB;--glint:#FFFFFF;--reed:#8E9C88;--star:#FFFFFF;--shadow:#5C5868}
+#calm-ov-art{position:fixed;left:0;top:44px;width:100vw;height:calc(100vh - 44px);display:block}
+.night{} .day{display:none} body.light .day{display:inline} body.light .night{display:none}
+</style></head>
+<body>
+<svg id="calm-ov-art" viewBox="0 0 384 216" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="calm-sc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
+<linearGradient id="calm-sc-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--shore)"/><stop offset=".25" stop-color="var(--water)"/><stop offset="1" stop-color="var(--water)"/></linearGradient>
+</defs>
+<rect width="384" height="216" fill="url(#calm-sc-sky)"/>
+<g class="night" fill="var(--star)" opacity=".35"><circle cx="150" cy="22" r="0.6"/><circle cx="196" cy="40" r="0.5"/><circle cx="232" cy="16" r="0.7"/><circle cx="268" cy="34" r="0.5"/><circle cx="318" cy="24" r="0.6"/><circle cx="352" cy="48" r="0.5"/><circle cx="176" cy="62" r="0.4"/><circle cx="290" cy="58" r="0.4"/><circle cx="118" cy="30" r="0.5"/><circle cx="84" cy="52" r="0.4"/></g>
+<!-- moon (night) / soft day disc (light) -->
+<path class="night" d="M318 32 a15 15 0 1 0 13 23 a11.5 11.5 0 1 1 -13 -23z" fill="var(--moon)" opacity=".82"/>
+<g class="day"><circle cx="322" cy="44" r="20" fill="var(--moon)" opacity=".45"/><circle cx="322" cy="44" r="13" fill="var(--moon)" opacity=".9"/></g>
+<!-- far hills and the shore line -->
+<path d="M0 132 Q60 118 120 126 T250 120 T384 126 V150 H0Z" fill="var(--far)"/>
+<path d="M0 140 Q64 128 128 136 T248 132 T384 136 V156 H0Z" fill="var(--hill)"/>
+<!-- the lake -->
+<rect y="150" width="384" height="66" fill="url(#calm-sc-water)"/>
+<g stroke="var(--line)" stroke-width="1" stroke-linecap="round" fill="none" opacity=".9">
+<path d="M136 172 H210 M196 190 H280 M250 206 H352 M300 166 H360 M120 200 H170"/></g>
+<!-- moon glint on the water -->
+<g class="night" fill="var(--glint)" opacity=".2"><ellipse cx="322" cy="176" rx="9" ry="1.6"/><ellipse cx="322" cy="184" rx="5" ry="1.1"/></g>
+<g class="day" fill="var(--glint)" opacity=".55"><ellipse cx="322" cy="176" rx="11" ry="1.8"/><ellipse cx="322" cy="184" rx="6" ry="1.2"/></g>
+<!-- reeds -->
+<g stroke="var(--reed)" stroke-width="1.3" fill="none" stroke-linecap="round">
+<path d="M290 152 Q291 136 289 124 M295 152 Q296 138 299 128 M300 152 Q299 141 303 134"/>
+<path d="M140 150 Q142 138 139 130 M145 150 Q146 140 149 134"/>
+</g>
+<!-- the stone cairn and its reflection -->
+<ellipse cx="246" cy="162" rx="22" ry="2.4" fill="var(--s1)" opacity=".3"/>
+<ellipse cx="246" cy="155" rx="20" ry="5.4" fill="var(--s1)"/>
+<ellipse cx="246" cy="147.5" rx="15" ry="4.4" fill="var(--s2)"/>
+<ellipse cx="246" cy="141" rx="10.5" ry="3.4" fill="var(--s3)"/>
+<ellipse cx="246" cy="135.6" rx="6.4" ry="2.6" fill="var(--s4)"/>
+<path d="M232 168 H260 M236 173 H256" stroke="var(--s2)" stroke-width="1" stroke-linecap="round" opacity=".35"/>
+<!-- the ghost resting by the water, hugging its cushion -->
+<ellipse cx="184" cy="157" rx="15" ry="1.8" fill="var(--shadow)" opacity=".22"/>
+<svg x="163" y="117" width="40" height="40" viewBox="190 300 560 560" overflow="visible"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#1A1A22" stroke-opacity=".45" stroke-width="16" stroke-linejoin="round"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="none" stroke="#2D2B38" stroke-opacity=".07" stroke-width="40" transform="translate(6 10)"/><path d="M469 561C448 561 445 536 445 521C445 507 447 496 452 490C456 483 462 480 469 480C476 480 483 483 487 490C492 497 495 507 495 521C495 546 485 561 469 561ZM556 561C535 561 532 536 532 521C532 507 534 496 539 490C543 483 549 480 556 480C563 480 570 483 574 490C579 497 582 507 582 521C582 546 572 561 556 561Z" fill="#1A1A22"/><rect x="296" y="606" width="318" height="156" rx="72" fill="#C3B8E6" stroke="#1A1A22" stroke-opacity=".45" stroke-width="14"/><path d="M334 640 Q455 612 576 640" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M330 724 Q455 748 580 724" stroke="#8A7FB8" stroke-opacity=".45" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="455" cy="684" r="15" fill="#8A7FB8"/><circle cx="451" cy="680" r="5" fill="#FFFFFF" opacity=".35"/><ellipse cx="306" cy="676" rx="30" ry="44" fill="#FFFFFF" stroke="#1A1A22" stroke-opacity=".45" stroke-width="12"/><ellipse cx="604" cy="676" rx="30" ry="44" fill="#FFFFFF" stroke="#1A1A22" stroke-opacity=".45" stroke-width="12"/><ellipse cx="430" cy="580" rx="18" ry="9" fill="#C3B8E6" opacity=".55"/><ellipse cx="600" cy="580" rx="18" ry="9" fill="#C3B8E6" opacity=".55"/></svg>
+</svg>
+<script>
+(function(){
+  // Nothing in this picture moves. The script only follows light/dark, Reduce motion and tab visibility.
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.addEventListener('visibilitychange', function(){ document.body.classList.toggle('paused', document.hidden); });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+</body></html>

@@ -1,0 +1,72 @@
+{
+  "slug": "unicorn-glade",
+  "name": "Unicorn Glade",
+  "emoji": "🦄",
+  "level": 2,
+  "formatVersion": 1,
+  "version": "1.0.0",
+  "branding": {
+    "botName": "UNICORN CREW"
+  },
+  "codeTheme": {
+    "dark": "tokyo-night",
+    "light": "github-light"
+  },
+  "fonts": [
+    {
+      "family": "Quicksand",
+      "file": "quicksand-vf.woff2",
+      "weight": 400,
+      "role": "sans"
+    },
+    {
+      "family": "Quicksand",
+      "file": "quicksand-vf.woff2",
+      "weight": 500,
+      "role": "sans"
+    },
+    {
+      "family": "Quicksand",
+      "file": "quicksand-vf.woff2",
+      "weight": 600,
+      "role": "sans"
+    },
+    {
+      "family": "Quicksand",
+      "file": "quicksand-vf.woff2",
+      "weight": 700,
+      "role": "sans"
+    },
+    {
+      "family": "Red Hat Mono",
+      "file": "red-hat-mono-vf.woff2",
+      "weight": 400,
+      "role": "mono"
+    },
+    {
+      "family": "Red Hat Mono",
+      "file": "red-hat-mono-vf.woff2",
+      "weight": 600,
+      "role": "mono"
+    }
+  ],
+  "overlays": [
+    {
+      "id": "ambient",
+      "src": "overlays/ambient.html",
+      "position": "fullscreen",
+      "layer": "behind",
+      "animation": "continuous",
+      "trigger": "continuous"
+    },
+    {
+      "id": "scene",
+      "src": "overlays/scene.html",
+      "position": "fullscreen",
+      "layer": "above",
+      "zIndex": 40,
+      "animation": "continuous",
+      "trigger": "idle-60s"
+    }
+  ]
+}

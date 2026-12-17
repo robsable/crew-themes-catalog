@@ -1,0 +1,155 @@
+<!doctype html>
+<!-- synth-rack always-on ambient overlay (layer: behind).
+     Scene: A faint oscilloscope trace sweeps along the bottom edge, small rack LEDs down both sides glow in a slow chase, and in the bottom-right corner the headphones ghost nods along to a little analog VU meter.
+     Layer: fullscreen transparent iframe BEHIND the chat, always running. Detail sits at the edges; the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> light-mode LED/metal palette; reducedMotion -> one still frame, no motion. Defaults to dark.
+     Canvas redraws at most 30 times a second, driven by the clock; everything pauses while the document is hidden.
+     Self-contained: inline canvas, no network, no sound. -->
+<html lang="en"><head><meta charset="utf-8"><title>synth-rack ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<script>
+(function(){
+  var BODY=new Path2D('M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z');
+  var EYES=new Path2D('M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z');
+  var BAND=new Path2D('M268 520 C262 250 672 250 666 520');
+
+  var PAL={
+    dark:{trace:'51,225,255', grid:'rgba(155,162,170,.10)', leds:['60,255,143','51,225,255','255,210,63','255,79,216'], ledOff:'rgba(73,79,84,.55)',
+      m0:'#2F3235', m1:'#22262A', mLine:'rgba(255,255,255,.035)', mEdge:'#494F54', face:'#1B1E21', ink:'rgba(184,190,196,.75)', red:'255,79,109',
+      needle:'#FFD23F', ghostA:.82, panelA:.62, ink2:'#22262A'},
+    light:{trace:'0,112,168', grid:'rgba(85,92,100,.14)', leds:['19,128,63','0,112,168','138,98,0','163,22,138'], ledOff:'rgba(155,162,170,.45)',
+      m0:'#FAFBFC', m1:'#DDE0E4', mLine:'rgba(0,0,0,.035)', mEdge:'#B8BEC4', face:'#F4F5F7', ink:'rgba(61,67,73,.75)', red:'194,31,62',
+      needle:'#C21F3E', ghostA:.9, panelA:.75, ink2:'#22262A'}
+  };
+  var cv=document.getElementById('c'), cx=cv.getContext('2d'), W=0, H=0, P=PAL.dark;
+  var light=false, reduced=false, T=0, prev=0, raf=0;
+  function size(){ var d=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight;
+    cv.width=Math.round(W*d); cv.height=Math.round(H*d); cx.setTransform(d,0,0,d,0,0); }
+  function hash(a,b){ var x=Math.sin(a*127.1+b*311.7)*43758.5453; return x-Math.floor(x); }
+
+  var BPM=84, beat=function(t){ return (t*BPM/60)%1; };
+
+  /* oscilloscope along the bottom edge: a slow beam sweep leaves a fading trace */
+  function scope(t){
+    var cy=H-14, A=Math.max(4,Math.min(8,H*.009)), sweep=7.5, bx=(t%sweep)/sweep*W;
+    // graticule: dotted centre line and small ticks
+    cx.fillStyle=P.grid;
+    for(var x=6;x<W;x+=6) cx.fillRect(x,cy,1,1);
+    for(x=40;x<W;x+=40){ cx.fillRect(x,cy-3,1,7); }
+    function y(x){ var u=x/W*Math.PI*2;
+      return cy + A*(.6*Math.sin(u*5+t*.35) + .28*Math.sin(u*13-t*.6+Math.sin(t*.2)*2) + .12*Math.sin(u*29+t*.4)) * (.75+.25*Math.sin(u*2+t*.1)); }
+    var seg=16;
+    for(var x0=0;x0<W;x0+=seg){
+      var d=bx-x0; if(d<0) d+=W;                               // distance behind the beam (wraps)
+      var a=.05+.33*Math.exp(-d/(W*.35));
+      cx.beginPath(); cx.moveTo(x0,y(x0)); for(var xx=x0+3;xx<=x0+seg;xx+=3) cx.lineTo(xx,y(xx));
+      cx.strokeStyle='rgba('+P.trace+','+(a*.3).toFixed(3)+')'; cx.lineWidth=3.5; cx.stroke();
+      cx.strokeStyle='rgba('+P.trace+','+a.toFixed(3)+')'; cx.lineWidth=1.1; cx.stroke();
+    }
+    var g=cx.createRadialGradient(bx,y(bx),0,bx,y(bx),7);
+    g.addColorStop(0,'rgba('+P.trace+',.6)'); g.addColorStop(1,'rgba('+P.trace+',0)');
+    cx.fillStyle=g; cx.beginPath(); cx.arc(bx,y(bx),7,0,7); cx.fill();
+  }
+
+  /* LEDs down both side edges: soft chase, with the odd slow blink */
+  function leds(t,rbot){
+    var top=54, gap=26;
+    [9,W-9].forEach(function(x,side){
+      var bot=side?rbot:H-50, n=Math.max(1,Math.floor((bot-top)/gap));
+      for(var i=0;i<=n;i++){
+        var yy=top+i*gap, ph=side? (n-i) : i;
+        var c=Math.cos(ph*.55-t*.8); var b=Math.pow(Math.max(0,c),8)*.55;
+        if(hash(i+side*50,Math.floor(t/2.9+i*.13))<.07) b=Math.max(b,.45);
+        var col=P.leds[(i+side)%4];
+        cx.fillStyle=P.ledOff; cx.beginPath(); cx.arc(x,yy,2.3,0,7); cx.fill();
+        if(b>.02){
+          var g=cx.createRadialGradient(x,yy,0,x,yy,8); g.addColorStop(0,'rgba('+col+','+(b*.7).toFixed(3)+')'); g.addColorStop(1,'rgba('+col+',0)');
+          cx.fillStyle=g; cx.beginPath(); cx.arc(x,yy,8,0,7); cx.fill();
+          cx.fillStyle='rgba('+col+','+Math.min(1,b*1.6).toFixed(3)+')'; cx.beginPath(); cx.arc(x,yy,2.3,0,7); cx.fill();
+        }
+      }
+    });
+  }
+
+  /* small brushed-metal analog VU meter */
+  function level(t){ var b=beat(t); return .42+.16*Math.sin(t*.9)+.09*Math.sin(t*2.3+1)+.22*Math.exp(-b*5); }
+  function vu(t,x,y,w,h){
+    cx.save(); cx.globalAlpha=P.panelA;
+    var g=cx.createLinearGradient(x,y,x,y+h); g.addColorStop(0,P.m0); g.addColorStop(1,P.m1);
+    cx.fillStyle=g; cx.beginPath(); cx.roundRect(x,y,w,h,5); cx.fill();
+    cx.strokeStyle=P.mEdge; cx.lineWidth=1; cx.stroke();
+    cx.fillStyle=P.mLine; for(var ly=y+2;ly<y+h-1;ly+=2) cx.fillRect(x+2,ly,w-4,1);          // brushed lines
+    // screws
+    cx.fillStyle=P.mEdge; [[x+5,y+5],[x+w-5,y+5],[x+5,y+h-5],[x+w-5,y+h-5]].forEach(function(p){ cx.beginPath(); cx.arc(p[0],p[1],1.4,0,7); cx.fill(); });
+    // face window
+    var fx=x+w*.12, fy=y+h*.16, fw=w*.76, fh=h*.64;
+    cx.fillStyle=P.face; cx.beginPath(); cx.roundRect(fx,fy,fw,fh,3); cx.fill();
+    var pcx=fx+fw/2, pcy=fy+fh*1.25, R=fh*1.0, a0=-Math.PI/2-.78, a1=-Math.PI/2+.78, ar=a0+(a1-a0)*.72;
+    cx.lineWidth=1.2; cx.strokeStyle=P.ink; cx.beginPath(); cx.arc(pcx,pcy,R,a0,ar); cx.stroke();
+    cx.strokeStyle='rgba('+P.red+',.85)'; cx.lineWidth=2.4; cx.beginPath(); cx.arc(pcx,pcy,R,ar,a1); cx.stroke();
+    cx.strokeStyle=P.ink; cx.lineWidth=1;
+    for(var k=0;k<=8;k++){ var a=a0+(a1-a0)*k/8, r2=R-(k%2?3:5);
+      cx.beginPath(); cx.moveTo(pcx+Math.cos(a)*R,pcy+Math.sin(a)*R); cx.lineTo(pcx+Math.cos(a)*r2,pcy+Math.sin(a)*r2); cx.stroke(); }
+    cx.fillStyle=P.ink; cx.font='600 '+Math.round(fh*.26)+'px system-ui,sans-serif'; cx.textAlign='center'; cx.fillText('VU',pcx,fy+fh*.86);
+    var lv=Math.min(1.04,level(t)), na=a0+(a1-a0)*lv;
+    cx.save(); cx.beginPath(); cx.rect(fx,fy,fw,fh); cx.clip();
+    cx.strokeStyle=P.needle; cx.lineWidth=1.3; cx.beginPath(); cx.moveTo(pcx,pcy); cx.lineTo(pcx+Math.cos(na)*(R+2),pcy+Math.sin(na)*(R+2)); cx.stroke();
+    cx.restore();
+    // peak LED
+    var pk=lv>.8; cx.fillStyle=pk?'rgba('+P.red+',1)':P.ledOff; cx.beginPath(); cx.arc(x+w-5,y+h/2,1.8,0,7); cx.fill();
+    cx.restore();
+  }
+
+  /* the headphones ghost (loader shape), nodding on the beat and blinking now and then */
+  function ghost(t,x,y,hgt){
+    var s=hgt/600, b=beat(t), nod=Math.pow(Math.sin(b*Math.PI),2);
+    cx.save(); cx.globalAlpha=P.ghostA;
+    cx.translate(x,y); cx.rotate(.07*nod-.02); cx.translate(0,-nod*hgt*.03);
+    cx.scale(s,s); cx.translate(-450,-870);
+    cx.lineJoin='round'; cx.lineCap='round';
+    cx.fillStyle='#FFFFFF'; cx.strokeStyle='#22262A'; cx.lineWidth=34; cx.stroke(BODY); cx.fill(BODY);
+    var bl=(t%4.6)>4.42 ? .12 : 1;                                   // blink
+    cx.save(); cx.translate(0,520); cx.scale(1,bl); cx.translate(0,-520); cx.fillStyle='#151719'; cx.fill(EYES); cx.restore();
+    cx.lineWidth=48; cx.stroke(BAND);
+    cx.lineWidth=30;
+    cx.fillStyle='#FF4FD8'; cx.beginPath(); cx.roundRect(200,440,110,170,48); cx.fill(); cx.stroke();
+    cx.fillStyle='#33E1FF'; cx.beginPath(); cx.roundRect(624,440,110,170,48); cx.fill(); cx.stroke();
+    cx.restore();
+    // tiny note that drifts up now and then
+    var np=(t%9)/9; if(np<.4){ var nt=np/.4; cx.save(); cx.globalAlpha=(1-nt)*.5*P.ghostA;
+      cx.fillStyle='rgba('+P.leds[3]+',1)'; cx.strokeStyle=cx.fillStyle; cx.lineWidth=1.2;
+      var nx=x-hgt*.5-nt*6, ny=y-hgt*.95-nt*hgt*.5;
+      cx.beginPath(); cx.ellipse(nx,ny,2.6,2,-.4,0,7); cx.fill(); cx.beginPath(); cx.moveTo(nx+2.3,ny-.5); cx.lineTo(nx+2.3,ny-9); cx.lineTo(nx+6,ny-7); cx.stroke(); cx.restore(); }
+  }
+
+  function draw(t){
+    cx.clearRect(0,0,W,H);
+    // VU meter tucked in the bottom-right gutter, the ghost sitting on top of it
+    var w=Math.max(46,Math.min(78,W*.045)), h=w*.62, x=W-w-14, y=H-28-h, gh=w*.92;
+    scope(t); leds(t,y-gh-14);
+    vu(t,x,y,w,h);
+    ghost(t,x+w*.5,y+gh*.06,gh);
+  }
+  /* clock-driven loop, capped at 30 redraws a second (timer, so it stops cleanly when hidden) */
+  function frame(){
+    raf=0; if(document.hidden||reduced) return;
+    var now=performance.now(); T+=Math.min(now-(prev||now),100)/1000; prev=now; draw(T);
+    raf=setTimeout(frame,34);
+  }
+  function stop(){ if(raf) clearTimeout(raf); raf=0; }
+  function start(){ prev=0; if(reduced){ stop(); draw(5.2); return; } if(!raf&&!document.hidden) raf=setTimeout(frame,34); }
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) stop(); else start(); });
+  window.addEventListener('resize',function(){ size(); draw(reduced?5.2:T); });
+  window.addEventListener('message',function(e){ var d=e.data||{}; if(d.type!=='theme:state') return;
+    light=d.mode==='light'; reduced=!!d.reducedMotion; P=light?PAL.light:PAL.dark;
+    draw(reduced?5.2:T); start(); });
+  size(); draw(0); start();
+})();
+</script>
+</body></html>

@@ -1,0 +1,249 @@
+<!doctype html>
+<!-- morning-dew idle-scene overlay.
+     Scene: morning-dew. Grass level at first light: dawn glows in the bottom-right corner; grass rises, a big leaf grows across the scene and the ghost settles at its tip holding a small leaf with one dewdrop; dewdrops form one at a time until seven sit on the big leaf catching the light; a ladybird walks up the leaf's middle vein and back; one drop slowly rolls down the leaf and joins another.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Builds up over ~40 s: the dark dawn sky and the corner sun glow first, then two rows of grass rise, the big leaf grows out from its stem
+       and its veins appear, the front grass and a silk thread with three tiny drops; the ghost rises onto the leaf tip; seven dewdrops form
+       one by one (13 s to 31 s); then the ladybird starts walking and the glints and the rolling drop begin (gentle loops: 1 ladybird,
+       1 rolling drop, 3 glints).
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (a pale-mint early morning: light sky, soft grass, brighter leaf); reducedMotion -> body.reduced (one finished still frame).
+     Performance: the backdrop is one still <svg> that only fades in once; every loop is its own small <svg>, moved with transform and opacity only.
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>morning-dew idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--s:max(calc(100vw / 384),calc((100vh - 44px) / 216))}
+#md-ov-veil{position:fixed;inset:0;background:rgba(6,11,7,.34);animation:md-ov-in 3s ease-out both}
+body.light #md-ov-veil{background:rgba(241,248,243,.18)}
+svg{position:fixed;display:block;overflow:hidden}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+#md-ov-art{left:0;top:44px;width:100vw;height:calc(100vh - 44px)}
+.md-ov-p{left:calc(50vw + (var(--x) - 192) * var(--s));top:calc(100vh - (216 - var(--y)) * var(--s));width:calc(var(--w) * var(--s));height:calc(var(--h) * var(--s));overflow:visible;will-change:transform,opacity}
+.md-ov-in{animation:md-ov-in 3s ease-out var(--d,0s) both}
+@keyframes md-ov-in{from{opacity:0}to{opacity:1}}
+.md-ov-slow{animation:md-ov-in 7s ease-in-out var(--d,0s) both}
+.md-ov-rise{animation:md-ov-rise 4s cubic-bezier(.2,.8,.3,1) var(--d,0s) both}
+@keyframes md-ov-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.md-ov-grow{transform-box:fill-box;transform-origin:var(--o,50% 100%);animation:md-ov-grow var(--t,4s) cubic-bezier(.3,.7,.3,1) var(--d,0s) both}
+@keyframes md-ov-grow{from{opacity:0;transform:scale(var(--sx,1),var(--sy,.1))}30%{opacity:1}to{opacity:1;transform:scale(1,1)}}
+.md-ov-pop{transform-box:fill-box;transform-origin:50% 70%;animation:md-ov-pop 1.8s cubic-bezier(.3,1.4,.6,1) var(--d,0s) both}
+@keyframes md-ov-pop{from{opacity:0;transform:scale(.15)}to{opacity:1;transform:scale(1)}}
+.md-ov-tw{animation:md-ov-in 2s ease-out var(--d,0s) both,md-ov-tw var(--t,5s) ease-in-out calc(var(--d,0s) + 2s + var(--k,0s)) infinite}
+@keyframes md-ov-tw{0%,100%{opacity:1}50%{opacity:.05}}
+.md-ov-bug{animation:md-ov-in 3s ease-out var(--d,0s) both,md-ov-walk 46s linear calc(var(--d,0s) + 2s) infinite}
+@keyframes md-ov-walk{0%{transform:translate(0,0) rotate(-20.61deg)}20%{transform:translate(calc(var(--s) * 45.88),calc(var(--s) * -17.25)) rotate(-20.61deg)}23%{transform:translate(calc(var(--s) * 45.88),calc(var(--s) * -17.25)) rotate(-22.08deg)}28%{transform:translate(calc(var(--s) * 45.88),calc(var(--s) * -17.25)) rotate(-22.08deg)}44%{transform:translate(calc(var(--s) * 94.59),calc(var(--s) * -37.01)) rotate(-22.08deg)}52%{transform:translate(calc(var(--s) * 94.59),calc(var(--s) * -37.01)) rotate(157.92deg)}70%{transform:translate(calc(var(--s) * 45.88),calc(var(--s) * -17.25)) rotate(157.92deg)}73%{transform:translate(calc(var(--s) * 45.88),calc(var(--s) * -17.25)) rotate(159.39deg)}90%{transform:translate(0,0) rotate(159.39deg)}98%,100%{transform:translate(0,0) rotate(339.39deg)}}
+.md-ov-roll{opacity:0;animation:md-ov-roll 17s ease-in-out var(--d,0s) infinite}
+@keyframes md-ov-roll{0%{opacity:0;transform:translate(0,0)}12%,22%{opacity:1;transform:translate(0,0)}72%{opacity:1;transform:translate(calc(var(--s) * var(--fx)),calc(var(--s) * var(--fy)))}80%,100%{opacity:0;transform:translate(calc(var(--s) * var(--fx)),calc(var(--s) * var(--fy)))}}
+body.done #md-ov-art *,body.done #md-ov-veil{animation:none!important}
+.c-sky1{fill:#0B110C}
+.s-sky1{stroke:#0B110C}
+.t-sky1{stop-color:#0B110C}
+.c-sky2{fill:#111A12}
+.s-sky2{stroke:#111A12}
+.t-sky2{stop-color:#111A12}
+.c-sky3{fill:#1C2419}
+.s-sky3{stroke:#1C2419}
+.t-sky3{stop-color:#1C2419}
+.c-g1{fill:#172119}
+.s-g1{stroke:#172119}
+.t-g1{stop-color:#172119}
+.c-g2{fill:#1F2C20}
+.s-g2{stroke:#1F2C20}
+.t-g2{stop-color:#1F2C20}
+.c-g3{fill:#0D150E}
+.s-g3{stroke:#0D150E}
+.t-g3{stop-color:#0D150E}
+.c-lf1{fill:#2F7550}
+.s-lf1{stroke:#2F7550}
+.t-lf1{stop-color:#2F7550}
+.c-lf2{fill:#4A9E68}
+.s-lf2{stroke:#4A9E68}
+.t-lf2{stop-color:#4A9E68}
+.c-lfe{fill:#1F4A31}
+.s-lfe{stroke:#1F4A31}
+.t-lfe{stop-color:#1F4A31}
+.c-vein{fill:#245A3C}
+.s-vein{stroke:#245A3C}
+.t-vein{stop-color:#245A3C}
+.c-vhl{fill:#6CC085}
+.s-vhl{stroke:#6CC085}
+.t-vhl{stop-color:#6CC085}
+.c-dsh{fill:#173B28}
+.s-dsh{stroke:#173B28}
+.t-dsh{stop-color:#173B28}
+.c-thr{fill:#A3B8A6}
+.s-thr{stroke:#A3B8A6}
+.t-thr{stop-color:#A3B8A6}
+.c-tdr{fill:#9EE6F2}
+.s-tdr{stroke:#9EE6F2}
+.t-tdr{stop-color:#9EE6F2}
+.c-sun{fill:#FFC9A0}
+.s-sun{stroke:#FFC9A0}
+.t-sun{stop-color:#FFC9A0}
+body.light .c-sky1{fill:#DCEEE2}
+body.light .s-sky1{stroke:#DCEEE2}
+body.light .t-sky1{stop-color:#DCEEE2}
+body.light .c-sky2{fill:#EBF6EE}
+body.light .s-sky2{stroke:#EBF6EE}
+body.light .t-sky2{stop-color:#EBF6EE}
+body.light .c-sky3{fill:#F8EEE2}
+body.light .s-sky3{stroke:#F8EEE2}
+body.light .t-sky3{stop-color:#F8EEE2}
+body.light .c-g1{fill:#BFDCC8}
+body.light .s-g1{stroke:#BFDCC8}
+body.light .t-g1{stop-color:#BFDCC8}
+body.light .c-g2{fill:#A3CBAF}
+body.light .s-g2{stroke:#A3CBAF}
+body.light .t-g2{stop-color:#A3CBAF}
+body.light .c-g3{fill:#6FA47E}
+body.light .s-g3{stroke:#6FA47E}
+body.light .t-g3{stop-color:#6FA47E}
+body.light .c-lf1{fill:#4E9F60}
+body.light .s-lf1{stroke:#4E9F60}
+body.light .t-lf1{stop-color:#4E9F60}
+body.light .c-lf2{fill:#79C488}
+body.light .s-lf2{stroke:#79C488}
+body.light .t-lf2{stop-color:#79C488}
+body.light .c-lfe{fill:#3A7F4C}
+body.light .s-lfe{stroke:#3A7F4C}
+body.light .t-lfe{stop-color:#3A7F4C}
+body.light .c-vein{fill:#3A8350}
+body.light .s-vein{stroke:#3A8350}
+body.light .t-vein{stop-color:#3A8350}
+body.light .c-vhl{fill:#A6DFB0}
+body.light .s-vhl{stroke:#A6DFB0}
+body.light .t-vhl{stop-color:#A6DFB0}
+body.light .c-dsh{fill:#2E7A3A}
+body.light .s-dsh{stroke:#2E7A3A}
+body.light .t-dsh{stop-color:#2E7A3A}
+body.light .c-thr{fill:#4C6250}
+body.light .s-thr{stroke:#4C6250}
+body.light .t-thr{stop-color:#4C6250}
+body.light .c-tdr{fill:#4FB8CC}
+body.light .s-tdr{stroke:#4FB8CC}
+body.light .t-tdr{stop-color:#4FB8CC}
+body.light .c-sun{fill:#FFBE8E}
+body.light .s-sun{stroke:#FFBE8E}
+body.light .t-sun{stop-color:#FFBE8E}
+</style></head>
+<body>
+<div class="veil" id="md-ov-veil"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="md-sc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="t-sky1"/><stop offset=".6" class="t-sky2"/><stop offset="1" class="t-sky3"/></linearGradient><radialGradient id="md-sc-dawn" cx=".5" cy=".5" r=".5"><stop offset="0" class="t-sun" stop-opacity=".42"/><stop offset=".35" class="t-sun" stop-opacity=".14"/><stop offset="1" class="t-sun" stop-opacity="0"/></radialGradient><linearGradient id="md-sc-leaf" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" class="t-lf1"/><stop offset="1" class="t-lf2"/></linearGradient><radialGradient id="md-sc-drop" cx=".36" cy=".32" r=".72"><stop offset="0" stop-color="#F2FDFF"/><stop offset=".45" stop-color="#9EE6F2"/><stop offset="1" stop-color="#3FA8C0"/></radialGradient><radialGradient id="md-g-drop" cx=".38" cy=".34" r=".7"><stop offset="0" stop-color="#F2FDFF"/><stop offset=".45" stop-color="#9EE6F2"/><stop offset="1" stop-color="#3FA8C0"/></radialGradient><linearGradient id="md-g-leaf" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3E8C5E"/><stop offset="1" stop-color="#76CC86"/></linearGradient></defs></svg>
+<svg id="md-ov-art" viewBox="0 0 384 216" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="md-ov-in" style="--d:0.0s"><rect width="384" height="216" fill="url(#md-sc-sky)"/></g>
+<g class="md-ov-slow" style="--d:1.5s"><circle cx="352" cy="214" r="160" fill="url(#md-sc-dawn)"/><circle cx="352" cy="214" r="44" class="c-sun" opacity=".08"/><circle cx="352" cy="214" r="32" class="c-sun" opacity=".12"/><circle cx="352" cy="214" r="20" class="c-sun" opacity=".9"/></g>
+<g class="md-ov-rise" style="--d:3.0s"><g class="c-g1"><path d="M-8 216 Q-7.62 187.35 -6.92 163.9 Q-1.37 192.56 -1.69 216Z"/><path d="M-1 216 Q-0.95 187.06 -0.86 163.37 Q4.51 192.32 4.47 216Z"/><path d="M6 216 Q6.08 193.24 6.21 174.61 Q11.64 197.38 11.57 216Z"/><path d="M13 216 Q10.44 179.85 5.69 150.28 Q15.57 186.43 17.76 216Z"/><path d="M20 216 Q21.95 195.31 25.57 178.37 Q27.41 199.07 25.73 216Z"/><path d="M27 216 Q30.04 196.38 35.68 180.32 Q36.02 199.95 33.41 216Z"/><path d="M34 216 Q34.73 182.91 36.08 155.84 Q39.02 188.93 38.39 216Z"/><path d="M41 216 Q41.18 196.97 41.51 181.4 Q45.3 200.43 45.15 216Z"/><path d="M48 216 Q46.37 193.12 43.35 174.39 Q50.68 197.28 52.08 216Z"/><path d="M55 216 Q54.63 187.09 53.93 163.44 Q60.78 192.35 61.11 216Z"/><path d="M62 216 Q62.88 185.88 64.53 161.24 Q68.01 191.36 67.25 216Z"/><path d="M69 216 Q68.73 182.73 68.23 155.5 Q73.46 188.78 73.7 216Z"/><path d="M76 216 Q79.12 175.35 84.92 142.09 Q84.78 182.74 82.1 216Z"/><path d="M83 216 Q81.84 181.73 79.67 153.69 Q86.58 187.96 87.57 216Z"/><path d="M90 216 Q87.29 190.94 82.26 170.44 Q93.59 195.5 95.92 216Z"/><path d="M97 216 Q99.18 188.49 103.24 165.98 Q103.84 193.49 101.97 216Z"/><path d="M104 216 Q106.19 176.22 110.25 143.68 Q109.88 183.46 108 216Z"/><path d="M111 216 Q113.58 192.69 118.38 173.61 Q118.39 196.93 116.17 216Z"/><path d="M118 216 Q117.35 175.73 116.15 142.79 Q121.63 183.05 122.18 216Z"/><path d="M125 216 Q126.75 183.45 130.01 156.82 Q131.18 189.37 129.67 216Z"/><path d="M132 216 Q130.95 195.38 128.99 178.51 Q137.51 199.13 138.41 216Z"/><path d="M139 216 Q136.59 180.62 132.12 151.68 Q141.55 187.06 143.62 216Z"/><path d="M146 216 Q143.23 195.08 138.08 177.96 Q149.62 198.88 151.99 216Z"/><path d="M153 216 Q153.37 193.39 154.07 174.89 Q158.44 197.5 158.12 216Z"/><path d="M160 216 Q161.46 193.1 164.17 174.37 Q165.58 197.27 164.33 216Z"/><path d="M167 216 Q164.58 183.14 160.1 156.25 Q169.98 189.11 172.05 216Z"/><path d="M174 216 Q172.55 192.62 169.86 173.49 Q179.18 196.87 180.43 216Z"/><path d="M181 216 Q179.77 179.62 177.47 149.86 Q186.15 186.24 187.21 216Z"/><path d="M188 216 Q187.33 192.66 186.1 173.57 Q193.57 196.91 194.14 216Z"/><path d="M195 216 Q192.48 183.18 187.81 156.33 Q199.32 189.15 201.47 216Z"/><path d="M202 216 Q200.48 192.61 197.65 173.47 Q206.63 196.86 207.93 216Z"/><path d="M209 216 Q207.72 190.06 205.33 168.84 Q212.08 194.78 213.18 216Z"/><path d="M216 216 Q216.52 195.32 217.49 178.4 Q221.05 199.08 220.61 216Z"/><path d="M223 216 Q222.19 184.07 220.69 157.95 Q227.44 189.88 228.13 216Z"/><path d="M230 216 Q229.9 176.2 229.71 143.63 Q235.35 183.44 235.44 216Z"/><path d="M237 216 Q235 178.24 231.29 147.34 Q239.67 185.1 241.39 216Z"/><path d="M244 216 Q246 177.31 249.72 145.66 Q250.34 184.35 248.62 216Z"/><path d="M251 216 Q252.51 193.12 255.31 174.41 Q258.64 197.28 257.35 216Z"/><path d="M258 216 Q260.84 192.98 266.1 174.14 Q266.64 197.16 264.21 216Z"/><path d="M265 216 Q264.51 184.02 263.59 157.86 Q268.84 189.84 269.26 216Z"/><path d="M272 216 Q274.91 196.45 280.33 180.45 Q279.09 200 276.6 216Z"/><path d="M279 216 Q277.47 181.8 274.63 153.82 Q283.75 188.02 285.06 216Z"/><path d="M286 216 Q284.7 184.18 282.28 158.14 Q289.32 189.96 290.44 216Z"/><path d="M293 216 Q290.28 181.45 285.24 153.19 Q295.24 187.73 297.57 216Z"/><path d="M300 216 Q302.22 184.99 306.34 159.63 Q307.44 190.63 305.54 216Z"/><path d="M307 216 Q309.63 191.14 314.51 170.79 Q313.76 195.66 311.51 216Z"/><path d="M314 216 Q312.55 196.94 309.85 181.34 Q317.87 200.4 319.11 216Z"/><path d="M321 216 Q318.96 195.97 315.17 179.58 Q324.17 199.61 325.92 216Z"/><path d="M328 216 Q325.68 184.71 321.37 159.11 Q330.92 190.4 332.91 216Z"/><path d="M335 216 Q338.03 177.7 343.65 146.36 Q343.24 184.66 340.64 216Z"/><path d="M342 216 Q342.53 182.09 343.52 154.35 Q346.81 188.26 346.35 216Z"/><path d="M349 216 Q345.96 196.53 340.32 180.6 Q352.67 200.07 355.28 216Z"/><path d="M356 216 Q358.92 181.88 364.33 153.96 Q362.55 188.08 360.05 216Z"/><path d="M363 216 Q362.89 183.3 362.68 156.55 Q368.73 189.25 368.83 216Z"/><path d="M370 216 Q373.15 190.28 378.99 169.24 Q376.88 194.96 374.19 216Z"/><path d="M377 216 Q378.49 185.29 381.27 160.16 Q384.53 190.87 383.25 216Z"/><path d="M384 216 Q385.28 181.08 387.67 152.52 Q391.08 187.43 389.98 216Z"/><path d="M391 216 Q390.07 177.17 388.33 145.4 Q395.91 184.23 396.71 216Z"/></g></g>
+<g class="md-ov-rise" style="--d:4.5s"><g class="c-g2"><path d="M-2.4 216 Q-2.86 192.69 -3.72 173.61 Q2.79 196.92 3.18 216Z"/><path d="M5.45 216 Q6.15 197.28 7.45 181.96 Q10.82 200.68 10.22 216Z"/><path d="M12.33 216 Q9.98 196.72 5.61 180.95 Q15.59 200.23 17.61 216Z"/><path d="M21.97 216 Q23.25 192.55 25.62 173.37 Q27.85 196.81 26.75 216Z"/><path d="M28.94 216 Q28.61 197.15 27.99 181.73 Q34.33 200.58 34.62 216Z"/><path d="M34.34 216 Q31.7 194.55 26.81 176.99 Q37.28 198.45 39.54 216Z"/><path d="M43.92 216 Q45.03 202.55 47.1 191.55 Q49.87 205 48.92 216Z"/><path d="M52.46 216 Q51.09 191.92 48.55 172.23 Q55.31 196.3 56.48 216Z"/><path d="M59.2 216 Q57.54 195.66 54.45 179.01 Q62.12 199.36 63.54 216Z"/><path d="M69.62 216 Q69.3 195.94 68.69 179.52 Q75.13 199.58 75.41 216Z"/><path d="M75.31 216 Q73.62 195.85 70.48 179.35 Q78.72 199.51 80.17 216Z"/><path d="M85.22 216 Q87.35 192.02 91.31 172.4 Q91.82 196.38 89.99 216Z"/><path d="M92.33 216 Q90.3 201.23 86.51 189.14 Q95.58 203.91 97.33 216Z"/><path d="M101.35 216 Q102.53 193.03 104.73 174.24 Q108.26 197.21 107.25 216Z"/><path d="M107.11 216 Q106.83 203.5 106.32 193.26 Q111.42 205.77 111.66 216Z"/><path d="M114.86 216 Q115.56 199.72 116.87 186.41 Q120.45 202.68 119.84 216Z"/><path d="M123.26 216 Q125.96 193.18 130.97 174.5 Q130.48 197.33 128.17 216Z"/><path d="M130.3 216 Q132.39 205.62 136.26 197.12 Q136.17 207.5 134.38 216Z"/><path d="M140.83 216 Q139.77 197.31 137.78 182.02 Q145.5 200.71 146.42 216Z"/><path d="M146.08 216 Q145.82 204.01 145.35 194.2 Q149.91 206.19 150.13 216Z"/><path d="M157.32 216 Q155.31 202.44 151.57 191.35 Q159.69 204.91 161.41 216Z"/><path d="M164.52 216 Q165.24 199.22 166.6 185.5 Q170.45 202.27 169.83 216Z"/><path d="M173.23 216 Q174.26 191.34 176.18 171.16 Q178.51 195.82 177.63 216Z"/><path d="M179.9 216 Q177.16 203.35 172.07 193 Q182.5 205.65 184.84 216Z"/><path d="M188.86 216 Q187.58 203.34 185.21 192.99 Q192.46 205.64 193.55 216Z"/><path d="M196.79 216 Q197.43 198.09 198.62 183.43 Q202.85 201.34 202.3 216Z"/><path d="M203.57 216 Q205.85 193.9 210.07 175.83 Q209.7 197.92 207.75 216Z"/><path d="M213.73 216 Q211.66 194.98 207.81 177.77 Q216.86 198.8 218.64 216Z"/><path d="M220.5 216 Q219.81 192.09 218.53 172.52 Q225.05 196.43 225.64 216Z"/><path d="M229.52 216 Q232.01 193.83 236.63 175.69 Q236.58 197.86 234.44 216Z"/><path d="M236.61 216 Q237.85 202.94 240.16 192.26 Q243.31 205.32 242.24 216Z"/><path d="M244.57 216 Q242.96 195.05 239.98 177.91 Q248.99 198.86 250.37 216Z"/><path d="M253.92 216 Q254.13 191.05 254.51 170.63 Q259.68 195.59 259.5 216Z"/><path d="M259.28 216 Q261.27 192.09 264.97 172.52 Q265.69 196.43 263.98 216Z"/><path d="M266.33 216 Q266.61 199.31 267.14 185.65 Q272.11 202.34 271.87 216Z"/><path d="M275.95 216 Q277.68 205.66 280.9 197.2 Q281.56 207.54 280.08 216Z"/><path d="M285.2 216 Q284.28 203.44 282.56 193.16 Q289.98 205.72 290.78 216Z"/><path d="M290.56 216 Q290.65 203.81 290.83 193.84 Q296.09 206.03 296.01 216Z"/><path d="M301.36 216 Q303.86 195.48 308.49 178.7 Q308.48 199.21 306.35 216Z"/><path d="M309.8 216 Q308.24 204.78 305.34 195.59 Q313.51 206.82 314.85 216Z"/><path d="M315.16 216 Q315.94 194.88 317.38 177.59 Q320.87 198.72 320.21 216Z"/><path d="M325.37 216 Q324.32 197.48 322.36 182.32 Q329.23 200.84 330.14 216Z"/><path d="M333.38 216 Q331.75 192.23 328.71 172.79 Q337.68 196.55 339.08 216Z"/><path d="M341.87 216 Q342.28 198.03 343.04 183.32 Q346.63 201.29 346.28 216Z"/><path d="M348.14 216 Q348.73 198.35 349.83 183.91 Q352.7 201.56 352.2 216Z"/><path d="M357.88 216 Q357.32 198.15 356.29 183.55 Q363 201.4 363.48 216Z"/><path d="M364.25 216 Q365.32 198.54 367.31 184.25 Q369.3 201.71 368.38 216Z"/><path d="M372.15 216 Q374.71 199.73 379.46 186.41 Q380.19 202.69 378 216Z"/><path d="M379.08 216 Q376.99 198.81 373.11 184.75 Q382.15 201.94 383.94 216Z"/><path d="M389.26 216 Q389.13 192.23 388.89 172.78 Q393.78 196.55 393.9 216Z"/><path d="M98 216 Q95.9 133.5 92 66 Q102.2 148.5 104 216Z"/><path d="M170 216 Q172.8 137.9 178 74 Q178.4 152.1 176 216Z"/></g></g>
+<g class="md-ov-grow" style="--d:6.0s;--o:0% 100%;--t:4s;--sx:.25;--sy:.25"><path d="M70 192 Q60 204 50 220" fill="none" class="s-lfe" stroke-width="2.4" stroke-linecap="round"/><path d="M70 192 C106 128 222 94 326 90 C282 150 196 204 70 192Z" fill="url(#md-sc-leaf)" class="s-lfe" stroke-width="1.2" stroke-linejoin="round"/><path d="M80 178 C114 138 222 100 314 92" fill="none" class="s-vhl" stroke-width="1" stroke-linecap="round" opacity=".35"/></g>
+<g class="md-ov-in" style="--d:8.5s"><path d="M70 192 Q196 152 326 90" fill="none" class="s-vein" stroke-width="1.8" stroke-linecap="round"/><path d="M110.42 178.64 Q109.26 168.25 113.74 152.56" fill="none" class="s-vein" stroke-width=".8" stroke-linecap="round" opacity=".75"/><path d="M110.42 178.64 Q126.78 183.25 153.65 186.91" fill="none" class="s-vein" stroke-width=".8" stroke-linecap="round" opacity=".75"/><path d="M145.96 166.02 Q142.29 152.06 146.77 134.54" fill="none" class="s-vein" stroke-width=".8" stroke-linecap="round" opacity=".75"/><path d="M145.96 166.02 Q166.2 172.78 194.83 176.4" fill="none" class="s-vein" stroke-width=".8" stroke-linecap="round" opacity=".75"/><path d="M181.65 152.54 Q178.03 136.99 184.28 119.43" fill="none" class="s-vein" stroke-width=".8" stroke-linecap="round" opacity=".75"/><path d="M181.65 152.54 Q203.55 159.38 231.9 161.46" fill="none" class="s-vein" stroke-width=".8" stroke-linecap="round" opacity=".75"/><path d="M217.51 138.2 Q215.8 123.02 224.98 107.23" fill="none" class="s-vein" stroke-width=".8" stroke-linecap="round" opacity=".75"/><path d="M217.51 138.2 Q238.83 143.51 264.85 142.94" fill="none" class="s-vein" stroke-width=".8" stroke-linecap="round" opacity=".75"/><path d="M253.51 123 Q254.92 110.17 267.55 97.94" fill="none" class="s-vein" stroke-width=".8" stroke-linecap="round" opacity=".75"/><path d="M253.51 123 Q272.01 125.62 293.64 121.69" fill="none" class="s-vein" stroke-width=".8" stroke-linecap="round" opacity=".75"/><path d="M287.09 108.1 Q291.86 99.24 307.62 91.93" fill="none" class="s-vein" stroke-width=".8" stroke-linecap="round" opacity=".75"/><path d="M287.09 108.1 Q300.93 107.57 316.62 100.25" fill="none" class="s-vein" stroke-width=".8" stroke-linecap="round" opacity=".75"/></g>
+<g class="md-ov-rise" style="--d:9.5s"><g class="c-g3"><path d="M-7.85 216 Q-5.77 203.7 -1.9 193.64 Q-1.81 205.94 -3.59 216Z"/><path d="M6.68 216 Q5.18 210.25 2.39 205.54 Q9.85 211.29 11.13 216Z"/><path d="M17.12 216 Q16.41 206.96 15.1 199.56 Q21.75 208.6 22.36 216Z"/><path d="M24.63 216 Q22.78 202.46 19.35 191.38 Q28.07 204.92 29.65 216Z"/><path d="M36.5 216 Q36.65 208.32 36.93 202.05 Q41.5 209.72 41.38 216Z"/><path d="M48.25 216 Q48.4 205.95 48.67 197.73 Q52.7 207.78 52.57 216Z"/><path d="M58.23 216 Q58.9 203.56 60.16 193.37 Q63.87 205.82 63.28 216Z"/><path d="M73.11 216 Q74.86 203.77 78.1 193.77 Q79.07 205.99 77.57 216Z"/><path d="M83.44 216 Q85.42 201.58 89.08 189.79 Q89.77 204.21 88.08 216Z"/><path d="M91.89 216 Q90.51 200.35 87.94 187.54 Q96.7 203.2 97.89 216Z"/><path d="M106.33 216 Q105.05 209.03 102.68 203.32 Q110.68 210.29 111.78 216Z"/><path d="M113.56 216 Q115.18 209.43 118.21 204.06 Q119.8 210.63 118.4 216Z"/><path d="M127.74 216 Q127.26 209.11 126.38 203.48 Q132.7 210.37 133.11 216Z"/><path d="M134.11 216 Q135 208.29 136.66 201.98 Q140.7 209.69 139.93 216Z"/><path d="M150.81 216 Q150.84 209.23 150.89 203.69 Q156.35 210.46 156.33 216Z"/><path d="M159.02 216 Q157.49 202.96 154.66 192.29 Q161.85 205.33 163.16 216Z"/><path d="M167.64 216 Q167.89 210.09 168.36 205.25 Q172.88 211.16 172.67 216Z"/><path d="M181.41 216 Q179.87 208.89 177 203.07 Q184.5 210.18 185.82 216Z"/><path d="M194.04 216 Q196.13 199.61 200.02 186.19 Q200.02 202.59 198.23 216Z"/><path d="M200.37 216 Q200.19 200.03 199.84 186.97 Q205.74 202.94 205.9 216Z"/><path d="M212.96 216 Q213.04 205.36 213.17 196.66 Q217.89 207.3 217.82 216Z"/><path d="M225.61 216 Q226.59 210.35 228.42 205.74 Q232.14 211.38 231.29 216Z"/><path d="M234.09 216 Q235.26 205.51 237.44 196.92 Q239.9 207.41 238.9 216Z"/><path d="M245.17 216 Q245.23 208.68 245.35 202.7 Q249.25 210.01 249.2 216Z"/><path d="M260.36 216 Q261.36 201.68 263.22 189.97 Q266.94 204.28 266.08 216Z"/><path d="M269.78 216 Q270.26 206.05 271.17 197.91 Q275.2 207.86 274.78 216Z"/><path d="M282.9 216 Q281.71 201.65 279.51 189.9 Q287.7 204.26 288.72 216Z"/><path d="M292.47 216 Q294.01 201.94 296.87 190.44 Q298.6 204.5 297.28 216Z"/><path d="M304.38 216 Q305.33 200.82 307.11 188.4 Q310.73 203.58 309.91 216Z"/><path d="M314.59 216 Q315.68 206.04 317.71 197.89 Q319.67 207.85 318.73 216Z"/><path d="M323.05 216 Q320.65 205.34 316.2 196.62 Q325.71 207.28 327.76 216Z"/><path d="M335.83 216 Q334.52 203.64 332.08 193.52 Q340.6 205.88 341.72 216Z"/><path d="M347 216 Q347.78 206.78 349.23 199.24 Q352.81 208.46 352.14 216Z"/><path d="M357.2 216 Q359.65 206.21 364.2 198.21 Q364.58 207.99 362.48 216Z"/><path d="M369.21 216 Q371.56 202.12 375.93 190.77 Q375.27 204.64 373.25 216Z"/><path d="M379.69 216 Q378.5 202.37 376.29 191.22 Q383.47 204.85 384.5 216Z"/><path d="M387.3 216 Q386.69 208.35 385.56 202.09 Q390.98 209.74 391.5 216Z"/></g></g>
+<g class="md-ov-in" style="--d:14.0s"><path d="M92.6 68 Q134 88 178.4 76" fill="none" class="s-thr" stroke-width=".35" opacity=".55"/><circle cx="112" cy="77.6" r="1.3" class="c-tdr" opacity=".85"/><circle cx="134" cy="80.4" r="1.5" class="c-tdr" opacity=".85"/><circle cx="156" cy="79.2" r="1.2" class="c-tdr" opacity=".85"/></g>
+<g class="md-ov-pop" style="--d:13.0s"><g><ellipse cx="111.21" cy="168.88" rx="4.62" ry="1.67" class="c-dsh" opacity=".55"/><circle cx="110.11" cy="165.8" r="4.4" fill="url(#md-sc-drop)" stroke="#0B6E80" stroke-opacity=".65" stroke-width=".55"/><circle cx="108.44" cy="164.04" r="1.32" fill="#FFFFFF"/><path d="M112.53 164.92 Q112.84 167.47 110.9 168.71" fill="none" stroke="#FFFFFF" stroke-width="0.53" stroke-linecap="round" opacity=".5"/></g></g>
+<g class="md-ov-pop" style="--d:16.0s"><g><ellipse cx="162.85" cy="177.74" rx="3.36" ry="1.22" class="c-dsh" opacity=".55"/><circle cx="162.05" cy="175.5" r="3.2" fill="url(#md-sc-drop)" stroke="#0B6E80" stroke-opacity=".65" stroke-width=".55"/><circle cx="160.83" cy="174.22" r="0.96" fill="#FFFFFF"/><path d="M163.81 174.86 Q164.03 176.72 162.62 177.61" fill="none" stroke="#FFFFFF" stroke-width="0.38" stroke-linecap="round" opacity=".5"/></g></g>
+<g class="md-ov-pop" style="--d:19.0s"><g><ellipse cx="163.47" cy="142.88" rx="5.46" ry="1.98" class="c-dsh" opacity=".55"/><circle cx="162.17" cy="139.24" r="5.2" fill="url(#md-sc-drop)" stroke="#0B6E80" stroke-opacity=".65" stroke-width=".55"/><circle cx="160.2" cy="137.16" r="1.56" fill="#FFFFFF"/><path d="M165.03 138.2 Q165.4 141.22 163.11 142.67" fill="none" stroke="#FFFFFF" stroke-width="0.62" stroke-linecap="round" opacity=".5"/></g></g>
+<g class="md-ov-pop" style="--d:22.0s"><g><ellipse cx="221.46" cy="156.57" rx="3.99" ry="1.44" class="c-dsh" opacity=".55"/><circle cx="220.51" cy="153.91" r="3.8" fill="url(#md-sc-drop)" stroke="#0B6E80" stroke-opacity=".65" stroke-width=".55"/><circle cx="219.06" cy="152.39" r="1.14" fill="#FFFFFF"/><path d="M222.6 153.15 Q222.86 155.35 221.19 156.42" fill="none" stroke="#FFFFFF" stroke-width="0.46" stroke-linecap="round" opacity=".5"/></g></g>
+<g class="md-ov-pop" style="--d:25.0s"><g><ellipse cx="218.58" cy="123.69" rx="4.41" ry="1.6" class="c-dsh" opacity=".55"/><circle cx="217.53" cy="120.75" r="4.2" fill="url(#md-sc-drop)" stroke="#0B6E80" stroke-opacity=".65" stroke-width=".55"/><circle cx="215.94" cy="119.07" r="1.26" fill="#FFFFFF"/><path d="M219.84 119.91 Q220.14 122.35 218.29 123.52" fill="none" stroke="#FFFFFF" stroke-width="0.5" stroke-linecap="round" opacity=".5"/></g></g>
+<g class="md-ov-pop" style="--d:28.0s"><g><ellipse cx="272.04" cy="127.32" rx="3.15" ry="1.14" class="c-dsh" opacity=".55"/><circle cx="271.29" cy="125.22" r="3" fill="url(#md-sc-drop)" stroke="#0B6E80" stroke-opacity=".65" stroke-width=".55"/><circle cx="270.15" cy="124.02" r="0.9" fill="#FFFFFF"/><path d="M272.94 124.62 Q273.15 126.36 271.83 127.2" fill="none" stroke="#FFFFFF" stroke-width="0.36" stroke-linecap="round" opacity=".5"/></g></g>
+<g class="md-ov-pop" style="--d:31.0s"><g><ellipse cx="270.28" cy="108.77" rx="3.57" ry="1.29" class="c-dsh" opacity=".55"/><circle cx="269.43" cy="106.39" r="3.4" fill="url(#md-sc-drop)" stroke="#0B6E80" stroke-opacity=".65" stroke-width=".55"/><circle cx="268.14" cy="105.03" r="1.02" fill="#FFFFFF"/><path d="M271.3 105.71 Q271.54 107.69 270.04 108.64" fill="none" stroke="#FFFFFF" stroke-width="0.41" stroke-linecap="round" opacity=".5"/></g></g>
+</svg>
+<svg class="md-ov-p md-ov-rise" style="--x:286.41;--y:69.46;--w:38.28;--h:35.96;--d:11.0s" viewBox="286.41 69.46 38.28 35.96" aria-hidden="true"><g transform="translate(273.65 52.06) scale(0.058)"><ellipse cx="455" cy="898" rx="190" ry="24" fill="#000" opacity=".22"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#14121C" stroke-opacity=".55" stroke-width="9" stroke-linejoin="round"/><ellipse cx="470" cy="521" rx="25" ry="40" fill="#14121C"/><ellipse cx="557" cy="521" rx="25" ry="40" fill="#14121C"/><circle cx="478" cy="506" r="8" fill="#FFFFFF"/><circle cx="565" cy="506" r="8" fill="#FFFFFF"/><ellipse cx="420" cy="580" rx="22" ry="12" fill="#FF9AAE" opacity=".4"/><ellipse cx="606" cy="578" rx="20" ry="11" fill="#FF9AAE" opacity=".4"/><path d="M612 772 C648 664 726 598 860 566 C850 690 772 768 612 772Z" fill="url(#md-g-leaf)" stroke="#1F4A31" stroke-width="9" stroke-linejoin="round"/><path d="M612 772 Q716 690 852 574" fill="none" stroke="#2E6E4A" stroke-width="9" stroke-linecap="round"/><path d="M700 702 Q690 650 712 622 M760 652 Q756 612 782 594 M690 712 Q740 726 776 712" fill="none" stroke="#2E6E4A" stroke-width="6" stroke-linecap="round" opacity=".8"/><ellipse cx="770" cy="690" rx="40" ry="10" fill="#1E4A33" opacity=".45"/><circle cx="766" cy="660" r="36" fill="url(#md-g-drop)" stroke="#0B6E80" stroke-opacity=".7" stroke-width="6"/><circle cx="752" cy="645" r="10" fill="#FFFFFF"/><path d="M790 650 Q794 672 780 684" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M578 742 Q616 724 640 750 Q648 784 616 794 Q584 796 574 772 Q570 754 578 742Z" fill="#FFFFFF" stroke="#14121C" stroke-opacity=".3" stroke-width="7"/></g></svg>
+<svg class="md-ov-p md-ov-bug" style="--x:130.33;--y:160.8;--w:16;--h:16;--d:33.0s;transform:rotate(-20.61deg)" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-3 -4.6 L-4 -6.6 M1 -5 L1.4 -7 M-3 4.6 L-4 6.6 M1 5 L1.4 7 M4 -3.6 L5.6 -5.2 M4 3.6 L5.6 5.2" stroke="#132015" stroke-width=".7" stroke-linecap="round"/><path d="M7.6 -1.4 Q9.8 -2.8 10.6 -4 M7.6 1.4 Q9.8 2.8 10.6 4" fill="none" stroke="#132015" stroke-width=".5" stroke-linecap="round"/><ellipse cx=".6" cy=".7" rx="6.2" ry="5" fill="#000" opacity=".25"/><circle cx="5.6" cy="0" r="2.6" fill="#132015"/><circle cx="6.6" cy="-1.1" r=".55" fill="#FFFFFF"/><circle cx="6.6" cy="1.1" r=".55" fill="#FFFFFF"/><ellipse cx="-.4" cy="0" rx="5.6" ry="4.6" fill="#E0403A" stroke="#132015" stroke-width=".55"/><path d="M5 0 H-6" stroke="#132015" stroke-width=".55"/><circle cx="-2.6" cy="-2.2" r="1.05" fill="#132015"/><circle cx="-2.6" cy="2.2" r="1.05" fill="#132015"/><circle cx="1.6" cy="-2.4" r=".9" fill="#132015"/><circle cx="1.6" cy="2.4" r=".9" fill="#132015"/><circle cx="-4.6" cy="0" r=".7" fill="#132015"/><path d="M-3.4 -3.4 Q-1 -4.4 1.6 -3.9" fill="none" stroke="#FFFFFF" stroke-width=".45" stroke-linecap="round" opacity=".55"/></svg>
+<svg class="md-ov-p md-ov-roll" style="--x:243.58;--y:136.73;--w:8;--h:8;--d:38.0s;--fx:-26.65;--fy:12.34" viewBox="243.58 136.73 8 8" aria-hidden="true"><circle cx="247.58" cy="140.73" r="2.4" fill="url(#md-sc-drop)" stroke="#0B6E80" stroke-opacity=".65" stroke-width=".5"/><circle cx="246.68" cy="139.83" r=".7" fill="#FFFFFF"/></svg>
+<svg class="md-ov-p md-ov-tw" style="--x:104.26;--y:159.86;--w:8.36;--h:8.36;--d:34.0s;--t:4.6s;--k:0.0s" viewBox="104.26 159.86 8.36 8.36" aria-hidden="true"><path d="M0 -1 Q.14 -.14 1 0 Q.14 .14 0 1 Q-.14 .14 -1 0 Q-.14 -.14 0 -1Z" transform="translate(108.44 164.04) scale(4.18)" fill="#FFFFFF"/></svg>
+<svg class="md-ov-p md-ov-tw" style="--x:155.26;--y:132.22;--w:9.88;--h:9.88;--d:36.0s;--t:5.4s;--k:1.3s" viewBox="155.26 132.22 9.88 9.88" aria-hidden="true"><path d="M0 -1 Q.14 -.14 1 0 Q.14 .14 0 1 Q-.14 .14 -1 0 Q-.14 -.14 0 -1Z" transform="translate(160.2 137.16) scale(4.94)" fill="#FFFFFF"/></svg>
+<svg class="md-ov-p md-ov-tw" style="--x:211.95;--y:115.08;--w:7.98;--h:7.98;--d:38.5s;--t:6.2s;--k:2.6s" viewBox="211.95 115.08 7.98 7.98" aria-hidden="true"><path d="M0 -1 Q.14 -.14 1 0 Q.14 .14 0 1 Q-.14 .14 -1 0 Q-.14 -.14 0 -1Z" transform="translate(215.94 119.07) scale(3.99)" fill="#FFFFFF"/></svg>
+<script>
+(function(){
+  var svgs = function(){ return Array.prototype.slice.call(document.querySelectorAll('svg')); };
+  var reduced = false;
+  function smil(){ svgs().forEach(function(s){ if (!s.pauseAnimations) return;
+    if (document.hidden || reduced) s.pauseAnimations(); else s.unpauseAnimations(); }); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); smil(); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced); smil();
+  });
+  // once the build-up has finished, drop its one-shot animations: held fades still made the big picture redraw
+  var art = document.getElementById('md-ov-art'), left = art.querySelectorAll(':scope > g[class]').length;
+  art.addEventListener('animationend', function(e){
+    if (e.target.parentNode === art && --left <= 0) document.body.classList.add('done'); });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

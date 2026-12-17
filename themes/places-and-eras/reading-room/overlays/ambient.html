@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- reading-room always-on ambient overlay (layer: behind).
+Scene: A quiet library corner: a faint green banker's lamp glows in the bottom-right corner, its warm light breathing very slowly, over a low shelf of book spines along the bottom edge, and now and then a single dust mote drifts up through the lamplight; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives at the edges.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (deeper mahogany spines and a softer gold glow on the parchment background); reducedMotion -> body.reduced (one still frame).
+     Performance: the shelf and the lamp are still <svg>s; the lamplight and one dust mote are each their own small <svg>, changed with transform and opacity only (1 slow fade, 1 drift).
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>reading-room ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--sp:#C4AE94;--sp-o:.07;--gl:#FFC870;--gl-o:.13;--lp-o:.24;--pool:#FFC870;--pool-o:.55;--mote:#FFE2A8;--mote-o:.4}
+body.light{--sp:#6A2A22;--sp-o:.07;--gl:#E0A040;--gl-o:.14;--lp-o:.3;--pool:#E8A83A;--pool-o:.5;--mote:#8A5D00;--mote-o:.3}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+#reading-room-amb-shelf{left:0;bottom:0;width:100vw;height:clamp(24px,4vh,40px)}
+#reading-room-amb-shelf path{fill:var(--sp);opacity:var(--sp-o)}
+#reading-room-amb-glow{right:clamp(-40px,-2vw,-10px);bottom:clamp(-60px,-4vh,-20px);width:clamp(260px,24vw,420px)}
+.reading-room-amb-lamp{right:clamp(28px,3.5vw,64px);bottom:clamp(8px,1.4vh,16px);width:clamp(100px,9vw,150px)}
+#reading-room-amb-lamp{opacity:var(--lp-o)}
+#reading-room-amb-pool{opacity:var(--pool-o);animation:reading-room-amb-breathe 16s ease-in-out infinite}
+@keyframes reading-room-amb-breathe{0%,100%{opacity:var(--pool-o)}50%{opacity:calc(var(--pool-o) * .45)}}
+#reading-room-amb-mote{right:calc(clamp(28px,3.5vw,64px) + clamp(40px,3.6vw,60px));bottom:clamp(40px,6vh,70px);width:5px;opacity:0;animation:reading-room-amb-mote 26s ease-in-out infinite}
+@keyframes reading-room-amb-mote{0%{opacity:0;transform:translate(0,0)}20%{opacity:var(--mote-o)}75%{opacity:var(--mote-o)}100%{opacity:0;transform:translate(-16px,-70px)}}
+body.reduced #reading-room-amb-mote{opacity:0}
+</style></head>
+<body>
+<svg id="reading-room-amb-shelf" viewBox="0 0 1600 40" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><path d="M0 40V15h15V40ZM17 40V10h14V40ZM33 40V15h13V40ZM48 40V10h12V40ZM62 40V15h11V40ZM75 40V10h10V40ZM87 40V15h17V40ZM106 40V10h16V40ZM124 40V15h15V40ZM141 40V10h14V40ZM157 40V15h13V40ZM172 40V10h12V40ZM186 40V15h11V40ZM199 40V10h10V40ZM211 40V15h17V40ZM230 40V10h16V40ZM248 40V15h15V40ZM265 40V10h14V40ZM281 40V15h13V40ZM296 40V10h12V40ZM310 40V15h11V40ZM323 40V10h10V40ZM335 40V15h17V40ZM354 40V10h16V40ZM372 40V15h15V40ZM389 40V10h14V40ZM405 40V15h13V40ZM420 40V10h12V40ZM434 40V15h11V40ZM447 40V10h10V40ZM459 40V15h17V40ZM478 40V10h16V40ZM496 40V15h15V40ZM513 40V10h14V40ZM529 40V15h13V40ZM544 40V10h12V40ZM558 40V15h11V40ZM571 40V10h10V40ZM583 40V15h17V40ZM602 40V10h16V40ZM620 40V15h15V40ZM637 40V10h14V40ZM653 40V15h13V40ZM668 40V10h12V40ZM682 40V15h11V40ZM695 40V10h10V40ZM707 40V15h17V40ZM726 40V10h16V40ZM744 40V15h15V40ZM761 40V10h14V40ZM777 40V15h13V40ZM792 40V10h12V40ZM806 40V15h11V40ZM819 40V10h10V40ZM831 40V15h17V40ZM850 40V10h16V40ZM868 40V15h15V40ZM885 40V10h14V40ZM901 40V15h13V40ZM916 40V10h12V40ZM930 40V15h11V40ZM943 40V10h10V40ZM955 40V15h17V40ZM974 40V10h16V40ZM992 40V15h15V40ZM1009 40V10h14V40ZM1025 40V15h13V40ZM1040 40V10h12V40ZM1054 40V15h11V40ZM1067 40V10h10V40ZM1079 40V15h17V40ZM1098 40V10h16V40ZM1116 40V15h15V40ZM1133 40V10h14V40ZM1149 40V15h13V40ZM1164 40V10h12V40ZM1178 40V15h11V40ZM1191 40V10h10V40ZM1203 40V15h17V40ZM1222 40V10h16V40ZM1240 40V15h15V40ZM1257 40V10h14V40ZM1273 40V15h13V40ZM1288 40V10h12V40ZM1302 40V15h11V40ZM1315 40V10h10V40ZM1327 40V15h17V40ZM1346 40V10h16V40ZM1364 40V15h15V40ZM1381 40V10h14V40ZM1397 40V15h13V40ZM1412 40V10h12V40ZM1426 40V15h11V40ZM1439 40V10h10V40ZM1451 40V15h17V40ZM1470 40V10h16V40ZM1488 40V15h15V40ZM1505 40V10h14V40ZM1521 40V15h13V40ZM1536 40V10h12V40ZM1550 40V15h11V40ZM1563 40V10h10V40ZM1575 40V15h17V40ZM1594 40V10h16V40Z"/></svg>
+<svg id="reading-room-amb-glow" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="reading-room-amb-halo"><stop offset="0" stop-color="var(--gl)" stop-opacity="1"/><stop offset="1" stop-color="var(--gl)" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#reading-room-amb-halo)" style="opacity:var(--gl-o)"/></svg>
+<svg id="reading-room-amb-lamp" class="reading-room-amb-lamp" viewBox="-46 -74 92 82" aria-hidden="true"><defs><linearGradient id="rra-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A1517"/><stop offset="1" stop-color="#3A1C1C"/></linearGradient><linearGradient id="rra-case" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E4434"/><stop offset="0.15" stop-color="#6A2A22"/><stop offset="1" stop-color="#3A1410"/></linearGradient><linearGradient id="rra-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A1E14"/><stop offset="1" stop-color="#1A0C08"/></linearGradient><linearGradient id="rra-table" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E4434"/><stop offset="0.2" stop-color="#6A2A22"/><stop offset="1" stop-color="#3A1410"/></linearGradient><linearGradient id="rra-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7AD6A0"/><stop offset="0.35" stop-color="#2E8A58"/><stop offset="1" stop-color="#14502E"/></linearGradient><linearGradient id="rra-brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A6A26"/><stop offset="0.5" stop-color="#F2D88A"/><stop offset="1" stop-color="#8A6A26"/></linearGradient><linearGradient id="rra-win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C1424"/><stop offset="0.7" stop-color="#1E2E4A"/><stop offset="1" stop-color="#34466A"/></linearGradient><radialGradient id="rra-globe" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#E8D8A8"/><stop offset=".6" stop-color="#C4A868"/><stop offset="1" stop-color="#7A5A2A"/></radialGradient></defs><g transform="translate(0 0) scale(1.0)"><ellipse cx="0" cy="0" rx="30" ry="5" fill="#000" opacity=".35"/><ellipse cx="0" cy="-3" rx="24" ry="6" fill="url(#rra-brass)" stroke="#14121C" stroke-opacity=".5" stroke-width="2"/><rect x="-3" y="-44" width="6" height="40" fill="url(#rra-brass)"/><path d="M0 -44 Q14 -46 18 -38" fill="none" stroke="#8A6A26" stroke-width="2"/><path d="M18 -38 v10" stroke="#C9A24A" stroke-width="1.5"/><circle cx="18" cy="-26" r="2.4" fill="#F2D88A"/><path d="M-40 -42 Q-38 -66 0 -68 Q38 -66 40 -42Z" fill="url(#rra-shade)" stroke="#14121C" stroke-opacity=".5" stroke-width="2"/><path d="M-40 -42 H40" stroke="#C9A24A" stroke-width="3"/><ellipse cx="0" cy="-42" rx="34" ry="4" fill="#3A2A1A"/><path d="M-30 -48 Q-26 -62 -6 -64" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".5"/></g></svg>
+<svg id="reading-room-amb-pool" class="reading-room-amb-lamp" viewBox="-46 -74 92 82" aria-hidden="true"><ellipse cx="0" cy="-42" rx="34" ry="4" fill="var(--pool)"/><ellipse cx="0" cy="-30" rx="26" ry="16" fill="var(--pool)" opacity=".18"/></svg>
+<svg id="reading-room-amb-mote" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3" fill="var(--mote)"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

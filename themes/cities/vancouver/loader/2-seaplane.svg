@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -1;0 0" dur="1.8s" repeatCount="indefinite"/>
+<g transform="translate(11 11.6) scale(.5)"><g transform="scale(1)">
+      <path d="M-4 6 L-2 10 M8 6 L10 10" stroke="#08191A" stroke-width="2.4"/>
+      <path d="M-14 10 H16 Q19 10 18 12 H-12Z" fill="#F4F6FA" stroke="#08191A" stroke-width="2.2"/>
+      <path d="M-20 -2 Q-20 -6 -16 -5 L-12 0 H12 Q20 0 20 4 Q20 7 12 7 H-10 Q-16 7 -20 -2Z" fill="#F4F6FA" stroke="#08191A" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M-14 3 H18" stroke="#F2D16B" stroke-width="1.6"/>
+      <path d="M6 1.4 H12 Q15 1.4 16 3.4 H6Z" fill="#2A4A50"/>
+      <rect x="-12" y="-3" width="28" height="3" rx="1.4" fill="#F2D16B" stroke="#08191A" stroke-width="2"/>
+      <rect x="20" y="0" width="1.6" height="7" rx=".6" fill="#08191A"/>
+      <ellipse cx="21.4" cy="3.5" rx=".8" ry="5" fill="#FFFFFF" opacity=".6"><animate attributeName="ry" values="5;1;5" dur=".25s" repeatCount="indefinite"/></ellipse>
+    </g></g></g>
+<path d="M2 20.4 Q5 19.4 8 20.4 T14 20.4 T20 20.4 T23 20" fill="none" stroke="#5ED1C8" stroke-width="1.1" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="0 0;-2 0;0 0" dur="1.8s" repeatCount="indefinite"/></path>
+</svg>

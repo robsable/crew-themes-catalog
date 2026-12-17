@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<path d="M3 15 q-.8 1.4 0 2 q.8 -.6 0 -2Z" fill="#9FD0E8"><animateTransform attributeName="transform" type="translate" values="0 -2;0 4" dur="1s" begin="0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1s" begin="0s" repeatCount="indefinite"/></path><path d="M21 16 q-.8 1.4 0 2 q.8 -.6 0 -2Z" fill="#9FD0E8"><animateTransform attributeName="transform" type="translate" values="0 -2;0 4" dur="1s" begin="-.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1s" begin="-.5s" repeatCount="indefinite"/></path><path d="M19.5 19 q-.8 1.4 0 2 q.8 -.6 0 -2Z" fill="#9FD0E8"><animateTransform attributeName="transform" type="translate" values="0 -2;0 4" dur="1s" begin="-.25s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1s" begin="-.25s" repeatCount="indefinite"/></path>
+<g><animateTransform attributeName="transform" type="rotate" values="-7 12 13;7 12 13;-7 12 13" dur="1.8s" repeatCount="indefinite"/>
+<path d="M12 12.4 V19.2 Q12 21.4 14 21.2 Q15.6 21 15.6 19.4" fill="none" stroke="#141826" stroke-width="2.6" stroke-linecap="round"/><path d="M12 12.4 V19.2 Q12 21.4 14 21.2 Q15.6 21 15.6 19.4" fill="none" stroke="#F2C46D" stroke-width="1" stroke-linecap="round"/>
+<path d="M2.4 12.4 Q2.8 3.8 12 3.4 Q21.2 3.8 21.6 12.4 Q19.2 10.4 16.8 12.4 Q14.4 10.4 12 12.4 Q9.6 10.4 7.2 12.4 Q4.8 10.4 2.4 12.4Z" fill="#E6463F" stroke="#141826" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M12 3.6 V12 M12 3.6 Q8 6.4 7.2 12 M12 3.6 Q16 6.4 16.8 12" fill="none" stroke="#9E2622" stroke-width=".8"/>
+<path d="M12 3.4 V1.8" stroke="#141826" stroke-width="1.2" stroke-linecap="round"/></g>
+</svg>

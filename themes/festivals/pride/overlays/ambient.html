@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- pride always-on ambient overlay (layer: behind).
+Scene: A soft Progress-colour rainbow ribbon waves slowly along the bottom edge over a faint sunny glow; now and then a small heart floats up from a lower corner, sways and fades out.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives along the bottom edge and lower corners, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (deeper ribbon tints that read on a bright page); reducedMotion -> body.reduced (one still frame, no motion).
+     Canvas (ribbon, hearts) redraws at most 30 fps from the clock.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>pride ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none; --glow:255,224,102; --glow-a:.07}
+body.light{--glow:180,124,255; --glow-a:.08}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.pride-am-sun{position:fixed;left:0;right:0;bottom:0;height:26vh;background:linear-gradient(to top,rgba(var(--glow),var(--glow-a)),rgba(var(--glow),0))}
+</style></head>
+<body>
+<div class="pride-am-sun" id="pride-am-glow"></div>
+<canvas id="pride-am-c"></canvas>
+<script>
+(function(){
+  var cv = document.getElementById('pride-am-c'), ctx = cv.getContext('2d');
+  var W = 0, H = 0, dpr = 1, light = false, reduced = false, raf = 0, last = -1e9;
+  var t0 = performance.now(), pausedAt = t0, pausedTotal = 0;
+  function now(){ return ((document.hidden ? pausedAt : performance.now()) - t0 - pausedTotal) / 1000; }
+  function rnd(i){ var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  var DARK = ['255,107,107', '255,179,71', '255,224,102', '95,211,138', '95,184,255', '180,124,255'];
+  var LIGHT = ['229,72,77', '240,140,0', '222,170,0', '47,163,95', '47,127,214', '123,63,224'];
+  var HEART_D = ['255,107,107', '247,168,196', '255,179,71', '180,124,255'];
+  var HEART_L = ['229,72,77', '214,90,140', '240,140,0', '123,63,224'];
+  var band = 4;
+  function resize(){
+    dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    band = Math.max(3.5, Math.min(7.5, H * .0072));
+    frame();
+  }
+  function wave(x, t, i){
+    var ph = i * .16;
+    return Math.sin(x * .0042 + t * .32 - ph) * band * 2.2 + Math.sin(x * .0011 - t * .13 + ph * .5) * band * 3;
+  }
+  function drawRibbon(t){
+    var cols = light ? LIGHT : DARK, a = light ? .32 : .3;
+    var base = H - band * 6 - 10, step = 10;
+    for (var i = 0; i < 6; i++){
+      var off = (i - 2.5) * band;
+      ctx.fillStyle = 'rgba(' + cols[i] + ',' + a.toFixed(3) + ')';
+      ctx.beginPath();
+      for (var x = -step; x <= W + step; x += step){
+        var y = base + off + wave(x, t, i) - band * .5;
+        if (x === -step) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      for (var x2 = W + step; x2 >= -step; x2 -= step){
+        ctx.lineTo(x2, base + off + wave(x2, t, i) + band * .5 + .4);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    // soft sheen along the top band edge
+    ctx.strokeStyle = 'rgba(255,255,255,' + (light ? .18 : .07) + ')'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (var x3 = 0; x3 <= W; x3 += step){
+      var y3 = base - 2.5 * band + wave(x3, t, 0) - band * .5;
+      if (x3 === 0) ctx.moveTo(x3, y3); else ctx.lineTo(x3, y3);
+    }
+    ctx.stroke();
+  }
+  function heart(x, y, s, rot){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s / 7.2, s / 7.2);
+    ctx.beginPath(); ctx.moveTo(0, 3.2);
+    ctx.bezierCurveTo(-1.6, 1.9, -3.6, .5, -3.6, -1.2); ctx.bezierCurveTo(-3.6, -2.6, -2.4, -3.4, -1.4, -3.4);
+    ctx.bezierCurveTo(-.7, -3.4, -.2, -3, 0, -2.5); ctx.bezierCurveTo(.2, -3, .7, -3.4, 1.4, -3.4);
+    ctx.bezierCurveTo(2.4, -3.4, 3.6, -2.6, 3.6, -1.2); ctx.bezierCurveTo(3.6, .5, 1.6, 1.9, 0, 3.2);
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  var HP = 7, HL = 11;
+  function drawHearts(t){
+    var cols = light ? HEART_L : HEART_D, k0 = Math.floor((t - HL) / HP);
+    for (var k = Math.max(0, k0); k <= Math.floor(t / HP); k++){
+      var p = (t - k * HP) / HL; if (p < 0 || p > 1) continue;
+      var right = rnd(k + 3) > .5, u = rnd(k + 11) * .16;
+      var x0 = right ? W * (.97 - u) : W * (.03 + u);
+      var y0 = H - band * 6 - 26, rise = Math.min(H * .3, 260);
+      var x = x0 + Math.sin(p * 6.283 * 1.2 + k) * 10, y = y0 - rise * p;
+      var a = Math.sin(Math.min(1, p * 1.15) * Math.PI) * (light ? .5 : .45);
+      if (a <= 0) continue;
+      var s = 11 + rnd(k + 23) * 7;
+      ctx.fillStyle = 'rgba(' + cols[Math.floor(rnd(k + 31) * cols.length)] + ',' + a.toFixed(3) + ')';
+      heart(x, y, s * (.85 + .15 * Math.min(1, p * 4)), Math.sin(p * 6.283 + k) * .18);
+    }
+  }
+  function frame(){
+    var t = reduced ? 12.6 : now();
+    ctx.clearRect(0, 0, W, H);
+    drawRibbon(t); drawHearts(t);
+  }
+  function loop(ts){
+    raf = 0; if (document.hidden || reduced) return;
+    if (ts - last >= 33){ last = ts; frame(); }
+    raf = requestAnimationFrame(loop);
+  }
+  function start(){ if (!raf && !document.hidden && !reduced) raf = requestAnimationFrame(loop); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+    if (document.hidden){ pausedAt = performance.now(); if (raf){ cancelAnimationFrame(raf); raf = 0; } }
+    else { pausedTotal += performance.now() - pausedAt; start(); }
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    light = d.mode === 'light'; document.body.classList.toggle('light', light);
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced);
+    frame(); if (reduced && raf){ cancelAnimationFrame(raf); raf = 0; } else start();
+  });
+  window.addEventListener('resize', resize);
+  document.body.classList.toggle('paused', document.hidden);
+  resize(); start();
+})();
+</script>
+</body></html>

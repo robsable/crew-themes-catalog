@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- kebab-cart always-on ambient overlay (layer: behind).
+Scene: A late-night street at the edges: a faint skyline with a few warm windows along the bottom, a dim string of cart lights and the silhouette of the upright spit in the bottom-right corner with one slow heat wisp; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives at the edges.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (soft paprika-brown shapes on the flatbread-cream background); reducedMotion -> body.reduced (one still frame).
+     Performance: the skyline and the spit are still <svg>s; the two string-light glows and the heat wisp are each their own small <svg>, moved with transform and opacity only.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>kebab-cart ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--sky:#F6EEE6;--sky-o:.07;--win:#FFB870;--win-o:.28;--pap:#FF7A3D;--pap-o:.16;--bulb:#FFD27A;--bulb-o:.32;--wisp:#FFD2A0}
+body.light{--sky:#6B4A34;--sky-o:.08;--win:#C8642A;--win-o:.22;--pap:#A8400F;--pap-o:.13;--bulb:#C8862A;--bulb-o:.3;--wisp:#A8400F}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+#kebab-amb-sky{left:0;bottom:0;width:100vw;height:14vh}
+#kebab-amb-sky .b{fill:var(--sky);opacity:var(--sky-o)}
+#kebab-amb-sky .w{fill:var(--win);opacity:var(--win-o)}
+#kebab-amb-spit{right:clamp(40px,5vw,80px);bottom:clamp(40px,7vh,70px);width:clamp(54px,4.6vw,78px);opacity:var(--pap-o)}
+#kebab-amb-wire{right:clamp(110px,10vw,170px);bottom:clamp(120px,17vh,170px);width:clamp(150px,13vw,220px);opacity:.5}
+.kebab-amb-tw{opacity:var(--bulb-o);animation:kebab-amb-tw var(--t,12s) ease-in-out var(--k,0s) infinite}
+@keyframes kebab-amb-tw{0%,100%{opacity:var(--bulb-o)}50%{opacity:.06}}
+#kebab-amb-wisp{right:clamp(58px,6.4vw,104px);bottom:clamp(112px,16vh,160px);width:clamp(16px,1.4vw,24px);opacity:0;animation:kebab-amb-wisp 14s ease-in-out infinite}
+@keyframes kebab-amb-wisp{0%{opacity:0;transform:translateY(8px)}40%{opacity:.22}100%{opacity:0;transform:translateY(-22px)}}
+body.reduced #kebab-amb-wisp{opacity:.15}
+</style></head>
+<body>
+<svg id="kebab-amb-sky" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path class="b" d="M0 40 H90 V62 H170 V30 H250 V70 H330 V120 H0Z"/><path class="b" d="M860 120 V58 H930 V26 H1010 V48 H1080 V18 H1150 V44 H1200 V120Z"/><rect class="w" x="24" y="56" width="12" height="10"/><rect class="w" x="196" y="44" width="12" height="10"/><rect class="w" x="270" y="84" width="12" height="10"/><rect class="w" x="948" y="40" width="12" height="10"/><rect class="w" x="1034" y="66" width="12" height="10"/><rect class="w" x="1168" y="70" width="12" height="10"/></svg>
+<svg id="kebab-amb-wire" viewBox="0 0 200 30" aria-hidden="true"><path d="M2 6 Q22 22 42 10 Q62 24 82 10 Q102 24 122 10 Q142 24 162 10 Q182 24 198 8" fill="none" stroke="var(--pap)" stroke-opacity=".35" stroke-width="1.2"/><circle cx="22" cy="15" r="2.4" fill="var(--bulb)" opacity=".55"/><circle cx="62" cy="17" r="2.4" fill="var(--bulb)" opacity=".55"/><circle cx="102" cy="17" r="2.4" fill="var(--bulb)" opacity=".55"/><circle cx="142" cy="17" r="2.4" fill="var(--bulb)" opacity=".55"/><circle cx="182" cy="15" r="2.4" fill="var(--bulb)" opacity=".55"/></svg>
+<svg class="kebab-amb-tw" style="right:clamp(110px,10vw,170px);bottom:clamp(120px,17vh,170px);width:clamp(150px,13vw,220px);--t:13s" viewBox="0 0 200 30" aria-hidden="true"><circle cx="22" cy="15" r="6" fill="var(--bulb)" opacity=".5"/><circle cx="102" cy="17" r="6" fill="var(--bulb)" opacity=".5"/><circle cx="182" cy="15" r="6" fill="var(--bulb)" opacity=".5"/></svg>
+<svg class="kebab-amb-tw" style="right:clamp(110px,10vw,170px);bottom:clamp(120px,17vh,170px);width:clamp(150px,13vw,220px);--t:13s;--k:-6.5s" viewBox="0 0 200 30" aria-hidden="true"><circle cx="62" cy="17" r="6" fill="var(--bulb)" opacity=".5"/><circle cx="142" cy="17" r="6" fill="var(--bulb)" opacity=".5"/></svg>
+<svg id="kebab-amb-spit" viewBox="0 0 80 110" aria-hidden="true"><circle cx="40" cy="44" r="38" fill="var(--pap)" opacity=".35"/><rect x="38" y="0" width="4" height="104" fill="var(--pap)"/><ellipse cx="40" cy="12" rx="26" ry="3" fill="var(--pap)"/><path d="M16 14 H64 Q63 46 54 74 H26 Q17 46 16 14Z" fill="var(--pap)"/><ellipse cx="40" cy="78" rx="18" ry="3" fill="var(--pap)"/><path d="M22 96 h36 l-3 7 h-30Z" fill="var(--pap)"/></svg>
+<svg id="kebab-amb-wisp" viewBox="0 0 20 34" aria-hidden="true"><path d="M10 32 q-6 -8 0 -15 q6 -8 0 -15" fill="none" stroke="var(--wisp)" stroke-width="2" stroke-linecap="round"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

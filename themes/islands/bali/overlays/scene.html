@@ -1,0 +1,185 @@
+<!doctype html>
+<!-- bali idle-scene overlay.
+     Scene: bali. A misty dawn in the Balinese uplands: a soft volcano cone and the low sun float above the haze, a split temple gate and coconut palms stand as far silhouettes on the ridge, green rice terraces step down the hill with two flooded tiers holding the pink sky, a frangipani tree is in white flower, two paddy ducks stand on a bund, and the ghost in a straw hat walks the dashed path between the paddies.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Builds up over ~40 s: the dawn sky, the sun rising slowly with its glow, the volcano, the ridge with the gate and palms, static mist bands, the rice terraces tier by tier down the hill, the frangipani tree opening its flowers one at a time, the two ducks, the dashed path, then the ghost walking in (gentle loops: the ducks' waddle, one frangipani flower drifting down, 3 water glints on the flooded tiers, the ghost's slow bob).
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (the rose-and-peach dawn sky, no stars); dark is the hour before, an indigo sky with a rose horizon and the last stars; reducedMotion -> body.reduced (one finished still frame).
+     Performance: the backdrop is one still <svg> whose parts only fade in once; every loop is its own small <svg>, moved with transform and opacity only.
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>bali idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--s:max(calc(100vw / 1200),calc((100vh - 44px) / 600))}
+#bali-ov-veil{position:fixed;inset:0;background:rgba(8,14,10,.36);animation:bl-in 3s ease-out both}
+body.light #bali-ov-veil{background:rgba(248,246,236,.22)}
+svg{position:fixed;display:block;overflow:hidden}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+#bali-ov-art{left:0;top:44px;width:100vw;height:calc(100vh - 44px)}
+.bl-p{left:calc(50vw + (var(--x) - 600) * var(--s));top:calc(100vh - (300 - var(--y)) * var(--s));width:calc(var(--w) * var(--s));height:calc(var(--h) * var(--s));overflow:visible;will-change:transform,opacity}
+.bl-in{animation:bl-in 3s ease-out var(--d,0s) both}
+@keyframes bl-in{from{opacity:0}to{opacity:1}}
+.bl-rise{animation:bl-rise 4s cubic-bezier(.2,.8,.3,1) var(--d,0s) both}
+@keyframes bl-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.bl-sun{animation:bl-sun 22s cubic-bezier(.3,.1,.3,1) var(--d,0s) both}
+@keyframes bl-sun{from{opacity:0;transform:translateY(40px)}15%{opacity:1}to{opacity:1;transform:translateY(0)}}
+.bl-pop{transform-box:fill-box;transform-origin:50% 50%;animation:bl-pop 1.8s cubic-bezier(.3,1.35,.6,1) var(--d,0s) both}
+@keyframes bl-pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+#bali-ov-art .tf{fill:none;stroke:#D6F0A8;stroke-width:1.2;opacity:.45}
+#bali-ov-art .sd{stroke:#4E8A34;stroke-width:1.4;opacity:.7}
+#bali-ov-art .hl{fill:none;stroke:#F4F8D8;stroke-width:1.2;opacity:.55}
+#bali-ov-art .bd{fill:none;stroke:#4A5A28;opacity:.5}
+body.light .bl-dk{opacity:0}
+body.light #bali-ov-art .gl{opacity:.7}
+body.light .s0{stop-color:#C8B6D8}body.light .s1{stop-color:#E6C6D4}body.light .s2{stop-color:#F6D8CC}body.light .s3{stop-color:#FBE6C8}
+/* loops, each in its own small svg */
+.bl-ghost{animation:bl-walk 7s ease-in-out var(--d,0s) both,bl-bob 6s ease-in-out calc(var(--d,0s) + 7s) infinite}
+@keyframes bl-walk{0%{opacity:0;transform:translate(calc(var(--s) * 150),calc(var(--s) * -4))}10%{opacity:1}25%,33%{transform:translate(calc(var(--s) * 100),calc(var(--s) * -4))}58%,66%{transform:translate(calc(var(--s) * 50),calc(var(--s) * 0))}91%,100%{opacity:1;transform:translate(0,0)}}
+@keyframes bl-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--s) * -3))}}
+.bl-ducks{animation:bl-in 2.5s ease-out var(--d,0s) both,bl-pad 26s ease-in-out calc(var(--d,0s) + 2.5s) infinite}
+@keyframes bl-pad{0%,20%,100%{transform:translateX(0)}50%,70%{transform:translateX(calc(var(--s) * 18))}}
+.bl-wd{transform-box:fill-box;transform-origin:50% 100%;animation:bl-wd 1.6s ease-in-out infinite}
+@keyframes bl-wd{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.bl-fall{opacity:0;animation:bl-fall 18s ease-in-out var(--d,0s) infinite}
+@keyframes bl-fall{0%{opacity:0;transform:translate(0,0) rotate(0deg)}10%{opacity:1}50%{transform:translate(calc(var(--s) * -30),calc(var(--s) * 44)) rotate(90deg)}85%{opacity:1}100%{opacity:0;transform:translate(calc(var(--s) * -64),calc(var(--s) * 96)) rotate(200deg)}}
+.bl-tw{opacity:0;animation:bl-tw var(--t,6s) ease-in-out calc(var(--d,0s) + var(--k,0s)) infinite}
+@keyframes bl-tw{0%,100%{opacity:0}50%{opacity:.9}}
+body.reduced .bl-tw{opacity:.7}body.reduced .bl-fall{opacity:0}
+body.done #bali-ov-art *,body.done #bali-ov-veil{animation:none!important}
+</style></head>
+<body>
+<div class="veil" id="bali-ov-veil"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="bl-sky" x1="0" y1="0" x2="0" y2="1"><stop class="s0" offset="0" stop-color="#121634"/><stop class="s1" offset="0.45" stop-color="#34305A"/><stop class="s2" offset="0.66" stop-color="#7A5470"/><stop class="s3" offset="0.76" stop-color="#D89A90"/></linearGradient><radialGradient id="bl-sun"><stop offset="0" stop-color="#FFE6B8"/><stop offset="1" stop-color="#FFE6B8" stop-opacity="0"/></radialGradient><linearGradient id="bl-agung" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8A8C8"/><stop offset="1" stop-color="#D8CCD8"/></linearGradient><linearGradient id="bl-pool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8E4D8"/><stop offset="1" stop-color="#C8DCD4"/></linearGradient><linearGradient id="bl-mist" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".7"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient><linearGradient id="bl-t0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9DCB0"/><stop offset="1" stop-color="#B4CC98"/></linearGradient><linearGradient id="bl-t1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B6D48E"/><stop offset="1" stop-color="#98BE74"/></linearGradient><linearGradient id="bl-t2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6CE78"/><stop offset="1" stop-color="#82B25A"/></linearGradient><linearGradient id="bl-t3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#96C866"/><stop offset="1" stop-color="#6EA448"/></linearGradient><linearGradient id="bl-t4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86BE56"/><stop offset="1" stop-color="#5E963C"/></linearGradient><linearGradient id="bl-t5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#76B24A"/><stop offset="1" stop-color="#4E8432"/></linearGradient><linearGradient id="bl-t6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#66A440"/><stop offset="1" stop-color="#40742A"/></linearGradient><linearGradient id="bl-t7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#579638"/><stop offset="1" stop-color="#346424"/></linearGradient>
+<g id="bl-palm" fill="none" stroke-width="5" stroke-linecap="round"><path d="M0 0 Q6 -50 12 -110" stroke-linecap="butt"/><path d="M12 -110 q-17 -2 -34 10 M12 -110 q-13 -26 -26 -14 M12 -110 q0 -34 0 -22 M12 -110 q13 -26 26 -14 M12 -110 q18 -2 36 10 M12 -110 q7 6 14 18 M12 -110 q-7 6 -14 18"/></g>
+<g id="bl-gh"><path d="M7 0 V-96 L4 -104 H-2 V-96 H-6 V-84 H-12 V-72 H-16 V-60 H-22 V-46 H-26 V-30 H-32 V-12 H-36 V0Z" fill="#7E6660"/><path d="M-32 -30 H7 M-22 -60 H7 M-12 -84 H7" stroke="#F8E4D8" stroke-width="2" opacity=".3"/><path d="M7 0 V-96" stroke="#000" stroke-width="3" opacity=".15"/></g>
+<g id="bl-fl"><g fill="#FFFDF4" stroke="#D8C8A0" stroke-width=".6"><path d="M0 0 C-5 -4 -6 -12 -1 -14 Q4 -12 3 -2Z"/><path d="M0 0 C-5 -4 -6 -12 -1 -14 Q4 -12 3 -2Z" transform="rotate(72)"/><path d="M0 0 C-5 -4 -6 -12 -1 -14 Q4 -12 3 -2Z" transform="rotate(144)"/><path d="M0 0 C-5 -4 -6 -12 -1 -14 Q4 -12 3 -2Z" transform="rotate(216)"/><path d="M0 0 C-5 -4 -6 -12 -1 -14 Q4 -12 3 -2Z" transform="rotate(288)"/></g><circle r="2.6" fill="#F7C948"/></g>
+<g id="bl-duck"><ellipse cx="0" cy="1" rx="9" ry="1.6" fill="#000" opacity=".2"/><path d="M-8 -2 Q-10 -10 -2 -10 Q4 -10 6 -6 L6 -14 Q6 -19 10 -19 Q13 -19 13 -15 L12 -6 Q12 0 4 0 H-4 Q-8 0 -8 -2Z" fill="#FFFFFF" stroke="#B8B0A0" stroke-width=".7"/><path d="M13 -16 l5 1 l-5 2Z" fill="#F2A23A"/><circle cx="10.4" cy="-16" r=".9" fill="#14121C"/><path d="M-2 0 v3 M3 0 v3" stroke="#F2A23A" stroke-width="1.2"/><path d="M-6 -6 Q-2 -8 3 -6" stroke="#D8D0C0" stroke-width="1" fill="none"/></g>
+<path id="bl-spk" d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="#FFFFFF"/></defs></svg>
+<svg id="bali-ov-art" viewBox="0 -300 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="bl-in" style="--d:0s"><rect y="-300" width="1200" height="600" fill="url(#bl-sky)"/></g>
+<g class="bl-in" style="--d:1.5s"><g class="bl-dk"><circle cx="240" cy="-260" r="1.4" fill="#FFF" opacity=".7"/><circle cx="360" cy="-190" r="1" fill="#FFF" opacity=".5"/><circle cx="480" cy="-250" r="1.5" fill="#FFF" opacity=".75"/><circle cx="590" cy="-150" r="1" fill="#FFF" opacity=".4"/><circle cx="700" cy="-230" r="1.3" fill="#FFF" opacity=".6"/><circle cx="820" cy="-270" r="1.4" fill="#FFF" opacity=".7"/><circle cx="1000" cy="-210" r="1.1" fill="#FFF" opacity=".5"/><circle cx="1120" cy="-250" r="1.3" fill="#FFF" opacity=".6"/><circle cx="300" cy="-110" r=".9" fill="#FFF" opacity=".35"/><circle cx="1080" cy="-120" r=".9" fill="#FFF" opacity=".3"/><use href="#bl-spk" transform="translate(640 -200) scale(1.4)" opacity=".85"/><use href="#bl-spk" transform="translate(420 -130) scale(1.1)" opacity=".7"/></g></g>
+<g class="bl-sun" style="--d:2s"><circle class="gl" cx="930" cy="92" r="200" fill="url(#bl-sun)" opacity=".45"/></g>
+<g class="bl-rise" style="--d:4s"><path d="M640 150 Q760 70 860 44 Q880 40 900 44 Q1000 72 1120 150Z" fill="url(#bl-agung)" opacity=".75"/><path d="M862 46 q18 -4 36 0" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity=".6"/></g>
+<g class="bl-sun" style="--d:4.5s"><circle cx="930" cy="96" r="20" fill="#FFF2D0" opacity=".95"/></g>
+<g class="bl-in" style="--d:6.5s"><path d="M0 156 Q160 112 330 130 Q460 142 560 156 Q640 166 760 172 H0Z" fill="#A8BC98" opacity=".9"/><g transform="translate(320 128) scale(0.5)"><use href="#bl-gh" x="-14"/><use href="#bl-gh" transform="translate(14 0) scale(-1 1)"/><path d="M-56 0 H56 L62 8 H-62Z" fill="#7E6660"/></g><g stroke="#6E8A64"><use href="#bl-palm" transform="translate(200 140) scale(.6)"/><use href="#bl-palm" transform="translate(236 146) scale(-.5 .5)"/><use href="#bl-palm" transform="translate(420 144) scale(.55)"/></g><g stroke="#7E9A74"><use href="#bl-palm" transform="translate(1060 156) scale(-.5 .5)"/><use href="#bl-palm" transform="translate(1110 160) scale(.44)"/></g></g>
+<g class="bl-in" style="--d:8.5s"><rect x="-80" y="138" width="700" height="22" rx="11" fill="url(#bl-mist)" opacity=".8"/><rect x="520" y="158" width="760" height="20" rx="10" fill="url(#bl-mist)" opacity=".7"/><rect x="100" y="186" width="600" height="16" rx="8" fill="url(#bl-mist)" opacity=".45"/></g>
+<g class="bl-rise" style="--d:10s"><path d="M0 300 L0 150 L40 153 L80 155 L120 154 L160 152 L200 148 L240 144 L280 141 L320 140 L360 142 L400 146 L440 151 L480 155 L520 158 L560 159 L600 158 L640 156 L680 152 L720 148 L760 145 L800 143 L840 142 L880 142 L920 143 L960 144 L1000 144 L1040 144 L1080 143 L1120 142 L1160 140 L1200 139 L1200 300Z" fill="url(#bl-t0)"/><path class="tf" d="M0 156q2 -6 4 0M14 158q2 -6 4 0M120 160q2 -6 4 0M134 162q2 -6 4 0M240 150q2 -6 4 0M254 152q2 -6 4 0M360 148q2 -6 4 0M374 150q2 -6 4 0M480 161q2 -6 4 0M494 163q2 -6 4 0M600 164q2 -6 4 0M614 166q2 -6 4 0M720 154q2 -6 4 0M734 156q2 -6 4 0M840 148q2 -6 4 0M854 150q2 -6 4 0M960 150q2 -6 4 0M974 152q2 -6 4 0M1080 149q2 -6 4 0M1094 151q2 -6 4 0"/><path class="bd" stroke-width="3" d="M0 151.5 L40 154.5 L80 156.5 L120 155.5 L160 153.5 L200 149.5 L240 145.5 L280 142.5 L320 141.5 L360 143.5 L400 147.5 L440 152.5 L480 156.5 L520 159.5 L560 160.5 L600 159.5 L640 157.5 L680 153.5 L720 149.5 L760 146.5 L800 144.5 L840 143.5 L880 143.5 L920 144.5 L960 145.5 L1000 145.5 L1040 145.5 L1080 144.5 L1120 143.5 L1160 141.5 L1200 140.5"/><path class="hl" d="M0 148.6 L40 151.6 L80 153.6 L120 152.6 L160 150.6 L200 146.6 L240 142.6 L280 139.6 L320 138.6 L360 140.6 L400 144.6 L440 149.6 L480 153.6 L520 156.6 L560 157.6 L600 156.6 L640 154.6 L680 150.6 L720 146.6 L760 143.6 L800 141.6 L840 140.6 L880 140.6 L920 141.6 L960 142.6 L1000 142.6 L1040 142.6 L1080 141.6 L1120 140.6 L1160 138.6 L1200 137.6"/></g>
+<g class="bl-rise" style="--d:12s"><path d="M0 300 L0 171 L40 173 L80 172 L120 170 L160 167 L200 163 L240 159 L280 156 L320 156 L360 158 L400 161 L440 165 L480 167 L520 168 L560 166 L600 163 L640 160 L680 156 L720 154 L760 154 L800 154 L840 155 L880 156 L920 156 L960 155 L1000 154 L1040 152 L1080 151 L1120 150 L1160 150 L1200 152 L1200 300Z" fill="url(#bl-t1)"/><path class="tf" d="M0 177q2 -6 4 0M14 179q2 -6 4 0M120 176q2 -6 4 0M134 178q2 -6 4 0M240 165q2 -6 4 0M254 167q2 -6 4 0M360 164q2 -6 4 0M374 166q2 -6 4 0M480 173q2 -6 4 0M494 175q2 -6 4 0M600 169q2 -6 4 0M614 171q2 -6 4 0M720 160q2 -6 4 0M734 162q2 -6 4 0M840 161q2 -6 4 0M854 163q2 -6 4 0M960 161q2 -6 4 0M974 163q2 -6 4 0M1080 157q2 -6 4 0M1094 159q2 -6 4 0"/><path class="bd" stroke-width="3.5" d="M0 172.5 L40 174.5 L80 173.5 L120 171.5 L160 168.5 L200 164.5 L240 160.5 L280 157.5 L320 157.5 L360 159.5 L400 162.5 L440 166.5 L480 168.5 L520 169.5 L560 167.5 L600 164.5 L640 161.5 L680 157.5 L720 155.5 L760 155.5 L800 155.5 L840 156.5 L880 157.5 L920 157.5 L960 156.5 L1000 155.5 L1040 153.5 L1080 152.5 L1120 151.5 L1160 151.5 L1200 153.5"/><path class="hl" d="M0 169.6 L40 171.6 L80 170.6 L120 168.6 L160 165.6 L200 161.6 L240 157.6 L280 154.6 L320 154.6 L360 156.6 L400 159.6 L440 163.6 L480 165.6 L520 166.6 L560 164.6 L600 161.6 L640 158.6 L680 154.6 L720 152.6 L760 152.6 L800 152.6 L840 153.6 L880 154.6 L920 154.6 L960 153.6 L1000 152.6 L1040 150.6 L1080 149.6 L1120 148.6 L1160 148.6 L1200 150.6"/></g>
+<g class="bl-rise" style="--d:14s"><path d="M0 300 L0 189 L40 188 L80 186 L120 185 L160 183 L200 181 L240 179 L280 177 L320 175 L360 174 L400 173 L440 172 L480 172 L520 170 L560 169 L600 167 L640 166 L680 166 L720 167 L760 168 L800 168 L840 168 L880 167 L920 166 L960 164 L1000 163 L1040 163 L1080 164 L1120 167 L1160 170 L1200 175 L1200 300Z" fill="url(#bl-pool)"/><path d="M0 300 L0 199 L40 198 L80 196 L120 195 L160 193 L200 191 L240 189 L280 187 L320 185 L360 184 L400 183 L440 182 L480 182 L520 180 L560 179 L600 177 L640 176 L680 176 L720 177 L760 178 L800 178 L840 178 L880 177 L920 176 L960 174 L1000 173 L1040 173 L1080 174 L1120 177 L1160 180 L1200 185 L1200 300Z" fill="url(#bl-t2)"/><path class="sd" d="M40 192v-4M46 193v-5M120 189v-4M126 190v-5M200 185v-4M206 186v-5M280 181v-4M286 182v-5M360 178v-4M366 179v-5M440 176v-4M446 177v-5M520 174v-4M526 175v-5M600 171v-4M606 172v-5M680 170v-4M686 171v-5M760 172v-4M766 173v-5M840 172v-4M846 173v-5M920 170v-4M926 171v-5M1000 167v-4M1006 168v-5M1080 168v-4M1086 169v-5M1160 174v-4M1166 175v-5"/><path class="bd" stroke-width="4" d="M0 190.5 L40 189.5 L80 187.5 L120 186.5 L160 184.5 L200 182.5 L240 180.5 L280 178.5 L320 176.5 L360 175.5 L400 174.5 L440 173.5 L480 173.5 L520 171.5 L560 170.5 L600 168.5 L640 167.5 L680 167.5 L720 168.5 L760 169.5 L800 169.5 L840 169.5 L880 168.5 L920 167.5 L960 165.5 L1000 164.5 L1040 164.5 L1080 165.5 L1120 168.5 L1160 171.5 L1200 176.5"/><path class="hl" d="M0 187.6 L40 186.6 L80 184.6 L120 183.6 L160 181.6 L200 179.6 L240 177.6 L280 175.6 L320 173.6 L360 172.6 L400 171.6 L440 170.6 L480 170.6 L520 168.6 L560 167.6 L600 165.6 L640 164.6 L680 164.6 L720 165.6 L760 166.6 L800 166.6 L840 166.6 L880 165.6 L920 164.6 L960 162.6 L1000 161.6 L1040 161.6 L1080 162.6 L1120 165.6 L1160 168.6 L1200 173.6"/></g>
+<g class="bl-rise" style="--d:16s"><path d="M0 300 L0 204 L40 204 L80 204 L120 204 L160 204 L200 203 L240 200 L280 196 L320 190 L360 184 L400 179 L440 176 L480 175 L520 175 L560 177 L600 179 L640 180 L680 182 L720 182 L760 182 L800 181 L840 180 L880 178 L920 178 L960 178 L1000 180 L1040 183 L1080 188 L1120 192 L1160 196 L1200 200 L1200 300Z" fill="url(#bl-t3)"/><path class="tf" d="M0 210q2 -6 4 0M14 212q2 -6 4 0M120 210q2 -6 4 0M134 212q2 -6 4 0M240 206q2 -6 4 0M254 208q2 -6 4 0M360 190q2 -6 4 0M374 192q2 -6 4 0M480 181q2 -6 4 0M494 183q2 -6 4 0M600 185q2 -6 4 0M614 187q2 -6 4 0M720 188q2 -6 4 0M734 190q2 -6 4 0M840 186q2 -6 4 0M854 188q2 -6 4 0M960 184q2 -6 4 0M974 186q2 -6 4 0M1080 194q2 -6 4 0M1094 196q2 -6 4 0"/><path class="bd" stroke-width="4.5" d="M0 205.5 L40 205.5 L80 205.5 L120 205.5 L160 205.5 L200 204.5 L240 201.5 L280 197.5 L320 191.5 L360 185.5 L400 180.5 L440 177.5 L480 176.5 L520 176.5 L560 178.5 L600 180.5 L640 181.5 L680 183.5 L720 183.5 L760 183.5 L800 182.5 L840 181.5 L880 179.5 L920 179.5 L960 179.5 L1000 181.5 L1040 184.5 L1080 189.5 L1120 193.5 L1160 197.5 L1200 201.5"/><path class="hl" d="M0 202.6 L40 202.6 L80 202.6 L120 202.6 L160 202.6 L200 201.6 L240 198.6 L280 194.6 L320 188.6 L360 182.6 L400 177.6 L440 174.6 L480 173.6 L520 173.6 L560 175.6 L600 177.6 L640 178.6 L680 180.6 L720 180.6 L760 180.6 L800 179.6 L840 178.6 L880 176.6 L920 176.6 L960 176.6 L1000 178.6 L1040 181.6 L1080 186.6 L1120 190.6 L1160 194.6 L1200 198.6"/></g>
+<g class="bl-rise" style="--d:18s"><path d="M0 300 L0 224 L40 225 L80 226 L120 226 L160 225 L200 222 L240 216 L280 209 L320 201 L360 193 L400 187 L440 184 L480 185 L520 188 L560 191 L600 194 L640 197 L680 197 L720 197 L760 195 L800 194 L840 194 L880 196 L920 198 L960 202 L1000 207 L1040 212 L1080 216 L1120 219 L1160 221 L1200 222 L1200 300Z" fill="url(#bl-t4)"/><path class="tf" d="M0 230q2 -6 4 0M14 232q2 -6 4 0M120 232q2 -6 4 0M134 234q2 -6 4 0M240 222q2 -6 4 0M254 224q2 -6 4 0M360 199q2 -6 4 0M374 201q2 -6 4 0M480 191q2 -6 4 0M494 193q2 -6 4 0M600 200q2 -6 4 0M614 202q2 -6 4 0M720 203q2 -6 4 0M734 205q2 -6 4 0M840 200q2 -6 4 0M854 202q2 -6 4 0M960 208q2 -6 4 0M974 210q2 -6 4 0M1080 222q2 -6 4 0M1094 224q2 -6 4 0"/><path class="bd" stroke-width="5" d="M0 225.5 L40 226.5 L80 227.5 L120 227.5 L160 226.5 L200 223.5 L240 217.5 L280 210.5 L320 202.5 L360 194.5 L400 188.5 L440 185.5 L480 186.5 L520 189.5 L560 192.5 L600 195.5 L640 198.5 L680 198.5 L720 198.5 L760 196.5 L800 195.5 L840 195.5 L880 197.5 L920 199.5 L960 203.5 L1000 208.5 L1040 213.5 L1080 217.5 L1120 220.5 L1160 222.5 L1200 223.5"/><path class="hl" d="M0 222.6 L40 223.6 L80 224.6 L120 224.6 L160 223.6 L200 220.6 L240 214.6 L280 207.6 L320 199.6 L360 191.6 L400 185.6 L440 182.6 L480 183.6 L520 186.6 L560 189.6 L600 192.6 L640 195.6 L680 195.6 L720 195.6 L760 193.6 L800 192.6 L840 192.6 L880 194.6 L920 196.6 L960 200.6 L1000 205.6 L1040 210.6 L1080 214.6 L1120 217.6 L1160 219.6 L1200 220.6"/></g>
+<g class="bl-rise" style="--d:20s"><path d="M0 300 L0 247 L40 248 L80 246 L120 244 L160 239 L200 233 L240 227 L280 220 L320 213 L360 207 L400 203 L440 201 L480 202 L520 204 L560 207 L600 210 L640 211 L680 212 L720 212 L760 213 L800 215 L840 219 L880 224 L920 229 L960 234 L1000 238 L1040 241 L1080 242 L1120 243 L1160 243 L1200 243 L1200 300Z" fill="url(#bl-pool)"/><path d="M0 300 L0 257 L40 258 L80 256 L120 254 L160 249 L200 243 L240 237 L280 230 L320 223 L360 217 L400 213 L440 211 L480 212 L520 214 L560 217 L600 220 L640 221 L680 222 L720 222 L760 223 L800 225 L840 229 L880 234 L920 239 L960 244 L1000 248 L1040 251 L1080 252 L1120 253 L1160 253 L1200 253 L1200 300Z" fill="url(#bl-t5)"/><path class="sd" d="M40 252v-4M46 253v-5M120 248v-4M126 249v-5M200 237v-4M206 238v-5M280 224v-4M286 225v-5M360 211v-4M366 212v-5M440 205v-4M446 206v-5M520 208v-4M526 209v-5M600 214v-4M606 215v-5M680 216v-4M686 217v-5M760 217v-4M766 218v-5M840 223v-4M846 224v-5M920 233v-4M926 234v-5M1000 242v-4M1006 243v-5M1080 246v-4M1086 247v-5M1160 247v-4M1166 248v-5"/><path class="bd" stroke-width="5.5" d="M0 248.5 L40 249.5 L80 247.5 L120 245.5 L160 240.5 L200 234.5 L240 228.5 L280 221.5 L320 214.5 L360 208.5 L400 204.5 L440 202.5 L480 203.5 L520 205.5 L560 208.5 L600 211.5 L640 212.5 L680 213.5 L720 213.5 L760 214.5 L800 216.5 L840 220.5 L880 225.5 L920 230.5 L960 235.5 L1000 239.5 L1040 242.5 L1080 243.5 L1120 244.5 L1160 244.5 L1200 244.5"/><path class="hl" d="M0 245.6 L40 246.6 L80 244.6 L120 242.6 L160 237.6 L200 231.6 L240 225.6 L280 218.6 L320 211.6 L360 205.6 L400 201.6 L440 199.6 L480 200.6 L520 202.6 L560 205.6 L600 208.6 L640 209.6 L680 210.6 L720 210.6 L760 211.6 L800 213.6 L840 217.6 L880 222.6 L920 227.6 L960 232.6 L1000 236.6 L1040 239.6 L1080 240.6 L1120 241.6 L1160 241.6 L1200 241.6"/></g>
+<g class="bl-rise" style="--d:22s"><path d="M0 300 L0 269 L40 266 L80 261 L120 256 L160 250 L200 245 L240 240 L280 236 L320 233 L360 230 L400 226 L440 224 L480 222 L520 222 L560 224 L600 226 L640 229 L680 232 L720 237 L760 242 L800 248 L840 254 L880 259 L920 263 L960 265 L1000 267 L1040 267 L1080 268 L1120 268 L1160 269 L1200 270 L1200 300Z" fill="url(#bl-t6)"/><path class="tf" d="M0 275q2 -6 4 0M14 277q2 -6 4 0M120 262q2 -6 4 0M134 264q2 -6 4 0M240 246q2 -6 4 0M254 248q2 -6 4 0M360 236q2 -6 4 0M374 238q2 -6 4 0M480 228q2 -6 4 0M494 230q2 -6 4 0M600 232q2 -6 4 0M614 234q2 -6 4 0M720 243q2 -6 4 0M734 245q2 -6 4 0M840 260q2 -6 4 0M854 262q2 -6 4 0M960 271q2 -6 4 0M974 273q2 -6 4 0M1080 274q2 -6 4 0M1094 276q2 -6 4 0"/><path class="bd" stroke-width="6" d="M0 270.5 L40 267.5 L80 262.5 L120 257.5 L160 251.5 L200 246.5 L240 241.5 L280 237.5 L320 234.5 L360 231.5 L400 227.5 L440 225.5 L480 223.5 L520 223.5 L560 225.5 L600 227.5 L640 230.5 L680 233.5 L720 238.5 L760 243.5 L800 249.5 L840 255.5 L880 260.5 L920 264.5 L960 266.5 L1000 268.5 L1040 268.5 L1080 269.5 L1120 269.5 L1160 270.5 L1200 271.5"/><path class="hl" d="M0 267.6 L40 264.6 L80 259.6 L120 254.6 L160 248.6 L200 243.6 L240 238.6 L280 234.6 L320 231.6 L360 228.6 L400 224.6 L440 222.6 L480 220.6 L520 220.6 L560 222.6 L600 224.6 L640 227.6 L680 230.6 L720 235.6 L760 240.6 L800 246.6 L840 252.6 L880 257.6 L920 261.6 L960 263.6 L1000 265.6 L1040 265.6 L1080 266.6 L1120 266.6 L1160 267.6 L1200 268.6"/></g>
+<g class="bl-rise" style="--d:24s"><path d="M0 300 L0 286 L40 280 L80 274 L120 269 L160 266 L200 264 L240 262 L280 261 L320 260 L360 257 L400 252 L440 248 L480 244 L520 243 L560 245 L600 250 L640 257 L680 265 L720 273 L760 280 L800 286 L840 290 L880 293 L920 294 L960 295 L1000 295 L1040 296 L1080 297 L1120 299 L1160 300 L1200 300Z" fill="url(#bl-t7)"/><path class="tf" d="M0 292q2 -6 4 0M14 294q2 -6 4 0M120 275q2 -6 4 0M134 277q2 -6 4 0M240 268q2 -6 4 0M254 270q2 -6 4 0M360 263q2 -6 4 0M374 265q2 -6 4 0M480 250q2 -6 4 0M494 252q2 -6 4 0M600 256q2 -6 4 0M614 258q2 -6 4 0M720 279q2 -6 4 0M734 281q2 -6 4 0M840 296q2 -6 4 0M854 298q2 -6 4 0"/><path class="bd" stroke-width="6.5" d="M0 287.5 L40 281.5 L80 275.5 L120 270.5 L160 267.5 L200 265.5 L240 263.5 L280 262.5 L320 261.5 L360 258.5 L400 253.5 L440 249.5 L480 245.5 L520 244.5 L560 246.5 L600 251.5 L640 258.5 L680 266.5 L720 274.5 L760 281.5 L800 287.5 L840 291.5 L880 294.5 L920 295.5 L960 296.5 L1000 296.5 L1040 297.5 L1080 298.5 L1120 300.5"/><path class="hl" d="M0 284.6 L40 278.6 L80 272.6 L120 267.6 L160 264.6 L200 262.6 L240 260.6 L280 259.6 L320 258.6 L360 255.6 L400 250.6 L440 246.6 L480 242.6 L520 241.6 L560 243.6 L600 248.6 L640 255.6 L680 263.6 L720 271.6 L760 278.6 L800 284.6 L840 288.6 L880 291.6 L920 292.6 L960 293.6 L1000 293.6 L1040 294.6 L1080 295.6 L1120 297.6"/></g>
+<g class="bl-in" style="--d:26.5s"><g transform="translate(1150 300)"><path d="M0 0 Q4 -40 -6 -70 M-4 -54 Q-30 -70 -52 -96 M-6 -70 Q2 -100 20 -118 M-2 -36 Q30 -50 50 -80 M-30 -72 Q-44 -80 -64 -78" fill="none" stroke="#8A7A6A" stroke-width="7" stroke-linecap="round"/><path d="M0 0 Q4 -40 -6 -70" fill="none" stroke="#B4A494" stroke-width="2" opacity=".6"/><ellipse cx="-52" cy="-98" rx="18" ry="6" fill="#3E7A34" transform="rotate(-30 -52 -98)"/><ellipse cx="-40" cy="-104" rx="18" ry="6" fill="#4E8A3E" transform="rotate(30 -40 -104)"/><ellipse cx="-66" cy="-90" rx="18" ry="6" fill="#2E6428" transform="rotate(10 -66 -90)"/><ellipse cx="18" cy="-122" rx="18" ry="6" fill="#4E8A3E" transform="rotate(-40 18 -122)"/><ellipse cx="30" cy="-118" rx="18" ry="6" fill="#3E7A34" transform="rotate(30 30 -118)"/><ellipse cx="8" cy="-128" rx="18" ry="6" fill="#2E6428" transform="rotate(70 8 -128)"/><ellipse cx="50" cy="-84" rx="18" ry="6" fill="#3E7A34" transform="rotate(-20 50 -84)"/><ellipse cx="60" cy="-90" rx="18" ry="6" fill="#4E8A3E" transform="rotate(40 60 -90)"/><ellipse cx="-66" cy="-80" rx="18" ry="6" fill="#3E7A34" transform="rotate(-60 -66 -80)"/><ellipse cx="40" cy="-76" rx="18" ry="6" fill="#2E6428" transform="rotate(80 40 -76)"/></g></g>
+<g class="bl-pop" style="--d:28s"><use href="#bl-fl" transform="translate(1100 192)"/></g>
+<g class="bl-pop" style="--d:28.8s"><use href="#bl-fl" transform="translate(1170 168) rotate(10)"/></g>
+<g class="bl-pop" style="--d:29.6s"><use href="#bl-fl" transform="translate(1112 202) rotate(30)"/></g>
+<g class="bl-pop" style="--d:30.4s"><use href="#bl-fl" transform="translate(1204 206) rotate(20)"/></g>
+<g class="bl-pop" style="--d:31.2s"><use href="#bl-fl" transform="translate(1182 174) rotate(50)"/></g>
+<g class="bl-pop" style="--d:32s"><use href="#bl-fl" transform="translate(1086 208) rotate(60)"/></g>
+<g class="bl-pop" style="--d:32.8s"><use href="#bl-fl" transform="translate(1194 216) rotate(70)"/></g>
+<g class="bl-pop" style="--d:33.6s"><use href="#bl-fl" transform="translate(1010 276) rotate(-30)"/></g>
+<g class="bl-in" style="--d:31s"><path d="M1200 230 Q1080 222 1000 232 Q930 240 860 236" fill="none" stroke="#F8F0D8" stroke-width="2.4" stroke-dasharray="6 6" stroke-linecap="round" opacity=".85"/></g>
+<rect class="bl-dk" y="-300" width="1200" height="600" fill="#0A1226" opacity=".3"/>
+</svg>
+<svg class="bl-p bl-tw" style="--x:295;--y:177;--w:10;--h:10;--d:20s;--t:6s;--k:0s" viewBox="-5 -5 10 10" aria-hidden="true"><use href="#bl-spk" transform="scale(1.3)"/></svg>
+<svg class="bl-p bl-tw" style="--x:715;--y:212;--w:10;--h:10;--d:20s;--t:7s;--k:-2.3s" viewBox="-5 -5 10 10" aria-hidden="true"><use href="#bl-spk" transform="scale(1.3)"/></svg>
+<svg class="bl-p bl-tw" style="--x:465;--y:202;--w:10;--h:10;--d:20s;--t:8s;--k:-4.6s" viewBox="-5 -5 10 10" aria-hidden="true"><use href="#bl-spk" transform="scale(1.3)"/></svg>
+<svg class="bl-p bl-ducks" style="--x:546;--y:192;--w:64;--h:28;--d:30s" viewBox="546 192 64 28" aria-hidden="true"><g class="bl-wd"><use href="#bl-duck" transform="translate(560 214) scale(1.1)"/></g><g class="bl-wd" style="animation-delay:-.8s"><use href="#bl-duck" transform="translate(590 216)"/></g></svg>
+<svg class="bl-p bl-fall" style="--x:1080;--y:186;--w:24;--h:24;--d:38s" viewBox="-12 -12 24 24" aria-hidden="true"><use href="#bl-fl" transform="scale(1.1)"/></svg>
+<svg class="bl-p bl-ghost" style="--x:876;--y:160;--w:62;--h:78;--d:35s" viewBox="-4 -8 62 78" aria-hidden="true"><g transform="scale(0.11) translate(-230 -330)"><ellipse cx="450" cy="900" rx="190" ry="26" fill="#000" opacity=".18"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#14121C" stroke-opacity=".38" stroke-width="16" stroke-linejoin="round"/><ellipse cx="469" cy="520" rx="25" ry="40" fill="#14121C"/><ellipse cx="556" cy="520" rx="25" ry="40" fill="#14121C"/><circle cx="420" cy="600" r="22" fill="#FF9AAE" opacity=".35"/><circle cx="600" cy="600" r="20" fill="#FF9AAE" opacity=".35"/><g transform="rotate(-7 466 400)"><ellipse cx="466" cy="414" rx="236" ry="44" fill="#000" opacity=".16"/><ellipse cx="466" cy="402" rx="240" ry="46" fill="#E2BE72" stroke="#14121C" stroke-opacity=".4" stroke-width="12"/><path d="M354 400 Q362 300 466 288 Q570 300 578 400 Q466 420 354 400Z" fill="#E2BE72" stroke="#14121C" stroke-opacity=".4" stroke-width="12" stroke-linejoin="round"/><path d="M356 384 Q466 404 576 384 L578 400 Q466 420 354 400Z" fill="#B5573E"/><path d="M260 404 q30 -6 60 0 M330 420 q30 -6 60 0 M560 420 q30 -6 60 0 M630 404 q30 -6 50 0 M390 340 q40 -6 76 0 M420 312 q26 -6 52 0" fill="none" stroke="#A8823E" stroke-width="6" stroke-linecap="round" opacity=".55"/><path d="M380 352 Q420 302 470 298" fill="none" stroke="#FFF2C8" stroke-width="10" stroke-linecap="round" opacity=".6"/><g transform="translate(560 388)" fill="#FFFDF4" stroke="#D8C8A0" stroke-width="3"><ellipse cx="0" cy="-26" rx="15" ry="26"/><ellipse cx="0" cy="-26" rx="15" ry="26" transform="rotate(72)"/><ellipse cx="0" cy="-26" rx="15" ry="26" transform="rotate(144)"/><ellipse cx="0" cy="-26" rx="15" ry="26" transform="rotate(216)"/><ellipse cx="0" cy="-26" rx="15" ry="26" transform="rotate(288)"/><circle r="12" fill="#F7C948" stroke="none"/></g></g></g></svg>
+<script>
+(function(){
+  var svgs = function(){ return Array.prototype.slice.call(document.querySelectorAll('svg')); };
+  var reduced = false;
+  function smil(){ svgs().forEach(function(s){ if (!s.pauseAnimations) return;
+    if (document.hidden || reduced) s.pauseAnimations(); else s.unpauseAnimations(); }); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); smil(); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced); smil();
+  });
+  // once the build-up has finished, drop its one-shot animations: held fades still made the big picture redraw
+  var art = document.getElementById('bali-ov-art'), left = art.querySelectorAll(':scope > g[class]').length;
+  art.addEventListener('animationend', function(e){
+    if (e.target.parentNode === art && --left <= 0) document.body.classList.add('done'); });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

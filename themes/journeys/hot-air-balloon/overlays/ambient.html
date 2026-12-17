@@ -1,0 +1,144 @@
+<!doctype html>
+<!-- hot-air-balloon always-on ambient overlay (layer: behind).
+Scene: Three small striped balloons bob slowly in the upper-right corner below the top bar while a few birds flap past; a patchwork hill with a swaying tree and a pink-roofed farmhouse sits in the bottom-left corner, and in the bottom-right the goggled ghost bobs in its wicker basket next to a tethered balloon and a drifting little cloud.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives in the bottom corners and the upper-right corner, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (softer birds and a pale cloud); reducedMotion -> body.reduced (one still frame, no motion).
+     CSS animation only (balloon float, bird flutter, wing flaps, tree sway, cloud drift, star twinkle, ghost bob); the script only handles messages and pausing.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>hot-air-balloon ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--art:0.7}
+body.light{--art:0.8}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible;opacity:var(--art)}
+.hot-air-balloon-am-lt{display:none}body.light .hot-air-balloon-am-lt{display:inline}body.light .hot-air-balloon-am-dk{display:none}
+.hot-air-balloon-am-bob{animation:hot-air-balloon-am-bob 7s ease-in-out infinite}
+@keyframes hot-air-balloon-am-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.hot-air-balloon-am-sway{transform-box:fill-box;transform-origin:50% 100%;animation:hot-air-balloon-am-sway var(--t,7s) ease-in-out var(--k,0s) infinite}
+.hot-air-balloon-am-hang{transform-box:fill-box;transform-origin:50% 0%;animation:hot-air-balloon-am-sway var(--t,7s) ease-in-out var(--k,0s) infinite}
+@keyframes hot-air-balloon-am-sway{0%,100%{transform:rotate(calc(var(--a,2.5deg) * -1))}50%{transform:rotate(var(--a,2.5deg))}}
+.hot-air-balloon-am-tw{animation:hot-air-balloon-am-tw var(--t,7s) ease-in-out var(--k,0s) infinite}
+@keyframes hot-air-balloon-am-tw{0%,100%{opacity:1}50%{opacity:.35}}
+.hot-air-balloon-am-float{animation:hot-air-balloon-am-float var(--t,9s) ease-in-out var(--k,0s) infinite}
+@keyframes hot-air-balloon-am-float{0%,100%{transform:translateY(0)}50%{transform:translateY(var(--b,-4px))}}
+.hot-air-balloon-am-steam{animation:hot-air-balloon-am-steam var(--t,6s) ease-in-out var(--k,0s) infinite}
+@keyframes hot-air-balloon-am-steam{0%{opacity:0;transform:translate(0,2px)}50%{opacity:.8}100%{opacity:0;transform:translate(-3px,-8px)}}
+.hot-air-balloon-am-spin{transform-box:fill-box;transform-origin:50% 50%;animation:hot-air-balloon-am-spin var(--t,40s) linear infinite}
+@keyframes hot-air-balloon-am-spin{to{transform:rotate(360deg)}}
+.hot-air-balloon-am-blink{transform-box:fill-box;transform-origin:50% 50%;animation:hot-air-balloon-am-blink var(--t,8s) ease-in-out var(--k,0s) infinite}
+@keyframes hot-air-balloon-am-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.1)}}
+.hot-air-balloon-am-drift{animation:hot-air-balloon-am-drift var(--t,30s) ease-in-out var(--k,0s) infinite alternate}
+@keyframes hot-air-balloon-am-drift{from{transform:translateX(0)}to{transform:translateX(var(--dx,-16px))}}
+.hot-air-balloon-am-fly{animation:hot-air-balloon-am-fly var(--t,12s) ease-in-out var(--k,0s) infinite}
+@keyframes hot-air-balloon-am-fly{0%,100%{transform:translate(0,0)}33%{transform:translate(var(--fx),var(--fy))}66%{transform:translate(calc(var(--fx) * -.6),calc(var(--fy) * -1 - 4px))}}
+.hot-air-balloon-am-flap{transform-box:fill-box;transform-origin:50% 50%;animation:hot-air-balloon-am-flap var(--t,1s) ease-in-out infinite}
+@keyframes hot-air-balloon-am-flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.4)}}
+body.light .hot-air-balloon-am-gb{stroke-opacity:.55}
+.hot-air-balloon-am-fade{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40px);mask-image:linear-gradient(to bottom,transparent,#000 40px)}
+#hot-air-balloon-am-glow{position:fixed;right:0;top:42px;width:42vw;height:34vh;background:radial-gradient(ellipse 70% 60% at 100% 0%,rgba(255,154,224,.10),rgba(255,154,224,.03) 50%,rgba(255,154,224,0) 80%)}
+#hot-air-balloon-am-low{position:fixed;left:0;right:0;bottom:0;height:24vh;background:linear-gradient(to top,rgba(255,194,122,.07),rgba(255,194,122,.03) 50%,rgba(255,194,122,0))}
+body.light #hot-air-balloon-am-glow{background:radial-gradient(ellipse 70% 60% at 100% 0%,rgba(255,154,224,.14),rgba(255,154,224,.04) 50%,rgba(255,154,224,0) 80%)}
+body.light #hot-air-balloon-am-low{background:linear-gradient(to top,rgba(205,0,142,.12),rgba(205,0,142,.04) 50%,rgba(205,0,142,0))}
+#hot-air-balloon-am-sky{right:clamp(12px,2vw,36px);top:54px;width:clamp(200px,20vw,300px);aspect-ratio:260/100}
+#hot-air-balloon-am-left{left:0;bottom:0;height:clamp(64px,10.5vh,116px);aspect-ratio:200/90}
+#hot-air-balloon-am-nook{right:clamp(4px,1vw,18px);bottom:0;height:clamp(92px,15vh,160px);aspect-ratio:150/120}
+body{--hb-bird:#3A2A50;--hb-cloud:#8A7AA8}body.light{--hb-bird:#5A4A70;--hb-cloud:#E8DCF0}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#hot-air-balloon-am-left{translate:136px 0}
+</style></head>
+<body>
+<div id="hot-air-balloon-am-glow" class="hot-air-balloon-am-fade"></div>
+<div id="hot-air-balloon-am-low"></div>
+<svg id="hot-air-balloon-am-sky" viewBox="0 0 260 100" aria-hidden="true"><g fill="#F4EEFF"><circle class="hot-air-balloon-am-tw" cx="30" cy="20" r="1.2"/><circle class="hot-air-balloon-am-tw" style="--t:9s;--k:-3s" cx="236" cy="86" r="1"/></g><g class="hot-air-balloon-am-float" style="--t:10s;--b:-5px"><g transform="translate(200 40) scale(.2)"><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#FF9AE0" stroke="#160F22" stroke-opacity=".5" stroke-width="3"/><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#FFF4FA" transform="scale(0.72 1)"/><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#FF9AE0" transform="scale(0.44 1)"/><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#FFF4FA" transform="scale(0.16 1)"/><path d="M-104 -8 Q0 10 104 -8" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="6"/><ellipse cx="-58" cy="-72" rx="12" ry="30" fill="#FFFFFF" opacity=".25" transform="rotate(20 -58 -72)"/><rect x="-33" y="86" width="66" height="10" rx="4" fill="#8A5A3A" stroke="#160F22" stroke-opacity=".5" stroke-width="1.5"/><path d="M-28 96 L-22 140 M28 96 L22 140" stroke="#5A3A2A" stroke-width="2.4"/><rect x="-27" y="138" width="54" height="34" rx="4" fill="#B07A48" stroke="#160F22" stroke-opacity=".7" stroke-width="2"/><rect x="-30" y="134" width="60" height="9" rx="4" fill="#8A5A3A" stroke="#160F22" stroke-opacity=".7" stroke-width="1.5"/><path d="M-27 152 H27 M-27 162 H27 M-16 143 V172 M-5 143 V172 M6 143 V172 M17 143 V172" stroke="#7A5030" stroke-width="1.2"/></g></g><g class="hot-air-balloon-am-float" style="--t:12s;--k:-4s;--b:-4px"><g transform="translate(150 64) scale(.13)"><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#8FD3F0" stroke="#160F22" stroke-opacity=".5" stroke-width="3"/><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#FFF4FA" transform="scale(0.72 1)"/><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#8FD3F0" transform="scale(0.44 1)"/><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#FFF4FA" transform="scale(0.16 1)"/><path d="M-104 -8 Q0 10 104 -8" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="6"/><ellipse cx="-58" cy="-72" rx="12" ry="30" fill="#FFFFFF" opacity=".25" transform="rotate(20 -58 -72)"/><rect x="-33" y="86" width="66" height="10" rx="4" fill="#8A5A3A" stroke="#160F22" stroke-opacity=".5" stroke-width="1.5"/><path d="M-28 96 L-22 140 M28 96 L22 140" stroke="#5A3A2A" stroke-width="2.4"/><rect x="-27" y="138" width="54" height="34" rx="4" fill="#B07A48" stroke="#160F22" stroke-opacity=".7" stroke-width="2"/><rect x="-30" y="134" width="60" height="9" rx="4" fill="#8A5A3A" stroke="#160F22" stroke-opacity=".7" stroke-width="1.5"/><path d="M-27 152 H27 M-27 162 H27 M-16 143 V172 M-5 143 V172 M6 143 V172 M17 143 V172" stroke="#7A5030" stroke-width="1.2"/></g></g><g class="hot-air-balloon-am-float" style="--t:11s;--k:-7s;--b:-3px"><g transform="translate(240 70) scale(.1)"><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#B8E07A" stroke="#160F22" stroke-opacity=".5" stroke-width="3"/><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#FFC27A" transform="scale(0.72 1)"/><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#B8E07A" transform="scale(0.44 1)"/><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#FFC27A" transform="scale(0.16 1)"/><path d="M-104 -8 Q0 10 104 -8" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="6"/><ellipse cx="-58" cy="-72" rx="12" ry="30" fill="#FFFFFF" opacity=".25" transform="rotate(20 -58 -72)"/><rect x="-33" y="86" width="66" height="10" rx="4" fill="#8A5A3A" stroke="#160F22" stroke-opacity=".5" stroke-width="1.5"/><path d="M-28 96 L-22 140 M28 96 L22 140" stroke="#5A3A2A" stroke-width="2.4"/><rect x="-27" y="138" width="54" height="34" rx="4" fill="#B07A48" stroke="#160F22" stroke-opacity=".7" stroke-width="2"/><rect x="-30" y="134" width="60" height="9" rx="4" fill="#8A5A3A" stroke="#160F22" stroke-opacity=".7" stroke-width="1.5"/><path d="M-27 152 H27 M-27 162 H27 M-16 143 V172 M-5 143 V172 M6 143 V172 M17 143 V172" stroke="#7A5030" stroke-width="1.2"/></g></g><g class="hot-air-balloon-am-fly" style="--t:13s;--k:-0s;--fx:-14px;--fy:-4px"><path class="hot-air-balloon-am-flap" style="--t:.9s" d="M74 40 Q77 36 80 40 Q83 36 86 40" fill="none" stroke="var(--hb-bird)" stroke-width="1.6" stroke-linecap="round"/></g><g class="hot-air-balloon-am-fly" style="--t:14s;--k:-3s;--fx:-14px;--fy:-4px"><path class="hot-air-balloon-am-flap" style="--t:.9s" d="M90 48 Q93 44 96 48 Q99 44 102 48" fill="none" stroke="var(--hb-bird)" stroke-width="1.6" stroke-linecap="round"/></g><g class="hot-air-balloon-am-fly" style="--t:12s;--k:-6s;--fx:-14px;--fy:-4px"><path class="hot-air-balloon-am-flap" style="--t:.9s" d="M58 52 Q61 48 64 52 Q67 48 70 52" fill="none" stroke="var(--hb-bird)" stroke-width="1.6" stroke-linecap="round"/></g></svg>
+<svg id="hot-air-balloon-am-left" viewBox="0 40 200 90" aria-hidden="true"><path d="M-10 130 V112 Q60 96 130 104 Q170 110 210 120 V130Z" fill="#5A7A48"/><path d="M-10 112 L40 108 L46 130 L-6 130Z" fill="#7FA060" stroke="#2E4A2A" stroke-opacity=".5" stroke-width="1"/><path d="M40 104 L92 100 L98 130 L44 130Z" fill="#9A8AB0" stroke="#2E4A2A" stroke-opacity=".5" stroke-width="1"/><path d="M92 104 L140 100 L146 130 L96 130Z" fill="#6A9050" stroke="#2E4A2A" stroke-opacity=".5" stroke-width="1"/><path d="M140 112 L210 108 L216 130 L144 130Z" fill="#8C7AA0" stroke="#2E4A2A" stroke-opacity=".5" stroke-width="1"/><path d="M-10 118 Q60 108 130 112 Q170 116 210 124" fill="none" stroke="#2E4A2A" stroke-opacity=".5" stroke-width="1"/><rect x="62" y="84" width="4" height="18" fill="#5A3A2A"/><g class="hot-air-balloon-am-sway" style="--t:9s;--a:1.5deg"><circle cx="64" cy="80" r="11" fill="#3E5A34"/><circle cx="56" cy="86" r="7" fill="#3E5A34"/><circle cx="72" cy="86" r="7" fill="#3E5A34"/></g><g transform="translate(150 96)"><rect x="-8" y="-6" width="16" height="10" fill="#F4EAF2"/><path d="M-10 -6 L0 -14 L10 -6Z" fill="#E06A9A"/></g></svg>
+<svg id="hot-air-balloon-am-nook" viewBox="0 0 150 120" aria-hidden="true"><path d="M-10 120 V112 Q70 104 160 110 V120Z" fill="#4A6A3C"/><g class="hot-air-balloon-am-bob"><g transform="translate(0 6) scale(0.1)" stroke-linejoin="round"><path class="hot-air-balloon-am-gb" d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#160F22" stroke-opacity=".25" stroke-width="9"/><ellipse cx="470" cy="521" rx="25" ry="40" fill="#160F22"/><ellipse cx="557" cy="521" rx="25" ry="40" fill="#160F22"/><circle cx="478" cy="506" r="8" fill="#FFFFFF"/><circle cx="565" cy="506" r="8" fill="#FFFFFF"/><ellipse cx="420" cy="578" rx="22" ry="12" fill="#FF8FB1" opacity=".45"/><ellipse cx="606" cy="576" rx="20" ry="11" fill="#FF8FB1" opacity=".45"/><path d="M488 590 Q512 612 536 590" fill="none" stroke="#160F22" stroke-width="12" stroke-linecap="round"/><path d="M282 512 Q513 488 652 508" fill="none" stroke="#8A5A3A" stroke-width="34" stroke-linecap="round"/><path d="M500 516 Q513 504 526 516" fill="none" stroke="#C98A4A" stroke-width="14"/><circle cx="458" cy="521" r="50" fill="#8FD3F0" fill-opacity=".45" stroke="#FFC27A" stroke-width="18"/><circle cx="570" cy="521" r="48" fill="#8FD3F0" fill-opacity=".45" stroke="#FFC27A" stroke-width="18"/><circle cx="458" cy="521" r="59" fill="none" stroke="#160F22" stroke-opacity=".4" stroke-width="5"/><circle cx="570" cy="521" r="57" fill="none" stroke="#160F22" stroke-opacity=".4" stroke-width="5"/><path d="M428 496 Q440 482 456 480 M542 496 Q554 482 570 480" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" opacity=".85"/></g></g><rect x="20" y="86" width="54" height="26" rx="3" fill="#B07A48" stroke="#160F22" stroke-opacity=".6" stroke-width="1.2"/><rect x="17" y="82" width="60" height="7" rx="3" fill="#8A5A3A" stroke="#160F22" stroke-opacity=".6" stroke-width="1"/><path d="M20 98 H74 M20 106 H74 M31 89 V112 M42 89 V112 M53 89 V112 M64 89 V112" stroke="#7A5030" stroke-width=".9"/><g class="hot-air-balloon-am-float" style="--t:9s;--b:-4px"><g transform="translate(118 44) scale(.2)"><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#FFC27A" stroke="#160F22" stroke-opacity=".5" stroke-width="3"/><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#FF9AE0" transform="scale(0.72 1)"/><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#FFC27A" transform="scale(0.44 1)"/><path d="M0 -125 C72 -125 105 -75 105 -32 C105 18 58 58 32 92 L-32 92 C-58 58 -105 18 -105 -32 C-105 -75 -72 -125 0 -125Z" fill="#FF9AE0" transform="scale(0.16 1)"/><path d="M-104 -8 Q0 10 104 -8" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="6"/><ellipse cx="-58" cy="-72" rx="12" ry="30" fill="#FFFFFF" opacity=".25" transform="rotate(20 -58 -72)"/><rect x="-33" y="86" width="66" height="10" rx="4" fill="#8A5A3A" stroke="#160F22" stroke-opacity=".5" stroke-width="1.5"/><path d="M-28 96 L-22 140 M28 96 L22 140" stroke="#5A3A2A" stroke-width="2.4"/><rect x="-27" y="138" width="54" height="34" rx="4" fill="#B07A48" stroke="#160F22" stroke-opacity=".7" stroke-width="2"/><rect x="-30" y="134" width="60" height="9" rx="4" fill="#8A5A3A" stroke="#160F22" stroke-opacity=".7" stroke-width="1.5"/><path d="M-27 152 H27 M-27 162 H27 M-16 143 V172 M-5 143 V172 M6 143 V172 M17 143 V172" stroke="#7A5030" stroke-width="1.2"/></g></g><g class="hot-air-balloon-am-float" style="--t:13s;--k:-5s;--b:-2px"><ellipse cx="104" cy="104" rx="16" ry="5" fill="var(--hb-cloud)"/><ellipse cx="96" cy="101" rx="8" ry="5" fill="var(--hb-cloud)"/></g></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

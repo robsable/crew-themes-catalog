@@ -1,0 +1,423 @@
+<!doctype html>
+<!-- cable-car idle-scene overlay.
+     Scene: cable-car. An alpine evening: green-blue sky with stars, distant ridges and a big snowy peak fade in, a waterfall tumbles off a mossy cliff, pines pop up along the meadow edge and the valley and summit stations light up; a yellow gondola carrying the edelweiss ghost climbs the cable from the meadow toward the peak while a little red cabin glides down, wildflowers bloom across the meadow, cows with swinging bells graze and nod, and a paraglider drifts down past the waterfall.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (summer-meadow sky wash instead of alpine night, no stars, lighter veil); reducedMotion -> body.reduced (one finished still frame).
+     Pauses all CSS and SMIL animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>cable-car idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+#cable-car-ov-veil{position:fixed;inset:0;background:rgba(6,14,10,.36);animation:cable-car-ov-veil 3s ease-out both}
+body.light #cable-car-ov-veil{background:rgba(240,248,232,.16)}
+@keyframes cable-car-ov-veil{from{opacity:0}to{opacity:1}}
+svg{position:fixed;display:block;overflow:hidden}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+:root{--cable-car-s:max(100vw / 1600, (100vh - 44px) / 1000)}
+.cable-car-ov-full{left:0;top:44px;width:100vw;height:calc(100vh - 44px)}
+.cable-car-ov-part{left:calc(50vw + (var(--x) - 800) * var(--cable-car-s));top:calc(100vh - (1000 - var(--y)) * var(--cable-car-s));width:calc(var(--w) * var(--cable-car-s));height:calc(var(--h) * var(--cable-car-s))}
+body.light .cable-car-ov-full,body.light .cable-car-ov-part{opacity:.95}
+.cable-car-ov-lt{display:none}body.light .cable-car-ov-lt{display:inline}body.light .cable-car-ov-dk{display:none}
+.cable-car-ov-in{animation:cable-car-ov-in 3s ease-out var(--d,0s) both}
+@keyframes cable-car-ov-in{from{opacity:0}to{opacity:1}}
+.cable-car-ov-pop{transform-box:fill-box;transform-origin:50% 100%;animation:cable-car-ov-pop 1.6s cubic-bezier(.3,1.4,.6,1) var(--d,0s) both}
+@keyframes cable-car-ov-pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+.cable-car-ov-slide{animation:cable-car-ov-slide var(--t,10s) cubic-bezier(.3,.5,.3,1) var(--d,0s) both}
+@keyframes cable-car-ov-slide{from{transform:translate(var(--sx,0px),var(--sy,0px))}to{transform:translate(0px,0px)}}
+.cable-car-ov-tw{animation:cable-car-ov-tw var(--t,5s) ease-in-out var(--k,0s) infinite}
+@keyframes cable-car-ov-tw{0%,100%{opacity:1}50%{opacity:.3}}
+.cable-car-ov-bob{animation:cable-car-ov-bob var(--t,4s) ease-in-out var(--k,0s) infinite}
+@keyframes cable-car-ov-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(var(--b,-8px))}}
+.cable-car-ov-sway{transform-box:fill-box;transform-origin:50% 100%;animation:cable-car-ov-sway var(--t,4s) ease-in-out var(--k,0s) infinite}
+.cable-car-ov-hang{transform-box:fill-box;transform-origin:50% 0%;animation:cable-car-ov-sway var(--t,4s) ease-in-out var(--k,0s) infinite}
+.cable-car-ov-nod{transform-box:fill-box;transform-origin:0% 60%;animation:cable-car-ov-sway var(--t,4s) ease-in-out var(--k,0s) infinite}
+@keyframes cable-car-ov-sway{0%,100%{transform:rotate(calc(var(--a,3deg) * -1))}50%{transform:rotate(var(--a,3deg))}}
+.cable-car-ov-spin{transform-box:fill-box;transform-origin:50% 50%;animation:cable-car-ov-spin var(--t,20s) linear infinite}
+@keyframes cable-car-ov-spin{to{transform:rotate(360deg)}}
+.cable-car-ov-steam{animation:cable-car-ov-steam var(--t,4s) ease-out var(--k,0s) infinite}
+@keyframes cable-car-ov-steam{0%{opacity:0;transform:translate(0,0)}20%{opacity:.8}100%{opacity:0;transform:translate(var(--sx,-30px),var(--sy,-60px))}}
+.cable-car-ov-drift{animation:cable-car-ov-drift var(--t,40s) ease-in-out var(--k,0s) infinite alternate}
+@keyframes cable-car-ov-drift{from{transform:translateX(0)}to{transform:translateX(var(--dx,60px))}}
+.cable-car-ov-fly{animation:cable-car-ov-fly var(--t,30s) linear var(--k,0s) infinite}
+@keyframes cable-car-ov-fly{0%{opacity:0;transform:translate(0,0)}6%{opacity:1}92%{opacity:1}100%{opacity:0;transform:translate(var(--fx,1500px),var(--fy,-60px))}}
+.cable-car-ov-flap{transform-box:fill-box;transform-origin:50% 50%;animation:cable-car-ov-flap var(--t,.7s) ease-in-out infinite}
+@keyframes cable-car-ov-flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.5)}}
+.cable-car-ov-blink{transform-box:fill-box;transform-origin:50% 50%;animation:cable-car-ov-blink var(--t,6s) ease-in-out var(--k,0s) infinite}
+@keyframes cable-car-ov-blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.cable-car-ov-flow{animation:cable-car-ov-flow var(--t,1.4s) linear infinite}
+@keyframes cable-car-ov-flow{from{transform:translateY(0)}to{transform:translateY(var(--fy,60px))}}
+body.light .cable-car-ov-gb{stroke-opacity:.5}
+body.light .cable-car-ov-cl{fill:#FFFFFF}body.light .cable-car-ov-mt{fill:#86AE96}body.light .cable-car-ov-pk{fill:#A2AEA8}
+</style></head>
+<body>
+<div id="cable-car-ov-veil"></div>
+<svg id="cable-car-ov-art" class="cable-car-ov-full" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="cable-car-ov-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14261F" stop-opacity="0"/><stop offset=".55" stop-color="#1E3A30" stop-opacity=".5"/><stop offset="1" stop-color="#3A5A48" stop-opacity=".6"/></linearGradient><linearGradient id="cable-car-ov-skyl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFEAF7" stop-opacity="0"/><stop offset=".55" stop-color="#CFEAF7" stop-opacity=".45"/><stop offset="1" stop-color="#F3F2D0" stop-opacity=".6"/></linearGradient><clipPath id="cable-car-ov-gw"><rect x="-50" y="62" width="100" height="48"/></clipPath><clipPath id="cable-car-ov-wf"><rect x="300" y="408" width="46" height="290"/></clipPath><g id="cable-car-ov-fl"><path d="M0 0 V-14" stroke="#2A5A34" stroke-width="2"/><circle cx="0" cy="-20" r="3.4"/><circle cx="3.8" cy="-17.2" r="3.4"/><circle cx="2.4" cy="-12.8" r="3.4"/><circle cx="-2.4" cy="-12.8" r="3.4"/><circle cx="-3.8" cy="-17.2" r="3.4"/><circle cx="0" cy="-16" r="2.4" fill="#F2E06A"/></g><path id="cable-car-ov-pine" d="M0 0 L-24 0 L-8 -22 L-18 -22 L0 -52 L18 -22 L8 -22 L24 0Z M-3 0 V8 H3 V0Z" fill="#1E3A2C"/></defs>
+<g class="cable-car-ov-in" style="--d:.3s"><rect class="cable-car-ov-dk" width="1600" height="720" fill="url(#cable-car-ov-sky)"/><rect class="cable-car-ov-lt" width="1600" height="720" fill="url(#cable-car-ov-skyl)"/></g>
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle cx="1437.8" cy="79.7" r="1.9" opacity=".7"/><circle cx="684.8" cy="290.9" r="2.3" opacity=".7"/><circle cx="1082.9" cy="57.5" r="1.2" opacity=".7"/><circle cx="463.7" cy="88.3" r="2.3" opacity=".7"/><circle cx="758.6" cy="134.6" r="1.8" opacity=".7"/><circle cx="1115.3" cy="72.2" r="1.7" opacity=".7"/><circle cx="72.3" cy="48.0" r="1.9" opacity=".7"/><circle cx="771.8" cy="26.6" r="1.6" opacity=".7"/><circle cx="526.9" cy="53.8" r="1.3" opacity=".7"/><circle cx="990.3" cy="111.6" r="1.9" opacity=".7"/><circle cx="1527.1" cy="286.0" r="1.7" opacity=".7"/><circle cx="1463.6" cy="298.1" r="2.1" opacity=".7"/><circle cx="817.9" cy="292.1" r="1.9" opacity=".7"/><circle cx="375.5" cy="49.5" r="1.5" opacity=".7"/><circle cx="913.9" cy="83.6" r="1.3" opacity=".7"/><circle cx="131.5" cy="316.4" r="2.1" opacity=".7"/><circle cx="1573.1" cy="237.5" r="1.1" opacity=".7"/><circle cx="1175.6" cy="297.5" r="2.4" opacity=".7"/><circle cx="1323.5" cy="25.2" r="1.1" opacity=".7"/><circle cx="666.6" cy="61.6" r="2.1" opacity=".7"/><circle cx="583.5" cy="100.8" r="1.5" opacity=".7"/></g></g>
+<g class="cable-car-ov-in" style="--d:.8s"><path d="M0 600 L150 470 L280 540 L420 400 L560 520 L700 440 L860 560 L1000 480 V720 H0Z" class="cable-car-ov-mt" fill="#24352E"/><path d="M420 400 L396 422 L414 418 L426 430 L440 418 L452 422Z M700 440 L682 456 L700 452 L716 458Z M150 470 L134 484 L152 480 L166 486Z" fill="#C8D6CE" opacity=".8"/></g>
+</svg>
+<svg id="cable-car-ov-a1" class="cable-car-ov-part" viewBox="901.2 213.9 17 16.9" style="--x:901.2;--y:213.9;--w:17;--h:16.9" aria-hidden="true">
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle class="cable-car-ov-tw" style="--t:5.8s;--k:-3.6s" cx="909.7" cy="222.3" r="2.2"/></g></g>
+</svg>
+<svg id="cable-car-ov-a2" class="cable-car-ov-part" viewBox="797.2 321.2 16.1 16.2" style="--x:797.2;--y:321.2;--w:16.1;--h:16.2" aria-hidden="true">
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle class="cable-car-ov-tw" style="--t:6.8s;--k:-2.5s" cx="805.3" cy="329.2" r="1.8"/></g></g>
+</svg>
+<svg id="cable-car-ov-a3" class="cable-car-ov-part" viewBox="482 111.1 15.9 16" style="--x:482;--y:111.1;--w:15.9;--h:16" aria-hidden="true">
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle class="cable-car-ov-tw" style="--t:5.6s;--k:-2.9s" cx="490.0" cy="119.0" r="1.7"/></g></g>
+</svg>
+<svg id="cable-car-ov-a4" class="cable-car-ov-part" viewBox="204.6 115.2 15.4 15.4" style="--x:204.6;--y:115.2;--w:15.4;--h:15.4" aria-hidden="true">
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle class="cable-car-ov-tw" style="--t:3.5s;--k:-2.1s" cx="212.2" cy="122.9" r="1.4"/></g></g>
+</svg>
+<svg id="cable-car-ov-a5" class="cable-car-ov-part" viewBox="487.2 138.6 15.2 15.2" style="--x:487.2;--y:138.6;--w:15.2;--h:15.2" aria-hidden="true">
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle class="cable-car-ov-tw" style="--t:3.6s;--k:-3.5s" cx="494.8" cy="146.1" r="1.3"/></g></g>
+</svg>
+<svg id="cable-car-ov-a6" class="cable-car-ov-part" viewBox="1178.3 191.6 15.1 15.2" style="--x:1178.3;--y:191.6;--w:15.1;--h:15.2" aria-hidden="true">
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle class="cable-car-ov-tw" style="--t:3.9s;--k:-1.3s" cx="1185.9" cy="199.1" r="1.3"/></g></g>
+</svg>
+<svg id="cable-car-ov-a7" class="cable-car-ov-part" viewBox="102.2 100.4 15.4 15.4" style="--x:102.2;--y:100.4;--w:15.4;--h:15.4" aria-hidden="true">
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle class="cable-car-ov-tw" style="--t:5.8s;--k:-1.8s" cx="109.9" cy="108.1" r="1.4"/></g></g>
+</svg>
+<svg id="cable-car-ov-a8" class="cable-car-ov-part" viewBox="492.5 34.5 15.9 16" style="--x:492.5;--y:34.5;--w:15.9;--h:16" aria-hidden="true">
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle class="cable-car-ov-tw" style="--t:6.2s;--k:-0.4s" cx="500.5" cy="42.5" r="1.7"/></g></g>
+</svg>
+<svg id="cable-car-ov-a9" class="cable-car-ov-part" viewBox="1373.4 16.7 16.1 16.2" style="--x:1373.4;--y:16.7;--w:16.1;--h:16.2" aria-hidden="true">
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle class="cable-car-ov-tw" style="--t:4.6s;--k:-3.6s" cx="1381.5" cy="24.7" r="1.8"/></g></g>
+</svg>
+<svg id="cable-car-ov-a10" class="cable-car-ov-part" viewBox="733.8 147.1 16.1 16.2" style="--x:733.8;--y:147.1;--w:16.1;--h:16.2" aria-hidden="true">
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle class="cable-car-ov-tw" style="--t:6.6s;--k:-3.8s" cx="741.8" cy="155.1" r="1.8"/></g></g>
+</svg>
+<svg id="cable-car-ov-a11" class="cable-car-ov-part" viewBox="656.5 304.8 17 16.9" style="--x:656.5;--y:304.8;--w:17;--h:16.9" aria-hidden="true">
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle class="cable-car-ov-tw" style="--t:3.6s;--k:-0.1s" cx="664.9" cy="313.3" r="2.2"/></g></g>
+</svg>
+<svg id="cable-car-ov-a12" class="cable-car-ov-part" viewBox="1230.2 265.6 15.4 15.3" style="--x:1230.2;--y:265.6;--w:15.4;--h:15.3" aria-hidden="true">
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle class="cable-car-ov-tw" style="--t:4.8s;--k:-3.2s" cx="1237.8" cy="273.3" r="1.4"/></g></g>
+</svg>
+<svg id="cable-car-ov-a13" class="cable-car-ov-part" viewBox="977.7 117 15.1 15.1" style="--x:977.7;--y:117;--w:15.1;--h:15.1" aria-hidden="true">
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle class="cable-car-ov-tw" style="--t:4.7s;--k:-2.0s" cx="985.2" cy="124.6" r="1.3"/></g></g>
+</svg>
+<svg id="cable-car-ov-a14" class="cable-car-ov-part" viewBox="714.3 77.2 15 15" style="--x:714.3;--y:77.2;--w:15;--h:15" aria-hidden="true">
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle class="cable-car-ov-tw" style="--t:3.9s;--k:-0.4s" cx="721.8" cy="84.7" r="1.2"/></g></g>
+</svg>
+<svg id="cable-car-ov-a15" class="cable-car-ov-part" viewBox="730 216.9 15.3 15.4" style="--x:730;--y:216.9;--w:15.3;--h:15.4" aria-hidden="true">
+<g class="cable-car-ov-in cable-car-ov-dk" style="--d:2s"><g fill="#E8F2EC"><circle class="cable-car-ov-tw" style="--t:3.8s;--k:-1.3s" cx="737.7" cy="224.5" r="1.4"/></g></g>
+</svg>
+<svg id="cable-car-ov-a16" class="cable-car-ov-part" viewBox="193.8 87.8 822.5 100.5" style="--x:193.8;--y:87.8;--w:822.5;--h:100.5" aria-hidden="true">
+<g class="cable-car-ov-in" style="--d:1.6s"><g class="cable-car-ov-drift" style="--t:44s;--dx:80px"><ellipse class="cable-car-ov-cl" cx="380" cy="160" rx="180" ry="22" fill="#3A5048" opacity=".7"/><ellipse class="cable-car-ov-cl" cx="330" cy="146" rx="90" ry="18" fill="#3A5048" opacity=".6"/></g><g class="cable-car-ov-drift" style="--t:36s;--k:-9s;--dx:-60px"><ellipse class="cable-car-ov-cl" cx="860" cy="110" rx="150" ry="16" fill="#3A5048" opacity=".6"/></g></g>
+</svg>
+<svg id="cable-car-ov-s2" class="cable-car-ov-full" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="cable-car-ov-in" style="--d:1.2s"><path d="M560 1000 L960 600 L1150 420 L1400 140 L1520 280 L1600 250 V1000Z" class="cable-car-ov-pk" fill="#4A5650"/><path d="M1400 140 L1320 232 L1352 222 L1376 246 L1408 220 L1440 238 L1466 214 L1520 280 L1484 236Z" fill="#E6EEE8"/><path d="M1400 140 L1340 420 M1420 230 L1460 520 M1300 300 L1250 560" stroke="#3A4440" stroke-width="4" fill="none" opacity=".7"/></g>
+<g class="cable-car-ov-in" style="--d:2.2s"><path d="M190 720 L236 430 Q330 384 446 412 L480 720Z" fill="#46564E"/><path d="M236 432 Q330 386 446 414 L442 434 Q330 408 240 452Z" fill="#3E6A44"/><rect x="300" y="408" width="46" height="290" fill="#9FD6F0"/></g>
+</svg>
+<svg id="cable-car-ov-a17" class="cable-car-ov-part" viewBox="299.8 343.8 42.5 454.6" style="--x:299.8;--y:343.8;--w:42.5;--h:454.6" aria-hidden="true">
+<g class="cable-car-ov-in" style="--d:2.2s"><g clip-path="url(#cable-car-ov-wf)"><g class="cable-car-ov-flow" style="--t:1.2s;--fy:60px"><rect x="306" y="350" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="319" y="370" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="332" y="390" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="306" y="410" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="319" y="430" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="332" y="450" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="306" y="470" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="319" y="490" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="332" y="510" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="306" y="530" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="319" y="550" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="332" y="570" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="306" y="590" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="319" y="610" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="332" y="630" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="306" y="650" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="319" y="670" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="332" y="690" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/><rect x="306" y="710" width="4" height="22" rx="2" fill="#FFFFFF" opacity=".75"/></g></g></g>
+</svg>
+<svg id="cable-car-ov-s3" class="cable-car-ov-full" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="cable-car-ov-in" style="--d:2.2s"><ellipse cx="323" cy="704" rx="56" ry="10" fill="#9FD6F0" opacity=".8"/></g>
+<g class="cable-car-ov-pop" style="--d:3.00s"><use href="#cable-car-ov-pine" transform="translate(1296 692) scale(0.94)"/></g>
+<g class="cable-car-ov-pop" style="--d:4.75s"><use href="#cable-car-ov-pine" transform="translate(639 694) scale(1.26)"/></g>
+<g class="cable-car-ov-pop" style="--d:6.50s"><use href="#cable-car-ov-pine" transform="translate(553 695) scale(1.38)"/></g>
+<g class="cable-car-ov-pop" style="--d:8.25s"><use href="#cable-car-ov-pine" transform="translate(561 695) scale(0.82)"/></g>
+<g class="cable-car-ov-pop" style="--d:10.00s"><use href="#cable-car-ov-pine" transform="translate(155 695) scale(1.11)"/></g>
+<g class="cable-car-ov-pop" style="--d:3.25s"><use href="#cable-car-ov-pine" transform="translate(68 696) scale(1.39)"/></g>
+<g class="cable-car-ov-pop" style="--d:5.00s"><use href="#cable-car-ov-pine" transform="translate(998 698) scale(0.92)"/></g>
+<g class="cable-car-ov-pop" style="--d:6.75s"><use href="#cable-car-ov-pine" transform="translate(253 699) scale(0.82)"/></g>
+<g class="cable-car-ov-pop" style="--d:8.50s"><use href="#cable-car-ov-pine" transform="translate(1003 699) scale(1.20)"/></g>
+<g class="cable-car-ov-pop" style="--d:10.25s"><use href="#cable-car-ov-pine" transform="translate(406 702) scale(1.32)"/></g>
+<g class="cable-car-ov-pop" style="--d:3.50s"><use href="#cable-car-ov-pine" transform="translate(1323 703) scale(1.19)"/></g>
+<g class="cable-car-ov-pop" style="--d:5.25s"><use href="#cable-car-ov-pine" transform="translate(262 705) scale(1.09)"/></g>
+<g class="cable-car-ov-pop" style="--d:7.00s"><use href="#cable-car-ov-pine" transform="translate(280 707) scale(1.25)"/></g>
+<g class="cable-car-ov-pop" style="--d:8.75s"><use href="#cable-car-ov-pine" transform="translate(1413 707) scale(1.29)"/></g>
+<g class="cable-car-ov-pop" style="--d:10.50s"><use href="#cable-car-ov-pine" transform="translate(14 708) scale(1.03)"/></g>
+<g class="cable-car-ov-pop" style="--d:3.75s"><use href="#cable-car-ov-pine" transform="translate(790 710) scale(0.99)"/></g>
+<g class="cable-car-ov-pop" style="--d:5.50s"><use href="#cable-car-ov-pine" transform="translate(1271 711) scale(1.27)"/></g>
+<g class="cable-car-ov-pop" style="--d:7.25s"><use href="#cable-car-ov-pine" transform="translate(1439 711) scale(1.03)"/></g>
+<g class="cable-car-ov-pop" style="--d:9.00s"><use href="#cable-car-ov-pine" transform="translate(864 712) scale(0.97)"/></g>
+<g class="cable-car-ov-pop" style="--d:10.75s"><use href="#cable-car-ov-pine" transform="translate(507 712) scale(0.97)"/></g>
+<g class="cable-car-ov-pop" style="--d:4.00s"><use href="#cable-car-ov-pine" transform="translate(1318 716) scale(1.17)"/></g>
+<g class="cable-car-ov-pop" style="--d:5.75s"><use href="#cable-car-ov-pine" transform="translate(451 719) scale(0.93)"/></g>
+<g class="cable-car-ov-pop" style="--d:7.50s"><use href="#cable-car-ov-pine" transform="translate(454 719) scale(1.34)"/></g>
+<g class="cable-car-ov-pop" style="--d:9.25s"><use href="#cable-car-ov-pine" transform="translate(939 722) scale(1.40)"/></g>
+<g class="cable-car-ov-pop" style="--d:11.00s"><use href="#cable-car-ov-pine" transform="translate(1521 722) scale(1.07)"/></g>
+<g class="cable-car-ov-pop" style="--d:4.25s"><use href="#cable-car-ov-pine" transform="translate(1401 722) scale(0.92)"/></g>
+<g class="cable-car-ov-pop" style="--d:6.00s"><use href="#cable-car-ov-pine" transform="translate(721 723) scale(0.95)"/></g>
+<g class="cable-car-ov-pop" style="--d:7.75s"><use href="#cable-car-ov-pine" transform="translate(485 723) scale(1.36)"/></g>
+<g class="cable-car-ov-pop" style="--d:9.50s"><use href="#cable-car-ov-pine" transform="translate(963 725) scale(1.36)"/></g>
+<g class="cable-car-ov-pop" style="--d:11.25s"><use href="#cable-car-ov-pine" transform="translate(147 725) scale(1.40)"/></g>
+<g class="cable-car-ov-pop" style="--d:4.50s"><use href="#cable-car-ov-pine" transform="translate(617 725) scale(0.85)"/></g>
+<g class="cable-car-ov-pop" style="--d:6.25s"><use href="#cable-car-ov-pine" transform="translate(733 727) scale(0.94)"/></g>
+<g class="cable-car-ov-pop" style="--d:8.00s"><use href="#cable-car-ov-pine" transform="translate(1446 727) scale(1.14)"/></g>
+<g class="cable-car-ov-pop" style="--d:9.75s"><use href="#cable-car-ov-pine" transform="translate(1032 728) scale(1.00)"/></g>
+<g class="cable-car-ov-in" style="--d:.6s"><path d="M0 724 Q400 696 800 716 T1600 704 V1000 H0Z" fill="#2E5A3A"/><path d="M0 850 Q500 820 1000 838 T1600 826 V1000 H0Z" fill="#36663F"/></g>
+<g class="cable-car-ov-in" style="--d:2.5s"><g transform="translate(190 750)"><rect x="-60" y="-56" width="120" height="66" fill="#2E3A36" stroke="#0B1612" stroke-width="3"/><path d="M-72 -52 L0 -92 L72 -52Z" fill="#E87A70" stroke="#0B1612" stroke-width="3"/><rect x="-40" y="-36" width="22" height="20" fill="#F2E06A"/><rect x="18" y="-36" width="22" height="20" fill="#F2E06A"/></g><g transform="translate(1392 214)"><rect x="-44" y="-40" width="88" height="54" fill="#2E3A36" stroke="#0B1612" stroke-width="3"/><path d="M-54 -38 L0 -68 L54 -38Z" fill="#E87A70" stroke="#0B1612" stroke-width="3"/><rect x="-28" y="-26" width="16" height="16" fill="#F2E06A"/><rect x="12" y="-26" width="16" height="16" fill="#F2E06A"/></g><path d="M740 770 L752 470 M780 770 L768 470 M744 680 L776 610 M776 680 L744 610 M748 580 L772 520 M772 580 L748 520 M744 680 H776 M748 580 H772 M736 468 H784" stroke="#4A5650" stroke-width="5" fill="none"/><path d="M200 700 L1370 200" stroke="#0B1612" stroke-width="3.5"/><path d="M200 712 L1370 212" stroke="#0B1612" stroke-width="2" opacity=".7"/></g>
+<g class="cable-car-ov-pop" style="--d:6.5s"><use href="#cable-car-ov-fl" fill="#FFFFFF" transform="translate(12 742) scale(0.81)"/></g>
+<g class="cable-car-ov-pop" style="--d:19.3s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(1128 745) scale(0.82)"/></g>
+<g class="cable-car-ov-pop" style="--d:20.8s"><use href="#cable-car-ov-fl" fill="#FF8A80" transform="translate(1146 748) scale(0.83)"/></g>
+<g class="cable-car-ov-pop" style="--d:20.4s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(1277 754) scale(0.86)"/></g>
+<g class="cable-car-ov-pop" style="--d:7.6s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(45 757) scale(0.88)"/></g>
+<g class="cable-car-ov-pop" style="--d:15.6s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(691 760) scale(0.89)"/></g>
+<g class="cable-car-ov-pop" style="--d:14.2s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(718 762) scale(0.90)"/></g>
+<g class="cable-car-ov-pop" style="--d:20.2s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(1123 765) scale(0.91)"/></g>
+<g class="cable-car-ov-pop" style="--d:12.9s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(536 768) scale(0.93)"/></g>
+<g class="cable-car-ov-pop" style="--d:10.4s"><use href="#cable-car-ov-fl" fill="#FF8A80" transform="translate(260 770) scale(0.93)"/></g>
+<g class="cable-car-ov-pop" style="--d:15.1s"><use href="#cable-car-ov-fl" fill="#FFB27A" transform="translate(688 773) scale(0.95)"/></g>
+<g class="cable-car-ov-pop" style="--d:11.1s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(438 778) scale(0.97)"/></g>
+<g class="cable-car-ov-pop" style="--d:12.8s"><use href="#cable-car-ov-fl" fill="#FFB27A" transform="translate(440 783) scale(0.99)"/></g>
+<g class="cable-car-ov-pop" style="--d:16.0s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(824 786) scale(1.00)"/></g>
+<g class="cable-car-ov-pop" style="--d:17.0s"><use href="#cable-car-ov-fl" fill="#FFFFFF" transform="translate(875 792) scale(1.03)"/></g>
+<g class="cable-car-ov-pop" style="--d:19.1s"><use href="#cable-car-ov-fl" fill="#FF8A80" transform="translate(1096 796) scale(1.05)"/></g>
+<g class="cable-car-ov-pop" style="--d:12.8s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(541 805) scale(1.09)"/></g>
+</svg>
+<svg id="cable-car-ov-a18" class="cable-car-ov-part cable-car-ov-slide" viewBox="487.7 548.2 79.8 90.2" style="--x:487.7;--y:548.2;--w:79.8;--h:90.2;--sx:calc(667 * var(--cable-car-s));--sy:calc(-285 * var(--cable-car-s));--t:28s;--d:5s" aria-hidden="true">
+<g transform="translate(527.6 560)"><g data-hoisted="1"><g class="cable-car-ov-hang" style="--t:5.5s;--a:2deg"><g transform="scale(.5)"><rect x="-4" y="0" width="8" height="52" fill="#3A4040"/><rect x="-20" y="-9" width="40" height="15" rx="5" fill="#4A5050" stroke="#0B1612" stroke-width="2"/><rect x="-50" y="62" width="100" height="48" rx="8" fill="#9FD6F0"/><path d="M-62 70 Q-62 50 -42 50 H42 Q62 50 62 70 V124 Q62 142 42 142 H-42 Q-62 142 -62 124Z M-48 64 H48 V108 H-48Z" fill="#E87A70" fill-rule="evenodd" stroke="#0B1612" stroke-width="3"/><rect x="-62" y="116" width="124" height="10" fill="#C85A50"/></g></g></g></g>
+</svg>
+<svg id="cable-car-ov-a19" class="cable-car-ov-part cable-car-ov-slide" viewBox="379.6 298.2 161 143.2" style="--x:379.6;--y:298.2;--w:161;--h:143.2;--sx:calc(-300 * var(--cable-car-s));--sy:calc(-360 * var(--cable-car-s));--t:30s;--d:9s" aria-hidden="true">
+<g transform="translate(460 330)"><g data-hoisted="1"><g class="cable-car-ov-in" style="--d:9s"><g class="cable-car-ov-hang" style="--t:4.5s;--a:5deg"><path d="M-64 0 Q0 -36 64 0 Q0 -20 -64 0Z" fill="#FF8A80" stroke="#0B1612" stroke-width="2"/><path d="M-40 -12 Q0 -28 40 -12 Q0 -20 -40 -12Z" fill="#F2E06A"/><path d="M-60 0 L0 70 M-30 -10 L0 70 M30 -10 L0 70 M60 0 L0 70" stroke="#1A2A24" stroke-width="1.2"/><circle cx="0" cy="72" r="7" fill="#9FD6F0"/><path d="M-6 78 L0 100 L6 78Z" fill="#E0A8F0"/></g></g></g></g>
+</svg>
+<svg id="cable-car-ov-a20" class="cable-car-ov-part cable-car-ov-slide" viewBox="770.4 408 145.2 171.9" style="--x:770.4;--y:408;--w:145.2;--h:171.9;--sx:calc(-643 * var(--cable-car-s));--sy:calc(275 * var(--cable-car-s));--t:30s;--d:4s" aria-hidden="true">
+<g transform="translate(843 425)"><g data-hoisted="1"><g class="cable-car-ov-hang" style="--t:5s;--a:1.6deg"><rect x="-4" y="0" width="8" height="52" fill="#3A4040"/><rect x="-20" y="-9" width="40" height="15" rx="5" fill="#4A5050" stroke="#0B1612" stroke-width="2"/><rect x="-50" y="62" width="100" height="48" rx="8" fill="#9FD6F0"/><g clip-path="url(#cable-car-ov-gw)"><g transform="translate(-66 28) scale(0.14)" stroke-linejoin="round"><path class="cable-car-ov-gb" d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#0B1612" stroke-opacity=".25" stroke-width="9"/><ellipse cx="470" cy="521" rx="25" ry="40" fill="#0B1612"/><ellipse cx="557" cy="521" rx="25" ry="40" fill="#0B1612"/><circle cx="478" cy="506" r="8" fill="#FFFFFF"/><circle cx="565" cy="506" r="8" fill="#FFFFFF"/><ellipse cx="420" cy="578" rx="22" ry="12" fill="#FF8FB1" opacity=".45"/><ellipse cx="606" cy="576" rx="20" ry="11" fill="#FF8FB1" opacity=".45"/><path d="M488 590 Q512 612 536 590" fill="none" stroke="#0B1612" stroke-width="12" stroke-linecap="round"/><g transform="rotate(18 560 340)"><g><path d="M540.0 354.0 Q480.0 380.0 456.0 360.0 Q490.0 334.0 540.0 354.0Z" fill="#7FB87A" stroke="#0B1612" stroke-opacity=".35" stroke-width="6"/><path d="M580.0 354.0 Q640.0 380.0 664.0 360.0 Q630.0 334.0 580.0 354.0Z" fill="#6FA86A" stroke="#0B1612" stroke-opacity=".35" stroke-width="6"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(0 560 340)"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(45 560 340)"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(90 560 340)"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(135 560 340)"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(180 560 340)"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(225 560 340)"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(270 560 340)"/><ellipse cx="560" cy="296.0" rx="15.0" ry="40.0" fill="#F7FAF2" stroke="#0B1612" stroke-opacity=".35" stroke-width="6" transform="rotate(315 560 340)"/><circle cx="560" cy="340" r="24.0" fill="#F2E06A" stroke="#0B1612" stroke-opacity=".35" stroke-width="6"/><circle cx="551.0" cy="334.0" r="6.0" fill="#D9B840"/><circle cx="568.0" cy="332.0" r="6.0" fill="#D9B840"/><circle cx="560.0" cy="348.0" r="6.0" fill="#D9B840"/><circle cx="570.0" cy="346.0" r="6.0" fill="#D9B840"/><circle cx="550.0" cy="348.0" r="6.0" fill="#D9B840"/></g></g></g></g><path d="M-62 70 Q-62 50 -42 50 H42 Q62 50 62 70 V124 Q62 142 42 142 H-42 Q-62 142 -62 124Z M-48 64 H48 V108 H-48Z" fill="#F2E06A" fill-rule="evenodd" stroke="#0B1612" stroke-width="3"/><rect x="-62" y="116" width="124" height="10" fill="#D9B840"/></g></g></g>
+</svg>
+<svg id="cable-car-ov-a21" class="cable-car-ov-part" viewBox="308 714.2 26 32.4" style="--x:308;--y:714.2;--w:26;--h:32.4" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:10.6s"><g class="cable-car-ov-sway" style="--t:5.1s;--k:-2.2s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(321 740) scale(0.80)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a22" class="cable-car-ov-part" viewBox="861.8 721.4 26.5 33.2" style="--x:861.8;--y:721.4;--w:26.5;--h:33.2" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:16.7s"><g class="cable-car-ov-sway" style="--t:4.4s;--k:-3.0s"><use href="#cable-car-ov-fl" fill="#FF8A80" transform="translate(875 748) scale(0.83)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a23" class="cable-car-ov-part" viewBox="1501.4 727.4 27.2 34.2" style="--x:1501.4;--y:727.4;--w:27.2;--h:34.2" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:24.3s"><g class="cable-car-ov-sway" style="--t:3.8s;--k:-2.6s"><use href="#cable-car-ov-fl" fill="#FFB27A" transform="translate(1515 755) scale(0.87)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a24" class="cable-car-ov-part" viewBox="627 731.7 27.8 34.9" style="--x:627;--y:731.7;--w:27.8;--h:34.9" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:15.0s"><g class="cable-car-ov-sway" style="--t:5.4s;--k:-0.5s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(641 760) scale(0.89)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a25" class="cable-car-ov-part" viewBox="175 738.3 28 35.4" style="--x:175;--y:738.3;--w:28;--h:35.4" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:9.1s"><g class="cable-car-ov-sway" style="--t:5.1s;--k:-1.3s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(189 767) scale(0.92)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a26" class="cable-car-ov-part" viewBox="368.6 741.5 28.6 36.1" style="--x:368.6;--y:741.5;--w:28.6;--h:36.1" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:11.0s"><g class="cable-car-ov-sway" style="--t:4.5s;--k:-1.2s"><use href="#cable-car-ov-fl" fill="#FFB27A" transform="translate(383 771) scale(0.94)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a27" class="cable-car-ov-part" viewBox="1223.3 749.5 29.2 37.1" style="--x:1223.3;--y:749.5;--w:29.2;--h:37.1" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:20.9s"><g class="cable-car-ov-sway" style="--t:4.7s;--k:-2.1s"><use href="#cable-car-ov-fl" fill="#FFB27A" transform="translate(1238 780) scale(0.98)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a28" class="cable-car-ov-part" viewBox="207.1 760.3 30.1 38.4" style="--x:207.1;--y:760.3;--w:30.1;--h:38.4" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:10.4s"><g class="cable-car-ov-sway" style="--t:4.9s;--k:-1.2s"><use href="#cable-car-ov-fl" fill="#FF8A80" transform="translate(222 792) scale(1.03)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a29" class="cable-car-ov-part" viewBox="84.7 768.3 30.9 39.4" style="--x:84.7;--y:768.3;--w:30.9;--h:39.4" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:8.4s"><g class="cable-car-ov-sway" style="--t:3.5s;--k:-2.7s"><use href="#cable-car-ov-fl" fill="#FF8A80" transform="translate(100 801) scale(1.07)"/></g></g>
+</svg>
+<svg id="cable-car-ov-s4" class="cable-car-ov-full" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:20.2s"><use href="#cable-car-ov-fl" fill="#FFB27A" transform="translate(1256 809) scale(1.10)"/></g>
+</svg>
+<svg id="cable-car-ov-a30" class="cable-car-ov-part" viewBox="459.2 780.9 31.6 40.8" style="--x:459.2;--y:780.9;--w:31.6;--h:40.8" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:11.5s"><g class="cable-car-ov-sway" style="--t:4.2s;--k:-0.8s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(475 815) scale(1.13)"/></g></g>
+</svg>
+<svg id="cable-car-ov-s5" class="cable-car-ov-full" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:13.3s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(496 816) scale(1.13)"/></g>
+<g class="cable-car-ov-pop" style="--d:20.3s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(1207 818) scale(1.15)"/></g>
+<g class="cable-car-ov-pop" style="--d:24.5s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(1477 820) scale(1.15)"/></g>
+<g class="cable-car-ov-pop" style="--d:14.5s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(605 825) scale(1.17)"/></g>
+<g class="cable-car-ov-pop" style="--d:11.1s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(329 833) scale(1.21)"/></g>
+<g class="cable-car-ov-pop" style="--d:12.9s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(551 835) scale(1.22)"/></g>
+<g class="cable-car-ov-pop" style="--d:20.7s"><use href="#cable-car-ov-fl" fill="#FFB27A" transform="translate(1253 843) scale(1.25)"/></g>
+<g class="cable-car-ov-pop" style="--d:21.8s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(1283 857) scale(1.31)"/></g>
+<g class="cable-car-ov-pop" style="--d:9.4s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(198 862) scale(1.34)"/></g>
+</svg>
+<svg id="cable-car-ov-a31" class="cable-car-ov-part" viewBox="1521.1 785.4 32.1 41.4" style="--x:1521.1;--y:785.4;--w:32.1;--h:41.4" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:25.1s"><g class="cable-car-ov-sway" style="--t:4.1s;--k:-1.0s"><use href="#cable-car-ov-fl" fill="#FF8A80" transform="translate(1537 820) scale(1.15)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a32" class="cable-car-ov-part" viewBox="446.6 792.5 32.7 42.2" style="--x:446.6;--y:792.5;--w:32.7;--h:42.2" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:13.1s"><g class="cable-car-ov-sway" style="--t:3.7s;--k:-0.2s"><use href="#cable-car-ov-fl" fill="#FF8A80" transform="translate(463 828) scale(1.19)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a33" class="cable-car-ov-part" viewBox="1107.5 798.7 33.1 43.1" style="--x:1107.5;--y:798.7;--w:33.1;--h:43.1" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:18.9s"><g class="cable-car-ov-sway" style="--t:3.7s;--k:-1.0s"><use href="#cable-car-ov-fl" fill="#FF8A80" transform="translate(1124 835) scale(1.22)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a34" class="cable-car-ov-part" viewBox="29.4 820.9 35 45.9" style="--x:29.4;--y:820.9;--w:35;--h:45.9" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:8.5s"><g class="cable-car-ov-sway" style="--t:3.8s;--k:-2.4s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(47 860) scale(1.33)"/></g></g>
+</svg>
+<svg id="cable-car-ov-s6" class="cable-car-ov-full" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:20.1s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(1100 863) scale(1.34)"/></g>
+<g class="cable-car-ov-pop" style="--d:19.1s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(1037 869) scale(1.37)"/></g>
+<g class="cable-car-ov-pop" style="--d:16.0s"><use href="#cable-car-ov-fl" fill="#FFB27A" transform="translate(750 873) scale(1.38)"/></g>
+<g class="cable-car-ov-pop" style="--d:9.5s"><use href="#cable-car-ov-fl" fill="#FFFFFF" transform="translate(199 875) scale(1.39)"/></g>
+<g class="cable-car-ov-pop" style="--d:8.0s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(43 877) scale(1.40)"/></g>
+<g class="cable-car-ov-pop" style="--d:12.9s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(444 877) scale(1.40)"/></g>
+<g class="cable-car-ov-pop" style="--d:9.1s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(101 888) scale(1.45)"/></g>
+<g class="cable-car-ov-pop" style="--d:8.6s"><use href="#cable-car-ov-fl" fill="#FFFFFF" transform="translate(155 894) scale(1.48)"/></g>
+<g class="cable-car-ov-pop" style="--d:22.7s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(1425 895) scale(1.48)"/></g>
+<g class="cable-car-ov-pop" style="--d:21.0s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(1208 905) scale(1.53)"/></g>
+</svg>
+<svg id="cable-car-ov-a35" class="cable-car-ov-part" viewBox="795.2 828.9 36 46.9" style="--x:795.2;--y:828.9;--w:36;--h:46.9" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:17.1s"><g class="cable-car-ov-sway" style="--t:5.3s;--k:-0.4s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(813 869) scale(1.37)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a36" class="cable-car-ov-part" viewBox="302.1 832.7 35.9 47.2" style="--x:302.1;--y:832.7;--w:35.9;--h:47.2" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:10.4s"><g class="cable-car-ov-sway" style="--t:3.6s;--k:-2.3s"><use href="#cable-car-ov-fl" fill="#FFB27A" transform="translate(320 873) scale(1.39)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a37" class="cable-car-ov-part" viewBox="525.6 836.1 36.5 47.7" style="--x:525.6;--y:836.1;--w:36.5;--h:47.7" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:13.6s"><g class="cable-car-ov-sway" style="--t:5.0s;--k:-0.1s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(544 877) scale(1.40)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a38" class="cable-car-ov-part" viewBox="1123.4 850.4 37.6 49.4" style="--x:1123.4;--y:850.4;--w:37.6;--h:49.4" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:19.6s"><g class="cable-car-ov-sway" style="--t:5.1s;--k:-2.8s"><use href="#cable-car-ov-fl" fill="#FFB27A" transform="translate(1142 893) scale(1.47)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a39" class="cable-car-ov-part" viewBox="287.1 854.6 38.3 50.2" style="--x:287.1;--y:854.6;--w:38.3;--h:50.2" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:10.7s"><g class="cable-car-ov-sway" style="--t:5.1s;--k:-1.2s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(306 898) scale(1.50)"/></g></g>
+</svg>
+<svg id="cable-car-ov-s7" class="cable-car-ov-full" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:11.1s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(281 905) scale(1.53)"/></g>
+<g class="cable-car-ov-pop" style="--d:8.7s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(133 906) scale(1.53)"/></g>
+<g class="cable-car-ov-pop" style="--d:7.7s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(2 907) scale(1.53)"/></g>
+<g class="cable-car-ov-pop" style="--d:9.1s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(210 919) scale(1.59)"/></g>
+<g class="cable-car-ov-pop" style="--d:13.8s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(620 920) scale(1.59)"/></g>
+<g class="cable-car-ov-pop" style="--d:21.8s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(1369 923) scale(1.61)"/></g>
+</svg>
+<svg id="cable-car-ov-a40" class="cable-car-ov-part" viewBox="1262.9 862.4 38.3 50.5" style="--x:1262.9;--y:862.4;--w:38.3;--h:50.5" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:21.2s"><g class="cable-car-ov-sway" style="--t:5.3s;--k:-0.4s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(1282 906) scale(1.53)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a41" class="cable-car-ov-part" viewBox="1401 869.9 39.5 52" style="--x:1401;--y:869.9;--w:39.5;--h:52" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:22.8s"><g class="cable-car-ov-sway" style="--t:4.1s;--k:-0.8s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(1421 915) scale(1.57)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a42" class="cable-car-ov-part" viewBox="1543.3 876.5 39.5 52.4" style="--x:1543.3;--y:876.5;--w:39.5;--h:52.4" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:24.4s"><g class="cable-car-ov-sway" style="--t:4.0s;--k:-1.8s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(1563 922) scale(1.60)"/></g></g>
+</svg>
+<svg id="cable-car-ov-s8" class="cable-car-ov-full" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:22.8s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(1450 928) scale(1.63)"/></g>
+<g class="cable-car-ov-pop" style="--d:16.1s"><use href="#cable-car-ov-fl" fill="#FFB27A" transform="translate(866 929) scale(1.63)"/></g>
+<g class="cable-car-ov-pop" style="--d:17.4s"><use href="#cable-car-ov-fl" fill="#FFFFFF" transform="translate(879 931) scale(1.64)"/></g>
+<g class="cable-car-ov-pop" style="--d:12.7s"><use href="#cable-car-ov-fl" fill="#FF8A80" transform="translate(560 938) scale(1.67)"/></g>
+<g class="cable-car-ov-pop" style="--d:14.5s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(645 942) scale(1.69)"/></g>
+<g class="cable-car-ov-pop" style="--d:21.5s"><use href="#cable-car-ov-fl" fill="#FF8A80" transform="translate(1267 944) scale(1.70)"/></g>
+<g class="cable-car-ov-pop" style="--d:19.2s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(1033 945) scale(1.70)"/></g>
+<g class="cable-car-ov-pop" style="--d:23.0s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(1407 947) scale(1.71)"/></g>
+<g class="cable-car-ov-pop" style="--d:8.3s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(110 949) scale(1.72)"/></g>
+</svg>
+<svg id="cable-car-ov-a43" class="cable-car-ov-part" viewBox="1451 883 40 52.9" style="--x:1451;--y:883;--w:40;--h:52.9" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:23.5s"><g class="cable-car-ov-sway" style="--t:5.3s;--k:-0.8s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(1471 929) scale(1.63)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a44" class="cable-car-ov-part" viewBox="1136.8 886.7 41 54.3" style="--x:1136.8;--y:886.7;--w:41;--h:54.3" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:20.2s"><g class="cable-car-ov-sway" style="--t:3.7s;--k:-2.9s"><use href="#cable-car-ov-fl" fill="#FFFFFF" transform="translate(1157 934) scale(1.66)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a45" class="cable-car-ov-part" viewBox="1426.5 895.4 41 54.6" style="--x:1426.5;--y:895.4;--w:41;--h:54.6" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:22.8s"><g class="cable-car-ov-sway" style="--t:5.2s;--k:-1.1s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(1447 943) scale(1.69)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a46" class="cable-car-ov-part" viewBox="808.4 897.5 41.9 55.5" style="--x:808.4;--y:897.5;--w:41.9;--h:55.5" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:16.7s"><g class="cable-car-ov-sway" style="--t:4.1s;--k:-0.9s"><use href="#cable-car-ov-fl" fill="#9FD6F0" transform="translate(829 946) scale(1.71)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a47" class="cable-car-ov-part" viewBox="888.1 904.2 41.8 55.7" style="--x:888.1;--y:904.2;--w:41.8;--h:55.7" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:17.7s"><g class="cable-car-ov-sway" style="--t:3.6s;--k:-0.2s"><use href="#cable-car-ov-fl" fill="#FFFFFF" transform="translate(909 953) scale(1.74)"/></g></g>
+</svg>
+<svg id="cable-car-ov-s9" class="cable-car-ov-full" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:22.7s"><use href="#cable-car-ov-fl" fill="#FFB27A" transform="translate(1485 957) scale(1.75)"/></g>
+<g class="cable-car-ov-pop" style="--d:18.3s"><use href="#cable-car-ov-fl" fill="#FFFFFF" transform="translate(948 957) scale(1.75)"/></g>
+<g class="cable-car-ov-pop" style="--d:14.4s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(574 963) scale(1.78)"/></g>
+<g class="cable-car-ov-pop" style="--d:15.1s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(693 966) scale(1.79)"/></g>
+<g class="cable-car-ov-pop" style="--d:22.4s"><use href="#cable-car-ov-fl" fill="#F2E06A" transform="translate(1393 971) scale(1.82)"/></g>
+<g class="cable-car-ov-pop" style="--d:16.4s"><use href="#cable-car-ov-fl" fill="#E0A8F0" transform="translate(921 972) scale(1.82)"/></g>
+<g class="cable-car-ov-pop" style="--d:8.4s"><use href="#cable-car-ov-fl" fill="#FF8A80" transform="translate(213 983) scale(1.87)"/></g>
+<g class="cable-car-ov-pop" style="--d:13.2s"><use href="#cable-car-ov-fl" fill="#FFB27A" transform="translate(566 990) scale(1.90)"/></g>
+</svg>
+<svg id="cable-car-ov-a48" class="cable-car-ov-part" viewBox="1163.9 909.3 42.5 56.6" style="--x:1163.9;--y:909.3;--w:42.5;--h:56.6" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:19.7s"><g class="cable-car-ov-sway" style="--t:5.0s;--k:-1.4s"><use href="#cable-car-ov-fl" fill="#FFFFFF" transform="translate(1185 959) scale(1.76)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a49" class="cable-car-ov-part" viewBox="1086.6 917.2 43.4 57.8" style="--x:1086.6;--y:917.2;--w:43.4;--h:57.8" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:20.2s"><g class="cable-car-ov-sway" style="--t:3.7s;--k:-2.7s"><use href="#cable-car-ov-fl" fill="#FFFFFF" transform="translate(1108 968) scale(1.80)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a50" class="cable-car-ov-part" viewBox="1542.8 924.3 44 58.7" style="--x:1542.8;--y:924.3;--w:44;--h:58.7" aria-hidden="true">
+<g class="cable-car-ov-pop" style="--d:25.3s"><g class="cable-car-ov-sway" style="--t:4.0s;--k:-2.0s"><use href="#cable-car-ov-fl" fill="#FFFFFF" transform="translate(1565 976) scale(1.84)"/></g></g>
+</svg>
+<svg id="cable-car-ov-a51" class="cable-car-ov-part" viewBox="488.4 805 166.6 110.5" style="--x:488.4;--y:805;--w:166.6;--h:110.5" aria-hidden="true">
+<g transform="translate(560 900) scale(1.15 1.15)"><g class="cable-car-ov-in" style="--d:14s"><ellipse cx="0" cy="2" rx="50" ry="6" fill="#0B1612" opacity=".35"/><path d="M-44 -46 Q-60 -40 -56 -18" fill="none" stroke="#2A2420" stroke-width="3"/><g fill="#2A2420"><rect x="-34" y="-24" width="9" height="24" rx="2"/><rect x="-18" y="-24" width="9" height="24" rx="2"/><rect x="14" y="-24" width="9" height="24" rx="2"/><rect x="28" y="-24" width="9" height="24" rx="2"/></g><ellipse cx="0" cy="-40" rx="46" ry="26" fill="#F4F0E8" stroke="#0B1612" stroke-width="2.5"/><path d="M-24 -60 Q-8 -52 -14 -34 Q-30 -30 -36 -44Z" fill="#8A5A3A"/><ellipse cx="18" cy="-32" rx="12" ry="9" fill="#8A5A3A"/><g class="cable-car-ov-nod" style="--t:6s;--a:7deg"><g transform="translate(40 -52)"><path d="M8 -10 L4 -20 M18 -10 L24 -20" stroke="#E8E0C8" stroke-width="3" stroke-linecap="round"/><ellipse cx="14" cy="2" rx="17" ry="14" fill="#F4F0E8" stroke="#0B1612" stroke-width="2.5"/><ellipse cx="24" cy="8" rx="10" ry="8" fill="#FFB0B8"/><circle cx="10" cy="-2" r="2.4" fill="#1A1A1A"/><ellipse cx="-2" cy="-6" rx="7" ry="4" fill="#E8E0C8" transform="rotate(-20 -2 -6)"/><g class="cable-car-ov-hang" style="--t:2.4s;--a:14deg"><path d="M4 12 V18" stroke="#5A4A2A" stroke-width="2"/><path d="M-2 28 L0 18 H8 L10 28Z" fill="#F2C46D" stroke="#0B1612" stroke-width="1.5"/></g></g></g></g></g>
+</svg>
+<svg id="cable-car-ov-a52" class="cable-car-ov-part" viewBox="964.3 760.3 133.1 89.2" style="--x:964.3;--y:760.3;--w:133.1;--h:89.2" aria-hidden="true">
+<g transform="translate(1040 836) scale(-0.9 0.9)"><g class="cable-car-ov-in" style="--d:18s"><ellipse cx="0" cy="2" rx="50" ry="6" fill="#0B1612" opacity=".35"/><path d="M-44 -46 Q-60 -40 -56 -18" fill="none" stroke="#2A2420" stroke-width="3"/><g fill="#2A2420"><rect x="-34" y="-24" width="9" height="24" rx="2"/><rect x="-18" y="-24" width="9" height="24" rx="2"/><rect x="14" y="-24" width="9" height="24" rx="2"/><rect x="28" y="-24" width="9" height="24" rx="2"/></g><ellipse cx="0" cy="-40" rx="46" ry="26" fill="#F4F0E8" stroke="#0B1612" stroke-width="2.5"/><path d="M-24 -60 Q-8 -52 -14 -34 Q-30 -30 -36 -44Z" fill="#8A5A3A"/><ellipse cx="18" cy="-32" rx="12" ry="9" fill="#8A5A3A"/><g class="cable-car-ov-nod" style="--t:6s;--a:7deg"><g transform="translate(40 -52)"><path d="M8 -10 L4 -20 M18 -10 L24 -20" stroke="#E8E0C8" stroke-width="3" stroke-linecap="round"/><ellipse cx="14" cy="2" rx="17" ry="14" fill="#F4F0E8" stroke="#0B1612" stroke-width="2.5"/><ellipse cx="24" cy="8" rx="10" ry="8" fill="#FFB0B8"/><circle cx="10" cy="-2" r="2.4" fill="#1A1A1A"/><ellipse cx="-2" cy="-6" rx="7" ry="4" fill="#E8E0C8" transform="rotate(-20 -2 -6)"/><g class="cable-car-ov-hang" style="--t:2.4s;--a:14deg"><path d="M4 12 V18" stroke="#5A4A2A" stroke-width="2"/><path d="M-2 28 L0 18 H8 L10 28Z" fill="#F2C46D" stroke="#0B1612" stroke-width="1.5"/></g></g></g></g></g>
+</svg>
+<svg id="cable-car-ov-a53" class="cable-car-ov-part" viewBox="1232.8 847.3 180 119" style="--x:1232.8;--y:847.3;--w:180;--h:119" aria-hidden="true">
+<g transform="translate(1310 950) scale(1.25 1.25)"><g class="cable-car-ov-in" style="--d:22s"><ellipse cx="0" cy="2" rx="50" ry="6" fill="#0B1612" opacity=".35"/><path d="M-44 -46 Q-60 -40 -56 -18" fill="none" stroke="#2A2420" stroke-width="3"/><g fill="#2A2420"><rect x="-34" y="-24" width="9" height="24" rx="2"/><rect x="-18" y="-24" width="9" height="24" rx="2"/><rect x="14" y="-24" width="9" height="24" rx="2"/><rect x="28" y="-24" width="9" height="24" rx="2"/></g><ellipse cx="0" cy="-40" rx="46" ry="26" fill="#F4F0E8" stroke="#0B1612" stroke-width="2.5"/><path d="M-24 -60 Q-8 -52 -14 -34 Q-30 -30 -36 -44Z" fill="#8A5A3A"/><ellipse cx="18" cy="-32" rx="12" ry="9" fill="#8A5A3A"/><g class="cable-car-ov-nod" style="--t:6s;--a:7deg"><g transform="translate(40 -52)"><path d="M8 -10 L4 -20 M18 -10 L24 -20" stroke="#E8E0C8" stroke-width="3" stroke-linecap="round"/><ellipse cx="14" cy="2" rx="17" ry="14" fill="#F4F0E8" stroke="#0B1612" stroke-width="2.5"/><ellipse cx="24" cy="8" rx="10" ry="8" fill="#FFB0B8"/><circle cx="10" cy="-2" r="2.4" fill="#1A1A1A"/><ellipse cx="-2" cy="-6" rx="7" ry="4" fill="#E8E0C8" transform="rotate(-20 -2 -6)"/><g class="cable-car-ov-hang" style="--t:2.4s;--a:14deg"><path d="M4 12 V18" stroke="#5A4A2A" stroke-width="2"/><path d="M-2 28 L0 18 H8 L10 28Z" fill="#F2C46D" stroke="#0B1612" stroke-width="1.5"/></g></g></g></g></g>
+</svg>
+<script>
+(function(){
+  var svgs = function(){ return Array.prototype.slice.call(document.querySelectorAll('svg')); };
+  var reduced = false;
+  function smil(){ svgs().forEach(function(s){ if (!s.pauseAnimations) return;
+    if (document.hidden || reduced) s.pauseAnimations(); else s.unpauseAnimations(); }); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); smil(); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced); smil();
+  });
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

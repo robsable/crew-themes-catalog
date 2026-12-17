@@ -1,0 +1,154 @@
+<!doctype html>
+<!-- lunar-new-year always-on ambient overlay (layer: behind).
+Scene: Two red paper-cut window flowers hang on thin gold threads in the upper-left corner and a red paper lantern hangs in the upper-right, all swaying gently just below the top bar; a faint paper-cut scallop border runs along the bottom edge with a slowly rocking paper-cut flower in the lower-left corner and the red-envelope ghost beside a plum sprig and gold coins in the lower-right. Light first (cream paper tints); in dark mode the lantern glows softly like a lantern-lit night.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives along the bottom edge and corners, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       starts as body.light; mode 'light' -> body.light (red paper on cream), 'dark' -> lantern-lit night tints and glow; reducedMotion -> body.reduced (one still frame, no motion).
+     All motion is slow CSS animation (sway, rock, bob, glow); nothing hangs across the top 42px bar area.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>lunar-new-year ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;
+  --glow:242,196,109; --glow-a:.07; --op:.62; --scal:#C8102E; --scal-op:.20; --thread:#E8B84A; --corner:#6E3A22; --cut:#1E0A0A; --hole:#301212; --halo:.8}
+body.light{--glow:200,16,46; --glow-a:.05; --op:.72; --scal:#C8102E; --scal-op:.14; --thread:#B8862A; --corner:#E6BE94; --cut:#FFF4E0; --hole:#FBE8CC; --halo:.18}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+.warm{position:fixed;left:0;right:0;bottom:0;height:22vh;background:linear-gradient(to top,rgba(var(--glow),var(--glow-a)),rgba(var(--glow),0))}
+.faint{opacity:var(--op)}
+#lunar-new-year-am-border{left:0;bottom:0;width:100%;height:12px}
+.scal{fill:var(--scal);opacity:var(--scal-op)}
+.scalh{fill:var(--cut);opacity:var(--scal-op)}
+.thr{stroke:var(--thread)}
+.cut{fill:var(--cut)}
+.hole{fill:var(--hole)}
+#lunar-new-year-am-f1{left:2.4vw;top:42px;width:52px;height:114px}
+#lunar-new-year-am-f2{left:calc(2.4vw + 56px);top:42px;width:38px;height:76px}
+.sway{transform-box:fill-box;transform-origin:50% 0;animation:lunar-new-year-am-sway var(--sd) ease-in-out var(--sl) infinite}
+@keyframes lunar-new-year-am-sway{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-4deg)}}
+.spin{transform-box:fill-box;transform-origin:50% 50%;animation:lunar-new-year-am-spin var(--sd) ease-in-out infinite}
+@keyframes lunar-new-year-am-spin{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+#lunar-new-year-am-lan{right:2.4vw;top:42px;width:58px;height:100px}
+.lglow{opacity:var(--halo);animation:lunar-new-year-am-glow 7s ease-in-out infinite}
+@keyframes lunar-new-year-am-glow{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.lglow{transform-box:fill-box;transform-origin:50% 50%}
+.str{stroke:var(--thread)}
+.tas{transform-box:fill-box;transform-origin:50% 0;animation:lunar-new-year-am-sway 4s ease-in-out 1s infinite}
+#lunar-new-year-am-corner{left:0;bottom:0;width:clamp(70px,9vh,110px);height:clamp(70px,9vh,110px)}
+.corner{fill:var(--corner)}
+.rock{transform-box:fill-box;transform-origin:50% 50%;animation:lunar-new-year-am-rock 18s ease-in-out infinite}
+@keyframes lunar-new-year-am-rock{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+#lunar-new-year-am-gh{right:0;bottom:0;height:clamp(110px,19vh,190px);aspect-ratio:150/100}
+.bob{animation:lunar-new-year-am-bob 7s ease-in-out infinite}
+@keyframes lunar-new-year-am-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
+.env{transform-box:fill-box;transform-origin:50% 60%;animation:lunar-new-year-am-env 6s ease-in-out infinite}
+@keyframes lunar-new-year-am-env{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
+.blm{transform-box:fill-box;transform-origin:50% 50%;animation:lunar-new-year-am-blm var(--bd) ease-in-out infinite}
+@keyframes lunar-new-year-am-blm{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.brn{stroke:#8A5A44}
+body.light .brn{stroke:#5A3226}
+.spk{animation:lunar-new-year-am-twk var(--sp) ease-in-out infinite}
+@keyframes lunar-new-year-am-twk{0%,100%{opacity:.9}50%{opacity:.1}}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#lunar-new-year-am-f1{translate:111px 0}#lunar-new-year-am-f2{translate:55px 0}#lunar-new-year-am-corner{translate:136px 0}
+</style></head>
+<body class="light">
+<div class="warm"></div>
+<svg id="lunar-new-year-am-border" aria-hidden="true"><defs><pattern id="lunar-new-year-am-scal" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 12V7A6 6 0 0 1 12 7A6 6 0 0 1 24 7V12Z" class="scal"/><circle cx="12" cy="9" r="1.4" class="scalh"/></pattern></defs><rect width="100%" height="12" fill="url(#lunar-new-year-am-scal)"/></svg>
+<svg id="lunar-new-year-am-f1" class="faint" viewBox="-22 0 44 96" aria-hidden="true"><g class="sway" style="--sd:9s;--sl:0s"><path d="M0 0V50" class="thr" stroke-width="1" opacity=".7"/><circle cy="50" r="1.6" fill="#E8B84A"/><g transform="translate(0 72)"><g class="spin" style="--sd:13s"><g fill="#C8102E"><ellipse cy="-11.6" rx="6" ry="8.8" transform="rotate(0)"/><ellipse cy="-11.6" rx="6" ry="8.8" transform="rotate(45)"/><ellipse cy="-11.6" rx="6" ry="8.8" transform="rotate(90)"/><ellipse cy="-11.6" rx="6" ry="8.8" transform="rotate(135)"/><ellipse cy="-11.6" rx="6" ry="8.8" transform="rotate(180)"/><ellipse cy="-11.6" rx="6" ry="8.8" transform="rotate(225)"/><ellipse cy="-11.6" rx="6" ry="8.8" transform="rotate(270)"/><ellipse cy="-11.6" rx="6" ry="8.8" transform="rotate(315)"/><circle r="8.4"/></g><g class="cut"><ellipse cy="-13.2" rx="1.6" ry="4" transform="rotate(0)"/><circle cy="-7.2" r="1" transform="rotate(22.5)"/><ellipse cy="-13.2" rx="1.6" ry="4" transform="rotate(45)"/><circle cy="-7.2" r="1" transform="rotate(67.5)"/><ellipse cy="-13.2" rx="1.6" ry="4" transform="rotate(90)"/><circle cy="-7.2" r="1" transform="rotate(112.5)"/><ellipse cy="-13.2" rx="1.6" ry="4" transform="rotate(135)"/><circle cy="-7.2" r="1" transform="rotate(157.5)"/><ellipse cy="-13.2" rx="1.6" ry="4" transform="rotate(180)"/><circle cy="-7.2" r="1" transform="rotate(202.5)"/><ellipse cy="-13.2" rx="1.6" ry="4" transform="rotate(225)"/><circle cy="-7.2" r="1" transform="rotate(247.5)"/><ellipse cy="-13.2" rx="1.6" ry="4" transform="rotate(270)"/><circle cy="-7.2" r="1" transform="rotate(292.5)"/><ellipse cy="-13.2" rx="1.6" ry="4" transform="rotate(315)"/><circle cy="-7.2" r="1" transform="rotate(337.5)"/><circle r="6"/></g><g fill="#C8102E"><ellipse cy="-3.2" rx="1.4" ry="2.6" transform="rotate(0)"/><ellipse cy="-3.2" rx="1.4" ry="2.6" transform="rotate(60)"/><ellipse cy="-3.2" rx="1.4" ry="2.6" transform="rotate(120)"/><ellipse cy="-3.2" rx="1.4" ry="2.6" transform="rotate(180)"/><ellipse cy="-3.2" rx="1.4" ry="2.6" transform="rotate(240)"/><ellipse cy="-3.2" rx="1.4" ry="2.6" transform="rotate(300)"/><circle r="1.6"/></g></g></g></g></svg>
+<svg id="lunar-new-year-am-f2" class="faint" viewBox="-16 0 32 64" aria-hidden="true"><g class="sway" style="--sd:11s;--sl:-3s"><path d="M0 0V30" class="thr" stroke-width="1" opacity=".7"/><circle cy="30" r="1.3" fill="#E8B84A"/><g transform="translate(0 46)"><g class="spin" style="--sd:16s"><g fill="#C8102E"><ellipse cy="-8.12" rx="4.2" ry="6.16" transform="rotate(0)"/><ellipse cy="-8.12" rx="4.2" ry="6.16" transform="rotate(45)"/><ellipse cy="-8.12" rx="4.2" ry="6.16" transform="rotate(90)"/><ellipse cy="-8.12" rx="4.2" ry="6.16" transform="rotate(135)"/><ellipse cy="-8.12" rx="4.2" ry="6.16" transform="rotate(180)"/><ellipse cy="-8.12" rx="4.2" ry="6.16" transform="rotate(225)"/><ellipse cy="-8.12" rx="4.2" ry="6.16" transform="rotate(270)"/><ellipse cy="-8.12" rx="4.2" ry="6.16" transform="rotate(315)"/><circle r="5.88"/></g><g class="cut"><ellipse cy="-9.24" rx="1.12" ry="2.8" transform="rotate(0)"/><circle cy="-5.04" r="0.7" transform="rotate(22.5)"/><ellipse cy="-9.24" rx="1.12" ry="2.8" transform="rotate(45)"/><circle cy="-5.04" r="0.7" transform="rotate(67.5)"/><ellipse cy="-9.24" rx="1.12" ry="2.8" transform="rotate(90)"/><circle cy="-5.04" r="0.7" transform="rotate(112.5)"/><ellipse cy="-9.24" rx="1.12" ry="2.8" transform="rotate(135)"/><circle cy="-5.04" r="0.7" transform="rotate(157.5)"/><ellipse cy="-9.24" rx="1.12" ry="2.8" transform="rotate(180)"/><circle cy="-5.04" r="0.7" transform="rotate(202.5)"/><ellipse cy="-9.24" rx="1.12" ry="2.8" transform="rotate(225)"/><circle cy="-5.04" r="0.7" transform="rotate(247.5)"/><ellipse cy="-9.24" rx="1.12" ry="2.8" transform="rotate(270)"/><circle cy="-5.04" r="0.7" transform="rotate(292.5)"/><ellipse cy="-9.24" rx="1.12" ry="2.8" transform="rotate(315)"/><circle cy="-5.04" r="0.7" transform="rotate(337.5)"/><circle r="4.2"/></g><g fill="#C8102E"><ellipse cy="-2.24" rx="0.98" ry="1.82" transform="rotate(0)"/><ellipse cy="-2.24" rx="0.98" ry="1.82" transform="rotate(60)"/><ellipse cy="-2.24" rx="0.98" ry="1.82" transform="rotate(120)"/><ellipse cy="-2.24" rx="0.98" ry="1.82" transform="rotate(180)"/><ellipse cy="-2.24" rx="0.98" ry="1.82" transform="rotate(240)"/><ellipse cy="-2.24" rx="0.98" ry="1.82" transform="rotate(300)"/><circle r="1.12"/></g></g></g></g></svg>
+<svg id="lunar-new-year-am-lan" class="faint" viewBox="-29 0 58 100" aria-hidden="true"><defs><linearGradient id="lunar-new-year-am-lanfill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9E0B22"/><stop offset=".45" stop-color="#E0283F"/><stop offset="1" stop-color="#9E0B22"/></linearGradient><radialGradient id="lunar-new-year-am-glow"><stop offset=".3" stop-color="#F2C46D" stop-opacity=".55"/><stop offset="1" stop-color="#F2C46D" stop-opacity="0"/></radialGradient></defs><g class="sway" style="--sd:8s;--sl:-1s"><g transform="scale(1.04)"><path d="M0 0V22" class="str" stroke-width="1"/><circle cx="0" cy="46" r="40" fill="url(#lunar-new-year-am-glow)" class="lglow"/><rect x="-9" y="20" width="18" height="6" rx="1.5" fill="#E8B84A" stroke="#B8862A" stroke-width="1"/><ellipse cx="0" cy="46" rx="24" ry="21" fill="url(#lunar-new-year-am-lanfill)"/><g fill="none" stroke="#9E0B22" stroke-width="1.2" opacity=".8"><ellipse cx="0" cy="46" rx="12" ry="21"/><path d="M0 25V67"/></g><ellipse cx="-8" cy="38" rx="5" ry="9" fill="#FFB0A0" opacity=".25"/><rect x="-9" y="65" width="18" height="6" rx="1.5" fill="#E8B84A" stroke="#B8862A" stroke-width="1"/><path d="M0 71V76" stroke="#B8862A" stroke-width="1.4"/><g class="tas"><path d="M-3 76H3L4 92H-4Z" fill="#C8102E"/><path d="M-2 78V91M0 78V92M2 78V91" stroke="#9E0B22" stroke-width=".6"/></g></g></g></svg>
+<svg id="lunar-new-year-am-corner" class="faint" viewBox="0 -30 30 30" aria-hidden="true"><g class="corner"><g class="rock"><g transform="translate(0 0)"><g ><ellipse cy="-13.05" rx="6.75" ry="9.9" transform="rotate(0)"/><ellipse cy="-13.05" rx="6.75" ry="9.9" transform="rotate(45)"/><ellipse cy="-13.05" rx="6.75" ry="9.9" transform="rotate(90)"/><ellipse cy="-13.05" rx="6.75" ry="9.9" transform="rotate(135)"/><ellipse cy="-13.05" rx="6.75" ry="9.9" transform="rotate(180)"/><ellipse cy="-13.05" rx="6.75" ry="9.9" transform="rotate(225)"/><ellipse cy="-13.05" rx="6.75" ry="9.9" transform="rotate(270)"/><ellipse cy="-13.05" rx="6.75" ry="9.9" transform="rotate(315)"/><circle r="9.45"/></g><g class="cut"><ellipse cy="-14.85" rx="1.8" ry="4.5" transform="rotate(0)"/><circle cy="-8.1" r="1.12" transform="rotate(22.5)"/><ellipse cy="-14.85" rx="1.8" ry="4.5" transform="rotate(45)"/><circle cy="-8.1" r="1.12" transform="rotate(67.5)"/><ellipse cy="-14.85" rx="1.8" ry="4.5" transform="rotate(90)"/><circle cy="-8.1" r="1.12" transform="rotate(112.5)"/><ellipse cy="-14.85" rx="1.8" ry="4.5" transform="rotate(135)"/><circle cy="-8.1" r="1.12" transform="rotate(157.5)"/><ellipse cy="-14.85" rx="1.8" ry="4.5" transform="rotate(180)"/><circle cy="-8.1" r="1.12" transform="rotate(202.5)"/><ellipse cy="-14.85" rx="1.8" ry="4.5" transform="rotate(225)"/><circle cy="-8.1" r="1.12" transform="rotate(247.5)"/><ellipse cy="-14.85" rx="1.8" ry="4.5" transform="rotate(270)"/><circle cy="-8.1" r="1.12" transform="rotate(292.5)"/><ellipse cy="-14.85" rx="1.8" ry="4.5" transform="rotate(315)"/><circle cy="-8.1" r="1.12" transform="rotate(337.5)"/><circle r="6.75"/></g><g ><ellipse cy="-3.6" rx="1.57" ry="2.93" transform="rotate(0)"/><ellipse cy="-3.6" rx="1.57" ry="2.93" transform="rotate(60)"/><ellipse cy="-3.6" rx="1.57" ry="2.93" transform="rotate(120)"/><ellipse cy="-3.6" rx="1.57" ry="2.93" transform="rotate(180)"/><ellipse cy="-3.6" rx="1.57" ry="2.93" transform="rotate(240)"/><ellipse cy="-3.6" rx="1.57" ry="2.93" transform="rotate(300)"/><circle r="1.8"/></g></g></g></g></svg>
+<svg id="lunar-new-year-am-gh" class="faint" viewBox="0 -40 150 100" aria-hidden="true"><defs><linearGradient id="lunar-new-year-am-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F6DCD0"/></linearGradient></defs>
+<g fill="none" class="brn" stroke-linecap="round"><path d="M150 18Q118 22 100 40Q90 50 76 52" stroke-width="2.6"/><path d="M118 24Q112 10 98 6" stroke-width="1.6"/></g>
+<g transform="translate(76 52)"><g class="blm" style="--bd:6s"><g fill="#F28B9A"><circle cy="-3.03" r="2.64" transform="rotate(0)"/><circle cy="-3.03" r="2.64" transform="rotate(72)"/><circle cy="-3.03" r="2.64" transform="rotate(144)"/><circle cy="-3.03" r="2.64" transform="rotate(216)"/><circle cy="-3.03" r="2.64" transform="rotate(288)"/></g><g stroke="#9E0B22" stroke-width="0.33" stroke-linecap="round" opacity=".6"><path d="M0 0V-2.75" transform="rotate(36)"/><path d="M0 0V-2.75" transform="rotate(108)"/><path d="M0 0V-2.75" transform="rotate(180)"/><path d="M0 0V-2.75" transform="rotate(252)"/><path d="M0 0V-2.75" transform="rotate(324)"/></g><circle r="1.32" fill="#E8B84A"/></g></g><g transform="translate(98 6)"><g class="blm" style="--bd:7s"><g fill="#E85A6E"><circle cy="-2.48" r="2.16" transform="rotate(0)"/><circle cy="-2.48" r="2.16" transform="rotate(72)"/><circle cy="-2.48" r="2.16" transform="rotate(144)"/><circle cy="-2.48" r="2.16" transform="rotate(216)"/><circle cy="-2.48" r="2.16" transform="rotate(288)"/></g><g stroke="#9E0B22" stroke-width="0.27" stroke-linecap="round" opacity=".6"><path d="M0 0V-2.25" transform="rotate(36)"/><path d="M0 0V-2.25" transform="rotate(108)"/><path d="M0 0V-2.25" transform="rotate(180)"/><path d="M0 0V-2.25" transform="rotate(252)"/><path d="M0 0V-2.25" transform="rotate(324)"/></g><circle r="1.08" fill="#E8B84A"/></g></g><g transform="translate(106 33)"><g class="blm" style="--bd:8s"><g fill="#F28B9A"><circle cy="-2.2" r="1.92" transform="rotate(0)"/><circle cy="-2.2" r="1.92" transform="rotate(72)"/><circle cy="-2.2" r="1.92" transform="rotate(144)"/><circle cy="-2.2" r="1.92" transform="rotate(216)"/><circle cy="-2.2" r="1.92" transform="rotate(288)"/></g><g stroke="#9E0B22" stroke-width="0.24" stroke-linecap="round" opacity=".6"><path d="M0 0V-2" transform="rotate(36)"/><path d="M0 0V-2" transform="rotate(108)"/><path d="M0 0V-2" transform="rotate(180)"/><path d="M0 0V-2" transform="rotate(252)"/><path d="M0 0V-2" transform="rotate(324)"/></g><circle r="0.96" fill="#E8B84A"/></g></g>
+<g><circle cx="62" cy="55" r="4.2" fill="#E8B84A" stroke="#B8862A" stroke-width="0.76"/><rect x="60.74" y="53.74" width="2.52" height="2.52" class="hole" stroke="#B8862A" stroke-width="0.5"/></g><g><circle cx="73" cy="57" r="3.6" fill="#E8B84A" stroke="#B8862A" stroke-width="0.65"/><rect x="71.92" y="55.92" width="2.16" height="2.16" class="hole" stroke="#B8862A" stroke-width="0.43"/></g><g><circle cx="84" cy="55.5" r="3.2" fill="#E8B84A" stroke="#B8862A" stroke-width="0.58"/><rect x="83.04" y="54.54" width="1.92" height="1.92" class="hole" stroke="#B8862A" stroke-width="0.38"/></g><path class="spk" style="--sp:5s" d="M66 44.4L66.78 46.22L68.6 47L66.78 47.78L66 49.6L65.22 47.78L63.4 47L65.22 46.22Z" fill="#FFD97A"/><path class="spk" style="--sp:7s" d="M86 47L86.6 48.4L88 49L86.6 49.6L86 51L85.4 49.6L84 49L85.4 48.4Z" fill="#FFD97A"/>
+<ellipse cx="34" cy="58" rx="20" ry="2" fill="#2A0C0C" opacity=".14"/><g class="bob"><g transform="translate(-4 -36) scale(0.09)"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#lunar-new-year-am-body)" stroke="#2A0C0C" stroke-opacity=".35" stroke-width="12"/><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="#2A0C0C"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#2A0C0C"/><g fill="#F7A8A8" opacity=".55"><ellipse cx="420" cy="590" rx="26" ry="14"/><ellipse cx="610" cy="590" rx="26" ry="14"/></g><g transform="rotate(12 650 690)"><g class="env"><rect x="580" y="595" width="140" height="190" rx="11.2" fill="#C8102E" stroke="#2A0C0C" stroke-opacity=".35" stroke-width="12" stroke-linejoin="round"/><path d="M580 606.2Q650 674.8 720 606.2L720 609Q720 595 706 595H594Q580 595 580 609Z" fill="#9E0B22"/><path d="M585.6 609Q650 678.6 714.4 609" fill="none" stroke="#E8B84A" stroke-width="6" stroke-linecap="round"/><circle cx="650" cy="652" r="28" fill="#E8B84A" stroke="#B8862A" stroke-width="4.8"/><g fill="#B8862A"><ellipse cx="650" cy="638" rx="6.3" ry="11.9" transform="rotate(0 650 652)"/><ellipse cx="650" cy="638" rx="6.3" ry="11.9" transform="rotate(72 650 652)"/><ellipse cx="650" cy="638" rx="6.3" ry="11.9" transform="rotate(144 650 652)"/><ellipse cx="650" cy="638" rx="6.3" ry="11.9" transform="rotate(216 650 652)"/><ellipse cx="650" cy="638" rx="6.3" ry="11.9" transform="rotate(288 650 652)"/></g><circle cx="650" cy="652" r="7" fill="#C8102E"/><path d="M605.2 743.2H694.8M605.2 762.2H694.8" stroke="#E8B84A" stroke-width="4.2" stroke-dasharray="7.2 6" opacity=".8"/></g></g><ellipse cx="588" cy="712" rx="40" ry="32" fill="#FFFFFF" stroke="#2A0C0C" stroke-opacity=".35" stroke-width="9.6"/></g></g></svg>
+<script>
+(function(){
+  var reduced = false;
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

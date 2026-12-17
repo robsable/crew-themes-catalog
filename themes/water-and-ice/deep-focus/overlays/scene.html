@@ -1,0 +1,219 @@
+<!doctype html>
+<!-- deep-focus idle-scene overlay.
+     Scene: deep water. A dark sea floor and two kelp stalks rise in along the bottom (0-12 s), dim bioluminescent specks
+       wake one by one across the screen (1-25 s), the headlamp ghost drifts in from the left edge (2-10 s) and switches its
+       lamp on (~9 s, a short flicker); a small jellyfish fades in top right (~12 s). Loops: ghost bobs and blinks, the lamp
+       beam breathes and sweeps slowly, bubbles rise from the ghost, specks pulse, the jellyfish pulses its bell and drifts,
+       kelp sways.
+     Not drawn here (the theme's 'ray' and 'dim' overlays already do): the light ray from above, and the idle dimming veil.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (darker inks that read on the light background); reducedMotion -> body.reduced (one finished still frame).
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>deep-focus idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+svg{position:fixed;display:block;overflow:visible}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+@keyframes deep-focus-ov-fade{from{opacity:0}}
+
+/* sea floor + kelp */
+#deep-focus-ov-floor{left:0;bottom:0;width:100vw;height:clamp(40px,8vh,120px);animation:deep-focus-ov-fade 3s ease-out both}
+.deep-focus-ov-floor{fill:#080D13;opacity:.72}
+body.light .deep-focus-ov-floor{fill:#C9D4DA;opacity:.6}
+#deep-focus-ov-kelp{right:5vw;bottom:0;height:clamp(110px,21vh,300px);aspect-ratio:44/46}
+.deep-focus-ov-kelp{fill:#0F1A24;stroke:#18232E;stroke-width:.5}
+body.light .deep-focus-ov-kelp{fill:#AFC0C8;stroke:#94A8B2}
+.deep-focus-ov-grow{transform-box:fill-box;transform-origin:50% 100%;animation:deep-focus-ov-grow 9s ease-out var(--del) both}
+@keyframes deep-focus-ov-grow{from{transform:scaleY(0)}}
+.deep-focus-ov-sway{transform-box:fill-box;transform-origin:50% 100%;animation:deep-focus-ov-sway var(--sd) ease-in-out var(--sl) infinite}
+@keyframes deep-focus-ov-sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+
+/* bioluminescent specks (radial-gradient glow, no blur filter) */
+.deep-focus-ov-sp{position:fixed;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);
+  animation:deep-focus-ov-fade 4s ease-out var(--d) both}
+.deep-focus-ov-sp i{display:block;width:100%;height:100%;border-radius:50%;
+  background:radial-gradient(circle,var(--c) 0 13%,color-mix(in srgb,var(--c) 32%,transparent) 22%,transparent 68%);
+  opacity:var(--o);animation:deep-focus-ov-pulse var(--p) ease-in-out calc(var(--d) + 4s) infinite}
+@keyframes deep-focus-ov-pulse{0%,100%{opacity:var(--o);transform:translateY(0)}50%{opacity:calc(var(--o)*.35);transform:translateY(-6px)}}
+.deep-focus-ov-sp{--s:clamp(16px,1.8vw,36px)}
+.deep-focus-ov-a{--c:#5FB3C8}.deep-focus-ov-g{--c:#7CC4A0}.deep-focus-ov-v{--c:#A99BD9}
+body.light .deep-focus-ov-a{--c:#1F6A7E}body.light .deep-focus-ov-g{--c:#2C6E4E}body.light .deep-focus-ov-v{--c:#5B4E8F}
+
+/* jellyfish */
+#deep-focus-ov-jelly{right:11vw;top:8vh;height:clamp(80px,19vh,260px);aspect-ratio:44/52;animation:deep-focus-ov-fade 6s ease-out 12s both}
+.deep-focus-ov-jdrift{animation:deep-focus-ov-jdrift 34s ease-in-out 12s infinite}
+@keyframes deep-focus-ov-jdrift{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,-5px)}50%{transform:translate(-6px,1px)}75%{transform:translate(-2px,5px)}}
+.deep-focus-ov-bell{transform-origin:0 4px;animation:deep-focus-ov-bell 3.6s ease-in-out 12s infinite}
+@keyframes deep-focus-ov-bell{0%,100%{transform:scale(1,1)}40%{transform:scale(1.07,.9)}}
+.deep-focus-ov-tent{transform-origin:0 6px;animation:deep-focus-ov-tent 3.6s ease-in-out 12.4s infinite}
+@keyframes deep-focus-ov-tent{0%,100%{transform:skewX(0) scaleY(1)}45%{transform:skewX(5deg) scaleY(.94)}}
+.deep-focus-ov-jc{stroke:#A99BD9}.deep-focus-ov-jf{fill:#A99BD9}.deep-focus-ov-jl{stroke:#C8D3DC}
+.deep-focus-ov-b0{stop-color:#A99BD9;stop-opacity:.18}.deep-focus-ov-b1{stop-color:#A99BD9;stop-opacity:.5}
+.deep-focus-ov-jg0{stop-color:#A99BD9;stop-opacity:.2}
+body.light .deep-focus-ov-jc{stroke:#5B4E8F}body.light .deep-focus-ov-jf{fill:#5B4E8F}body.light .deep-focus-ov-jl{stroke:#FFFFFF}
+body.light .deep-focus-ov-b0{stop-color:#A99BD9;stop-opacity:.25}body.light .deep-focus-ov-b1{stop-color:#7E6FBF;stop-opacity:.55}
+body.light .deep-focus-ov-jg0{stop-color:#7E6FBF;stop-opacity:.16}
+
+/* headlamp ghost + beam, lower left */
+#deep-focus-ov-ghost{left:0;bottom:4vh;height:clamp(190px,44vh,620px);aspect-ratio:230/100}
+.deep-focus-ov-in{animation:deep-focus-ov-in 8s cubic-bezier(.2,.7,.3,1) 2s both}
+@keyframes deep-focus-ov-in{0%{transform:translate(-56px,6px);opacity:0}25%{opacity:1}100%{transform:translate(0,0);opacity:1}}
+.deep-focus-ov-bob{animation:deep-focus-ov-bob 6s ease-in-out 10s infinite}
+@keyframes deep-focus-ov-bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2.2px) rotate(-1deg)}}
+.deep-focus-ov-blink{transform-box:fill-box;transform-origin:50% 55%;animation:deep-focus-ov-blink 6.5s ease-in-out 11s infinite}
+@keyframes deep-focus-ov-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.deep-focus-ov-lampon{animation:deep-focus-ov-lampon 1.6s steps(1,end) 9s both}
+@keyframes deep-focus-ov-lampon{0%{opacity:0}20%{opacity:.7}30%{opacity:.1}45%{opacity:.9}55%{opacity:.3}70%,100%{opacity:1}}
+.deep-focus-ov-sweep{transform-origin:46px 137px;animation:deep-focus-ov-sweep 18s ease-in-out 11s infinite}
+@keyframes deep-focus-ov-sweep{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
+.deep-focus-ov-breathe{animation:deep-focus-ov-breathe 7s ease-in-out 11s infinite}
+@keyframes deep-focus-ov-breathe{0%,100%{opacity:1}50%{opacity:.62}}
+.deep-focus-ov-bm0{stop-color:#5FB3C8;stop-opacity:.22}.deep-focus-ov-bm1{stop-color:#5FB3C8;stop-opacity:0}
+body.light .deep-focus-ov-bm0{stop-color:#1F6A7E;stop-opacity:.16}body.light .deep-focus-ov-bm1{stop-color:#1F6A7E;stop-opacity:0}
+.deep-focus-ov-lg0{stop-color:#5FB3C8;stop-opacity:.55}
+body.light .deep-focus-ov-lg0{stop-color:#1F6A7E;stop-opacity:.35}
+.deep-focus-ov-bub{fill:none;stroke:#7F8E9B;stroke-width:.8;opacity:0;animation:deep-focus-ov-bub 7s ease-in var(--bd) infinite}
+@keyframes deep-focus-ov-bub{0%{opacity:0;transform:translate(0,0)}12%{opacity:.6}80%{opacity:.4}100%{opacity:0;transform:translate(3px,-30px)}}
+body.reduced .deep-focus-ov-bub{opacity:.5}
+body.light .deep-focus-ov-bub{stroke:#55636D}
+.deep-focus-ov-gedge{fill:none;stroke:none}
+body.light .deep-focus-ov-gsh{opacity:.14}
+body.light .deep-focus-ov-gedge{stroke:#1A252D;stroke-opacity:.26;stroke-width:12}
+</style></head>
+<body>
+
+<svg id="deep-focus-ov-floor" viewBox="0 186 384 30" preserveAspectRatio="none" aria-hidden="true"><path class="deep-focus-ov-floor" d="M0 196 Q40 186 90 192 T190 190 T300 194 T384 188 V220 H0Z"/></svg>
+
+<svg id="deep-focus-ov-kelp" viewBox="322 170 44 46" aria-hidden="true">
+<g class="deep-focus-ov-grow" style="--del:1s"><path class="deep-focus-ov-kelp deep-focus-ov-sway" style="--sd:9s;--sl:-2s" d="M330 216 C328 200 336 190 332 176 L336 176 C340 190 334 200 338 216Z" opacity=".9"/></g>
+<g class="deep-focus-ov-grow" style="--del:3s"><path class="deep-focus-ov-kelp deep-focus-ov-sway" style="--sd:7s;--sl:-5s" d="M350 216 C350 204 356 198 354 188 L357 188 C359 198 354 206 355 216Z"/></g>
+</svg>
+
+<div class="deep-focus-ov-sp deep-focus-ov-a" style="left:9.4%;top:13.9%;--d:1s;--o:.9;--p:6s"><i></i></div>
+<div class="deep-focus-ov-sp deep-focus-ov-g" style="left:24%;top:26.9%;--d:3s;--o:.75;--p:7s"><i></i></div>
+<div class="deep-focus-ov-sp deep-focus-ov-v" style="left:39%;top:8.3%;--d:5s;--o:.7;--p:5s"><i></i></div>
+<div class="deep-focus-ov-sp deep-focus-ov-a" style="left:53.1%;top:55.6%;--d:7s;--o:.6;--p:8s"><i></i></div>
+<div class="deep-focus-ov-sp deep-focus-ov-g" style="left:68.2%;top:21.3%;--d:9s;--o:.8;--p:6.5s"><i></i></div>
+<div class="deep-focus-ov-sp deep-focus-ov-a" style="left:92.7%;top:69.4%;--d:4s;--o:.9;--p:7.5s"><i></i></div>
+<div class="deep-focus-ov-sp deep-focus-ov-v" style="left:82.8%;top:50.9%;--d:11s;--o:.75;--p:5.5s"><i></i></div>
+<div class="deep-focus-ov-sp deep-focus-ov-g" style="left:31.3%;top:78.7%;--d:13s;--o:.7;--p:6s"><i></i></div>
+<div class="deep-focus-ov-sp deep-focus-ov-a" style="left:49.5%;top:81.5%;--d:16s;--o:.75;--p:7s"><i></i></div>
+<div class="deep-focus-ov-sp deep-focus-ov-v" style="left:15.6%;top:55.6%;--d:18s;--o:.6;--p:8s"><i></i></div>
+<div class="deep-focus-ov-sp deep-focus-ov-a" style="left:96.4%;top:15.7%;--d:21s;--o:.6;--p:6s"><i></i></div>
+<div class="deep-focus-ov-sp deep-focus-ov-v" style="left:62.5%;top:74.1%;--d:24s;--o:.6;--p:5s"><i></i></div>
+
+<svg id="deep-focus-ov-jelly" viewBox="-22 -14 44 52" aria-hidden="true"><defs>
+<radialGradient id="deep-focus-ov-bellg" cx=".5" cy=".7" r=".7"><stop offset="0" class="deep-focus-ov-b0"/><stop offset="1" class="deep-focus-ov-b1"/></radialGradient>
+<radialGradient id="deep-focus-ov-jglow"><stop offset="0" class="deep-focus-ov-jg0"/><stop offset="1" stop-color="#A99BD9" stop-opacity="0"/></radialGradient></defs>
+<g class="deep-focus-ov-jdrift"><g transform="rotate(10)" opacity=".85">
+<ellipse cx="0" cy="4" rx="22" ry="16" fill="url(#deep-focus-ov-jglow)"/>
+<g class="deep-focus-ov-tent"><g fill="none" class="deep-focus-ov-jc" stroke-width=".9" stroke-linecap="round" opacity=".55"><path d="M-8 6 C-10 14 -5 20 -8 30"/><path d="M-3 7 C-5 16 0 22 -3 34"/><path d="M3 7 C1 15 6 21 3 31"/><path d="M8 6 C7 13 11 18 9 26"/></g><g fill="none" class="deep-focus-ov-jl" stroke-width=".6" opacity=".35"><path d="M-1 7 C0 14 -2 18 0 24"/><path d="M1 7 C3 13 1 17 3 22"/></g></g>
+<g class="deep-focus-ov-bell"><path d="M-11 6 C-12 -6 -6 -10 0 -10 C6 -10 12 -6 11 6 C7 4 3 7 0 5 C-3 7 -7 4 -11 6Z" fill="url(#deep-focus-ov-bellg)" class="deep-focus-ov-jc" stroke-width=".8" stroke-opacity=".6"/><path d="M-6 -4 C-4 -7 0 -8 3 -7" fill="none" class="deep-focus-ov-jl" stroke-width=".8" stroke-linecap="round" opacity=".5"/><circle cx="0" cy="0" r="1.4" class="deep-focus-ov-jf" opacity=".8"/></g>
+</g></g></svg>
+
+<svg id="deep-focus-ov-ghost" viewBox="0 100 230 100" aria-hidden="true"><defs>
+<linearGradient id="deep-focus-ov-beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="deep-focus-ov-bm0"/><stop offset="1" class="deep-focus-ov-bm1"/></linearGradient>
+<radialGradient id="deep-focus-ov-lglow"><stop offset="0" class="deep-focus-ov-lg0"/><stop offset="1" stop-color="#5FB3C8" stop-opacity="0"/></radialGradient>
+<linearGradient id="deep-focus-ov-sh" x1="0" y1="0" x2="1" y2="1"><stop offset=".4" stop-color="#5FB3C8" stop-opacity="0"/><stop offset="1" stop-color="#5FB3C8" stop-opacity=".35"/></linearGradient></defs>
+<g class="deep-focus-ov-in"><g class="deep-focus-ov-bob" style="transform-origin:40px 150px">
+<g class="deep-focus-ov-lampon"><g class="deep-focus-ov-sweep"><g class="deep-focus-ov-breathe">
+<path d="M46 137 L206 98 L216 182 Z" fill="url(#deep-focus-ov-beam)"/>
+<path d="M46 137 L166 120 L172 158 Z" fill="url(#deep-focus-ov-beam)" opacity=".6"/></g></g>
+<circle cx="46" cy="136.5" r="8" fill="url(#deep-focus-ov-lglow)"/></g>
+<g transform="translate(24 130) scale(0.082) translate(-230 -330) rotate(-8 450 600)" opacity=".92">
+<path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#000000" opacity=".45" class="deep-focus-ov-gsh" transform="translate(22 30)"/>
+<path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF"/>
+<path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#deep-focus-ov-sh)"/>
+<path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" class="deep-focus-ov-gedge"/>
+<g class="deep-focus-ov-blink"><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="#05090D"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#05090D"/></g>
+<path d="M292 440 C380 404 560 400 648 436" stroke="#18232E" stroke-width="30" fill="none" stroke-linecap="round"/><rect x="468" y="378" width="88" height="70" rx="22" fill="#18232E"/><circle cx="512" cy="413" r="26" fill="#5FB3C8"/><circle cx="504" cy="405" r="9" fill="#FFFFFF" opacity=".85"/>
+</g>
+<g><circle class="deep-focus-ov-bub" style="--bd:10s" cx="64" cy="124" r="1.8"/><circle class="deep-focus-ov-bub" style="--bd:12.3s" cx="62" cy="122" r="1.2"/><circle class="deep-focus-ov-bub" style="--bd:14.6s" cx="65" cy="125" r=".9"/></g>
+</g></g></svg>
+<script>
+(function(){
+  var b = document.body;
+  document.addEventListener('visibilitychange', function(){ b.classList.toggle('paused', document.hidden); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    b.classList.toggle('light', d.mode === 'light');
+    b.classList.toggle('reduced', !!d.reducedMotion);
+  });
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

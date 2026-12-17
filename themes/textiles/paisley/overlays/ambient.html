@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- paisley always-on ambient overlay (layer: behind).
+Scene: One large faint madder-rose teardrop curls up from the bottom-right corner and runs off the edge; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives at the edges.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (a soft rose teardrop on the unbleached cotton); reducedMotion -> body.reduced (one still frame).
+     Performance: one still <svg>, nothing moves (a still overlay costs nothing).
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>paisley ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+body{pointer-events:none;--c:#EE7A8E;--o:.14}
+body.light{--c:#E8A0B0;--o:.3}
+#paisley-amb-boteh{right:-16px;bottom:-34px;width:clamp(150px,13vw,230px);opacity:var(--o)}
+</style></head>
+<body>
+<svg id="paisley-amb-boteh" viewBox="0 0 150 170" aria-hidden="true"><g transform="translate(60 150) rotate(20) scale(1.4)"><path d="M0 0 C-34 0 -42 -36 -26 -60 C-14 -78 8 -90 30 -90 C42 -90 44 -76 34 -72 C26 -69 20 -76 18 -68 C34 -52 40 -26 28 -10 C22 -2 10 0 0 0Z" style="fill:var(--c)" stroke="none" stroke-width="0" stroke-linejoin="round"/></g></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+</body></html>

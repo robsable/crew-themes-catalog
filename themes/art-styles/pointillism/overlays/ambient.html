@@ -1,0 +1,132 @@
+<!doctype html>
+<!-- pointillism always-on ambient overlay (layer: behind).
+Scene: A soft dotted sun glows and twinkles in the upper-right corner; a dotted tree sways gently over a strip of dotted grass in the bottom-left corner, and in the bottom-right the ghost bobs under its small parasol beside dotted water where a tiny sailboat drifts.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives in the bottom corners and the upper-right corner, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (sunny afternoon: brighter greens, pale water, warm sun dots, a touch stronger); reducedMotion -> body.reduced (one still frame, no motion).
+     CSS animation only (sun-dot twinkle, tree sway, boat drift, ghost bob); the script only handles messages and pausing.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>pointillism ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible;opacity:var(--art)}
+.pointillism-am-fade{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40px);mask-image:linear-gradient(to bottom,transparent,#000 40px)}
+.pointillism-am-bob{animation:pointillism-am-bob var(--t,7s) ease-in-out var(--k,0s) infinite}
+@keyframes pointillism-am-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(var(--by,-2px))}}
+.pointillism-am-sway{transform-box:view-box;transform-origin:0 0;animation:pointillism-am-sway var(--t,7s) ease-in-out var(--k,0s) infinite}
+@keyframes pointillism-am-sway{0%,100%{transform:rotate(calc(var(--a,2.5deg) * -1))}50%{transform:rotate(var(--a,2.5deg))}}
+.pointillism-am-tw{animation:pointillism-am-tw var(--t,7s) ease-in-out var(--k,0s) infinite}
+@keyframes pointillism-am-tw{0%,100%{opacity:1}50%{opacity:.35}}
+.pointillism-am-drift{animation:pointillism-am-drift var(--t,30s) ease-in-out var(--k,0s) infinite alternate}
+@keyframes pointillism-am-drift{from{transform:translateX(0)}to{transform:translateX(var(--dx,20px))}}
+.pointillism-am-spin{transform-box:view-box;transform-origin:0 0;animation:pointillism-am-spin var(--t,180s) linear infinite}
+@keyframes pointillism-am-spin{to{transform:rotate(360deg)}}
+.pointillism-am-flut{transform-box:view-box;transform-origin:0 0;animation:pointillism-am-flut var(--t,.5s) ease-in-out infinite}
+@keyframes pointillism-am-flut{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.4)}}
+body{--wm0:#F6C890;--wm1:#F0A0A0;--wm2:#FFE6B0;--sk2:#E0A8E8;--sk4:#A8D8F0;--tr0:#244A30;--tr1:#4E8A4A;--tr2:#9FD08A;--tr3:#E8E0A0;--tk:#5A3E34;--gr0:#2E5A3A;--gr1:#5E9A5A;--gr2:#B8E0A0;--gr3:#E8E0A0;--rv0:#4A6AB0;--rv1:#7AB0E0;--rv2:#A8D8F0;--rv3:#E8F0FA;--bt0:#F4F0EA;--bt1:#F0C0A0;--bt2:#6A4A3A}
+body.light{--wm0:#FFD890;--wm1:#FFB080;--wm2:#FFF4D0;--sk2:#FFFFFF;--sk4:#F5C9A8;--tr0:#2E6A2A;--tr1:#5AA048;--tr2:#A8DA8A;--tr3:#F2E08A;--tk:#7A5440;--gr0:#3E7C19;--gr1:#6FB55A;--gr2:#9FD38A;--gr3:#F2E08A;--rv0:#3E8AC8;--rv1:#6FB0E0;--rv2:#9FD0F0;--rv3:#FFFFFF;--bt0:#FFFFFF;--bt1:#F08A60;--bt2:#6A4A3A}
+body{--art:.55}
+body.light{--art:.7}
+#pointillism-am-glow{position:fixed;right:0;top:42px;width:40vw;height:34vh;background:radial-gradient(ellipse 70% 60% at 100% 0%,rgba(240,192,160,.10),rgba(224,168,232,.04) 50%,rgba(224,168,232,0) 80%)}
+body.light #pointillism-am-glow{background:radial-gradient(ellipse 70% 60% at 100% 0%,rgba(255,200,130,.16),rgba(181,78,10,.03) 50%,rgba(181,78,10,0) 80%)}
+#pointillism-am-tr{right:clamp(8px,1.5vw,28px);top:50px;width:clamp(150px,15vw,220px);aspect-ratio:220/160}
+#pointillism-am-bl{left:0;bottom:0;height:clamp(110px,18vh,190px);aspect-ratio:240/200}
+#pointillism-am-br{right:0;bottom:0;height:clamp(100px,17vh,180px);aspect-ratio:260/180}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#pointillism-am-bl{translate:136px 0}
+</style></head>
+<body>
+<div id="pointillism-am-glow" class="pointillism-am-fade"></div>
+<svg id="pointillism-am-tr" viewBox="0 0 220 160" aria-hidden="true"><g stroke-width="5" stroke-linecap="round" fill="none"><g class="pointillism-am-tw" style="--t:7.0s;--k:-0s"><path d="M129 73h0M155 92h0M139 76h0M145 79h0M159 78h0M126 72h0M133 59h0M144 84h0M152 60h0M146 52h0M149 67h0M137 74h0M137 90h0M143 75h0M144 76h0M151 85h0M160 68h0M152 68h0M149 75h0M144 79h0M151 71h0M140 73h0M142 74h0M161 84h0M129 75h0M140 76h0" style="stroke:var(--wm2)"/><path d="M144 114h0M139 36h0M97 53h0M179 96h0M114 115h0M176 44h0M167 78h0M118 90h0M126 109h0M98 50h0M118 59h0M158 52h0M112 64h0M158 116h0M175 69h0M113 78h0M159 107h0M181 69h0M123 106h0M115 60h0" style="stroke:var(--wm0)"/><path d="M148 12h0M83 34h0M119 149h0" style="stroke:var(--sk4)"/><path d="M178 127h0M78 67h0" style="stroke:var(--wm1)"/><path d="M192 104h0M94 125h0M42 22h0" style="stroke:var(--sk2)"/></g><g class="pointillism-am-tw" style="--t:8.5s;--k:-2s"><path d="M137 86h0M157 61h0M158 74h0M123 71h0M122 73h0M127 68h0M132 64h0M140 74h0M135 72h0M140 78h0M130 79h0M141 74h0M131 74h0M133 75h0M159 80h0M138 77h0M137 79h0M143 78h0M146 69h0M129 84h0M145 75h0M156 58h0M159 63h0M147 65h0M147 75h0M142 78h0" style="stroke:var(--wm2)"/><path d="M207 94h0M83 31h0M201 47h0M209 115h0M69 104h0" style="stroke:var(--sk4)"/><path d="M94 56h0M122 37h0M148 112h0M163 59h0M145 26h0M175 46h0M135 104h0M115 115h0M129 44h0M100 111h0M138 103h0M189 66h0M116 47h0M141 37h0" style="stroke:var(--wm0)"/><path d="M193 62h0M69 71h0M195 47h0M46 92h0" style="stroke:var(--wm1)"/><path d="M190 45h0" style="stroke:var(--sk2)"/></g><g class="pointillism-am-tw" style="--t:10.0s;--k:-4s"><path d="M119 80h0M133 73h0M155 91h0M157 75h0M135 84h0M155 83h0M144 62h0M140 75h0M137 65h0M128 74h0M145 76h0M128 66h0M143 78h0M127 83h0M147 89h0M140 75h0M128 82h0M143 84h0M144 67h0" style="stroke:var(--wm2)"/><path d="M195 81h0M205 63h0M88 51h0M52 43h0M42 77h0M206 111h0M47 78h0M41 49h0" style="stroke:var(--sk4)"/><path d="M129 48h0M147 44h0M169 116h0M175 78h0M89 61h0M89 84h0M162 123h0M182 59h0M100 53h0M100 52h0M154 120h0M110 93h0M179 84h0M184 89h0M157 120h0M118 57h0M190 60h0M125 36h0M193 78h0" style="stroke:var(--wm0)"/><path d="M192 38h0M162 24h0" style="stroke:var(--sk2)"/><path d="M191 121h0M75 53h0M193 103h0" style="stroke:var(--wm1)"/></g><g class="pointillism-am-tw" style="--t:11.5s;--k:-6s"><path d="M142 77h0M157 85h0M128 80h0M131 83h0M141 75h0M129 83h0M149 89h0M128 78h0M139 77h0M147 74h0M159 90h0M140 96h0M131 81h0M150 93h0M145 94h0M126 57h0M150 66h0M136 73h0M149 75h0M135 77h0M137 85h0" style="stroke:var(--wm2)"/><path d="M116 15h0M193 87h0M32 143h0" style="stroke:var(--sk4)"/><path d="M177 61h0M166 59h0M177 50h0M182 103h0M169 64h0M147 117h0M98 51h0M101 52h0M109 70h0M121 32h0M180 86h0M145 105h0M189 61h0M108 81h0M163 62h0M104 100h0M120 44h0M94 98h0M155 111h0M170 72h0M105 81h0" style="stroke:var(--wm0)"/><path d="M27 79h0M176 22h0M175 134h0" style="stroke:var(--wm1)"/></g><g class="pointillism-am-tw" style="--t:13.0s;--k:-8s"><path d="M154 64h0M132 82h0M146 93h0M122 77h0M147 93h0M131 70h0M147 82h0M136 86h0M133 72h0M129 87h0M158 87h0M142 79h0M140 70h0M135 75h0M162 87h0M136 80h0M130 77h0M146 86h0M140 75h0M147 56h0M142 81h0M145 71h0M138 80h0M134 70h0" style="stroke:var(--wm2)"/><path d="M128 17h0M60 107h0M82 137h0" style="stroke:var(--wm1)"/><path d="M107 89h0M180 53h0M109 63h0M152 48h0M179 70h0M98 84h0M111 70h0M129 113h0M145 109h0M175 80h0M161 106h0M171 69h0M159 110h0" style="stroke:var(--wm0)"/><path d="M85 99h0M20 104h0" style="stroke:var(--sk4)"/><path d="M104 29h0M195 92h0" style="stroke:var(--sk2)"/></g></g></svg>
+<svg id="pointillism-am-bl" viewBox="0 0 240 200" aria-hidden="true"><g stroke-width="6" stroke-linecap="round" fill="none"><path d="M84 128h0M91 129h0M99 132h0M86 138h0M89 133h0M95 137h0M86 143h0M89 141h0M97 140h0M85 147h0M91 147h0M96 148h0M87 151h0M93 151h0M99 153h0M82 155h0M86 154h0M95 154h0M84 160h0M92 163h0M99 161h0M86 164h0M91 166h0M94 167h0M86 170h0M93 173h0M96 169h0M88 180h0M96 176h0M86 184h0M91 183h0M95 184h0M82 189h0M87 186h0M95 185h0M88 191h0M92 193h0M97 193h0M86 198h0M93 196h0" style="stroke:var(--tk)"/><g transform="translate(90 140)"><g class="pointillism-am-sway" style="--t:11s;--a:1.2deg"><g transform="translate(-90 -140)"><path d="M132 28h0M65 30h0M131 31h0M49 39h0M43 46h0M54 42h0M110 51h0M40 57h0M106 60h0M129 59h0M138 54h0M56 63h0M87 62h0M102 64h0M113 64h0M124 66h0M37 70h0M42 66h0M64 71h0M92 67h0M21 78h0M28 78h0M42 78h0M67 74h0M155 74h0M28 79h0M60 81h0M72 80h0M80 82h0M91 83h0M101 81h0M131 83h0M144 83h0M15 87h0M38 87h0M52 89h0M58 87h0M84 86h0M93 86h0M108 85h0M121 85h0M139 90h0M151 86h0M158 86h0M22 96h0M30 95h0M42 91h0M51 91h0M69 90h0M104 95h0M126 94h0M138 94h0M153 95h0M158 94h0M165 90h0M26 99h0M37 102h0M67 102h0M72 98h0M94 100h0M104 100h0M109 101h0M137 101h0M95 104h0M121 106h0M133 107h0M25 109h0M50 113h0M60 111h0M87 112h0M100 111h0M118 111h0M31 120h0M52 115h0M70 117h0M90 117h0M105 119h0M38 125h0M58 124h0M95 126h0M100 125h0M108 123h0M120 124h0M131 121h0M138 125h0M77 129h0M105 132h0M120 131h0" style="stroke:var(--tr0)"/><path d="M102 23h0M117 22h0M53 28h0M60 29h0M68 25h0M87 25h0M110 29h0M118 25h0M42 35h0M56 35h0M109 29h0M40 38h0M70 39h0M74 40h0M126 40h0M138 38h0M64 46h0M75 42h0M80 45h0M101 47h0M110 47h0M127 46h0M137 44h0M143 44h0M43 52h0M71 52h0M141 52h0M152 51h0M155 53h0M44 54h0M83 59h0M94 57h0M104 53h0M45 65h0M55 61h0M66 62h0M72 61h0M77 62h0M96 62h0M147 65h0M157 65h0M15 71h0M49 67h0M77 66h0M102 67h0M115 68h0M126 70h0M142 68h0M146 66h0M154 66h0M160 68h0M35 77h0M48 74h0M75 76h0M113 75h0M145 76h0M161 72h0M164 73h0M22 78h0M32 81h0M44 81h0M69 78h0M99 84h0M108 81h0M127 80h0M149 83h0M164 81h0M23 89h0M30 85h0M46 90h0M70 89h0M89 84h0M104 89h0M117 87h0M127 84h0M146 88h0M64 92h0M81 92h0M96 92h0M117 96h0M129 95h0M146 90h0M32 102h0M46 101h0M59 99h0M82 101h0M116 100h0M119 100h0M141 102h0M148 101h0M160 96h0M25 108h0M39 106h0M44 104h0M64 105h0M73 106h0M91 108h0M119 108h0M137 104h0M153 108h0M33 110h0M38 113h0M48 114h0M70 111h0M111 110h0M123 109h0M128 110h0M137 114h0M146 109h0M150 114h0M111 119h0M116 117h0M133 116h0M137 116h0M143 116h0M32 120h0M44 121h0M51 124h0M62 123h0M72 126h0M86 125h0M41 128h0M58 131h0M94 127h0M97 129h0M113 127h0M130 129h0M137 128h0" style="stroke:var(--tr1)"/><path d="M70 22h0M99 21h0M76 23h0M78 24h0M94 27h0M100 26h0M122 29h0M50 33h0M74 34h0M92 33h0M108 31h0M121 34h0M128 34h0M138 34h0M60 38h0M81 35h0M102 39h0M110 39h0M120 39h0M129 35h0M26 47h0M28 45h0M41 46h0M60 45h0M84 44h0M97 43h0M121 43h0M40 50h0M56 49h0M60 48h0M82 50h0M88 53h0M96 50h0M105 51h0M123 50h0M128 51h0M54 59h0M62 54h0M66 56h0M71 59h0M122 55h0M146 56h0M153 57h0M160 57h0M17 63h0M25 64h0M29 65h0M131 66h0M136 62h0M146 64h0M21 70h0M54 69h0M83 66h0M99 68h0M120 69h0M136 70h0M61 78h0M85 74h0M90 72h0M95 74h0M105 77h0M116 77h0M127 77h0M133 76h0M138 75h0M40 81h0M51 79h0M118 82h0M140 79h0M162 82h0M14 85h0M75 84h0M36 93h0M56 95h0M78 94h0M89 93h0M111 93h0M55 97h0M86 96h0M129 99h0M34 103h0M53 103h0M67 104h0M83 107h0M101 106h0M111 103h0M143 104h0M158 106h0M77 113h0M79 114h0M96 112h0M41 120h0M47 119h0M58 118h0M75 116h0M82 120h0M98 117h0M122 119h0M82 126h0M113 121h0M144 123h0M49 128h0M65 128h0M70 129h0M83 131h0" style="stroke:var(--tr2)"/><path d="M67 30h0M87 32h0M99 32h0M32 41h0M56 40h0M88 41h0M95 39h0M113 48h0M151 42h0M23 49h0M34 52h0M70 52h0M117 52h0M138 50h0M23 54h0M34 55h0M91 59h0M113 59h0M37 66h0M108 62h0M163 63h0M31 66h0M71 70h0M16 75h0M56 72h0" style="stroke:var(--tr3)"/></g></g></g><path d="M118 173h0M124 179h0M141 173h0M147 174h0M175 176h0M15 183h0M23 184h0M92 183h0M109 182h0M146 184h0M29 189h0M124 188h0M171 185h0M180 187h0M216 189h0M232 188h0M12 197h0M23 192h0M61 196h0M71 194h0M136 196h0M172 192h0M179 196h0M185 195h0M192 192h0M241 195h0M13 201h0M24 202h0M38 200h0M78 199h0M87 199h0M91 200h0M105 198h0M114 202h0M165 199h0M169 198h0M193 198h0" style="stroke:var(--gr0)"/><path d="M106 176h0M159 173h0M0 183h0M25 185h0M70 184h0M118 184h0M159 180h0M166 181h0M198 181h0M42 186h0M83 189h0M101 190h0M108 191h0M150 185h0M174 188h0M193 191h0M212 191h0M-1 193h0M37 196h0M50 191h0M79 196h0M89 194h0M102 191h0M118 195h0M152 192h0M163 197h0M227 196h0M5 200h0M108 198h0M123 202h0M127 200h0M137 198h0M143 200h0M223 202h0" style="stroke:var(--gr1)"/><path d="M131 173h0M140 171h0M161 173h0M98 177h0M153 175h0M166 179h0M87 183h0M98 184h0M107 182h0M127 183h0M135 182h0M152 182h0M176 181h0M3 186h0M12 190h0M36 188h0M61 189h0M79 188h0M89 187h0M113 186h0M121 191h0M136 187h0M152 187h0M161 188h0M197 191h0M202 190h0M227 190h0M241 191h0M16 195h0M29 193h0M44 194h0M68 195h0M112 192h0M124 193h0M142 192h0M161 195h0M217 194h0M223 196h0M233 193h0M-1 201h0M19 200h0M29 199h0M43 199h0M51 202h0M61 203h0M76 200h0M152 203h0M181 202h0M187 197h0M207 203h0M225 200h0M232 199h0" style="stroke:var(--gr2)"/><path d="M144 171h0M115 179h0M132 179h0M180 176h0M9 183h0M78 183h0M140 179h0M184 179h0M192 184h0M200 184h0M10 187h0M22 188h0M47 187h0M54 190h0M71 190h0M139 187h0M6 193h0M94 191h0M130 194h0M200 194h0M207 197h0M69 203h0M159 203h0M198 201h0M214 203h0M243 200h0" style="stroke:var(--gr3)"/></g></svg>
+<svg id="pointillism-am-br" viewBox="0 0 260 180" aria-hidden="true"><defs><linearGradient id="pointillism-am-g-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F4E8EC"/></linearGradient></defs><g stroke-width="5" stroke-linecap="round" fill="none"><path d="M105 145h0M237 149h0M249 147h0M259 148h0M65 150h0M144 150h0M19 157h0M41 156h0M61 157h0M118 158h0M145 159h0M163 158h0M192 155h0M258 160h0M-2 167h0M8 165h0M19 166h0M39 164h0M49 163h0M72 162h0M107 165h0M143 167h0M187 162h0M194 165h0M260 166h0M10 172h0M55 174h0M85 169h0M112 168h0M166 168h0M201 174h0M47 177h0M62 175h0M110 178h0M122 176h0M194 174h0M105 184h0M124 185h0M201 181h0M245 181h0M256 181h0M264 182h0" style="stroke:var(--rv0)"/><path d="M235 143h0M0 148h0M63 147h0M81 147h0M88 146h0M98 148h0M109 147h0M126 147h0M196 146h0M209 145h0M218 148h0M222 145h0M242 146h0M3 149h0M27 155h0M47 154h0M68 152h0M79 153h0M90 150h0M100 151h0M111 151h0M120 155h0M127 153h0M183 154h0M190 153h0M228 152h0M235 151h0M260 151h0M3 157h0M9 157h0M27 158h0M53 157h0M68 156h0M96 160h0M125 156h0M139 159h0M148 156h0M157 158h0M215 157h0M219 157h0M230 157h0M244 161h0M265 159h0M22 164h0M28 166h0M46 164h0M61 164h0M82 166h0M85 163h0M101 165h0M117 167h0M158 167h0M173 167h0M178 166h0M202 162h0M217 166h0M230 167h0M240 167h0M246 164h0M258 165h0M2 169h0M23 168h0M25 168h0M47 170h0M96 170h0M103 173h0M118 170h0M123 174h0M155 169h0M187 173h0M193 168h0M214 169h0M238 173h0M251 168h0M-1 174h0M7 177h0M15 179h0M26 178h0M43 177h0M70 175h0M76 178h0M92 175h0M119 175h0M130 179h0M143 176h0M160 176h0M168 179h0M175 177h0M201 178h0M209 179h0M214 179h0M224 174h0M229 179h0M248 178h0M256 178h0M8 185h0M37 181h0M45 184h0M66 184h0M72 180h0M103 185h0M118 182h0M145 181h0M147 182h0M165 180h0M185 180h0M191 185h0M211 183h0M219 182h0M233 181h0" style="stroke:var(--rv1)"/><path d="M96 142h0M78 148h0M205 144h0M228 144h0M14 149h0M22 151h0M35 152h0M56 149h0M137 153h0M155 153h0M165 153h0M198 150h0M212 154h0M216 154h0M248 153h0M31 157h0M74 160h0M80 160h0M104 156h0M130 157h0M180 156h0M187 157h0M250 159h0M96 162h0M120 166h0M130 167h0M208 161h0M234 163h0M41 172h0M135 168h0M164 168h0M180 168h0M208 168h0M221 170h0M228 168h0M245 168h0M260 171h0M21 173h0M32 178h0M53 176h0M81 178h0M106 179h0M136 176h0M153 179h0M186 174h0M60 183h0M80 184h0M88 181h0M95 185h0M130 183h0M204 180h0" style="stroke:var(--rv2)"/><path d="M119 147h0M9 150h0M82 151h0M105 149h0M135 153h0M178 150h0M206 153h0M222 154h0M250 154h0M-5 158h0M44 158h0M87 157h0M110 160h0M170 158h0M198 160h0M209 156h0M233 159h0M5 162h0M69 166h0M136 166h0M148 163h0M164 166h0M216 165h0M11 173h0M36 169h0M65 169h0M73 169h0M76 168h0M89 173h0M139 172h0M145 172h0M174 168h0M97 176h0M179 177h0M236 174h0M243 179h0M1 186h0M16 183h0M27 184h0M30 180h0M50 182h0M137 180h0M156 184h0M171 184h0M178 181h0M223 183h0M239 181h0" style="stroke:var(--rv3)"/><g class="pointillism-am-drift" style="--t:28s;--dx:40px"><path d="M23 128h0M28 124h0M33 125h0M41 126h0M44 125h0M48 127h0M53 124h0M60 127h0M64 126h0M71 124h0M28 130h0M35 128h0M36 129h0M44 129h0M48 130h0M54 129h0M56 131h0M64 130h0M35 133h0M40 136h0M44 136h0M51 135h0M56 135h0" style="stroke:var(--bt2)"/><path d="M46 85h0M44 95h0M50 98h0M47 103h0M47 108h0M50 121h0M52 124h0" style="stroke:var(--bt0)"/><path d="M44 91h0M47 92h0M53 103h0M49 107h0M53 108h0M55 107h0M44 110h0M54 111h0M58 112h0M49 114h0M55 113h0M60 113h0M45 117h0M48 121h0M53 120h0M60 120h0M65 121h0M45 122h0M59 123h0M62 124h0" style="stroke:var(--bt1)"/></g></g><g class="pointillism-am-bob" style="--t:7s;--by:-3px"><g transform="translate(95.9 -1.7) scale(0.1655)"><path d="M680 90 L680 760 q0 48 -40 40" fill="none" stroke="#121016" stroke-width="34" stroke-linecap="round"/><path d="M680 90 L680 760 q0 48 -40 40" fill="none" stroke="#D8946E" stroke-width="20" stroke-linecap="round"/><path d="M480 300 Q480 110 680 90 Q880 110 880 300q-33.3 -34 -66.7 0q-33.3 -34 -66.7 0q-33.3 -34 -66.7 0q-33.3 -34 -66.7 0q-33.3 -34 -66.7 0q-33.3 -34 -66.7 0Z" fill="#F0C0A0" stroke="#121016" stroke-width="12" stroke-linejoin="round"/><path d="M680 90 Q600 180 547 300 M680 90 Q650 200 613 300 M680 90 Q710 200 747 300 M680 90 Q760 180 813 300" fill="none" stroke="#D8946E" stroke-width="10"/><path d="M708 189h0M821 210h0M532 276h0M725 183h0M716 289h0M673 210h0M690 248h0M757 224h0M733 242h0M709 289h0M568 204h0M823 243h0M652 267h0M770 184h0M504 266h0M683 265h0M675 216h0M517 245h0M729 290h0M667 227h0M705 259h0M632 217h0M671 201h0M734 128h0M851 263h0M737 266h0M606 228h0M735 186h0M594 132h0M662 272h0M619 282h0M789 177h0M567 192h0M748 277h0M505 242h0M824 287h0M667 151h0M763 226h0M605 214h0M720 229h0M703 252h0M541 180h0M856 272h0M826 221h0M782 236h0M537 266h0M823 219h0M752 219h0M858 238h0M657 164h0M750 178h0M627 179h0M510 263h0M782 179h0M673 238h0M659 163h0M687 253h0M632 254h0M606 238h0M781 156h0M698 272h0M797 249h0M765 204h0M643 224h0M547 270h0" stroke="#E0A8E8" stroke-width="20" stroke-linecap="round" opacity=".8"/><circle cx="680" cy="78" r="18" fill="#E0A8E8" stroke="#121016" stroke-width="8"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#pointillism-am-g-body)" stroke="#121016" stroke-opacity=".25" stroke-width="9"/><clipPath id="pointillism-am-g-gclip"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z"/></clipPath><path clip-path="url(#pointillism-am-g-gclip)" d="M306 767h0M414 764h0M540 805h0M479 829h0M587 662h0M301 651h0M307 870h0M370 745h0M435 775h0M357 827h0M379 843h0M577 640h0M470 662h0M611 657h0M352 825h0M488 800h0M413 765h0M325 751h0M348 802h0M285 673h0M323 768h0M484 641h0M655 840h0M400 678h0M587 874h0M315 821h0M584 865h0M328 669h0M309 696h0M618 858h0M439 671h0M388 698h0M512 813h0M566 745h0M432 752h0M395 749h0M528 811h0M377 776h0M301 651h0M403 726h0M254 659h0M419 866h0M592 647h0M373 728h0M371 673h0M488 841h0M400 682h0M284 644h0M561 695h0M544 830h0M275 685h0M372 825h0M549 713h0M430 725h0M438 830h0M350 835h0M626 784h0M643 865h0M312 878h0M324 833h0M291 713h0M426 841h0M526 689h0M617 848h0M454 652h0M360 710h0M416 866h0M490 837h0M270 699h0M547 722h0M336 655h0M261 739h0M469 736h0M477 710h0M247 802h0M381 758h0M399 705h0M262 711h0M365 668h0M252 755h0M248 851h0M391 746h0M461 646h0M283 828h0M474 758h0M384 820h0M451 830h0M591 855h0M545 802h0M434 768h0" stroke="#A8D8F0" stroke-width="16" stroke-linecap="round" opacity=".45"/><ellipse cx="470" cy="521" rx="25" ry="40" fill="#121016"/><ellipse cx="557" cy="521" rx="25" ry="40" fill="#121016"/><circle cx="478" cy="506" r="8" fill="#FFFFFF"/><circle cx="565" cy="506" r="8" fill="#FFFFFF"/><ellipse cx="420" cy="578" rx="22" ry="12" fill="#FF8A80" opacity=".45"/><ellipse cx="606" cy="576" rx="20" ry="11" fill="#FF8A80" opacity=".45"/><path d="M610 706 Q664 690 690 746 Q664 784 618 760 Q596 734 610 706Z" fill="url(#pointillism-am-g-body)" stroke="#121016" stroke-opacity=".3" stroke-width="9" transform="translate(4 -10)"/></g></g></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

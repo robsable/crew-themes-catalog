@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- pig always-on ambient overlay (layer: behind).
+Scene: A faint pink lotus opens on a lily pad in the bottom-right corner beside a second pad, with a soft ripple ring on the water around it that slowly brightens and fades; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives in the bottom-right corner.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (a deeper blue ripple on the pale morning water; the lotus and pads stay the same); reducedMotion -> body.reduced (one still frame).
+     Performance: the lotus and pads are a still <svg>; the ripple is its own small <svg>, faded with opacity only (1 fade).
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>pig ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--k:calc(clamp(260px,24vw,400px) / 250);--o:0.24}
+body.light{--o:0.34}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible;opacity:var(--o)}
+.pig-amb-pc{right:calc((600 - var(--x) - var(--w)) * var(--k));bottom:calc((320 - var(--y) - var(--h)) * var(--k));width:calc(var(--w) * var(--k));height:calc(var(--h) * var(--k));will-change:transform,opacity}
+.pig-amb-sway{animation:pig-amb-sway var(--t,14s) ease-in-out infinite}
+@keyframes pig-amb-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(var(--a,8deg))}}
+.pig-amb-tw{animation:pig-amb-tw var(--t,12s) ease-in-out infinite}
+@keyframes pig-amb-tw{0%,100%{opacity:var(--o)}50%{opacity:calc(var(--o) * .25)}}
+.pig-amb-fall{opacity:0;animation:pig-amb-fall var(--t,26s) ease-in-out var(--d,0s) infinite}
+@keyframes pig-amb-fall{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:var(--o)}80%{opacity:var(--o)}100%{opacity:0;transform:translate(calc(var(--k) * var(--fx)),calc(var(--k) * var(--fy))) rotate(var(--fr))}}
+body.reduced .pig-amb-fall{opacity:var(--o)}
+body.light .rip{stroke:#5E7EB4}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pga-pet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2F6"/><stop offset="0.5" stop-color="#FFC2D4"/><stop offset="1" stop-color="#F27AA0"/></linearGradient><linearGradient id="pga-pet2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="#FFD6E2"/><stop offset="1" stop-color="#FF9AB8"/></linearGradient><linearGradient id="pga-pad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E7A6A"/><stop offset="1" stop-color="#1E4A44"/></linearGradient></defs></svg>
+<svg class="pig-amb-pc" style="--x:350;--y:240;--w:250;--h:80;" viewBox="350 240 250 80" aria-hidden="true"><g transform="translate(500 290) scale(1 0.280)"><g transform="rotate(10)"><path d="M0 0 L48.0 -13.0 A50 50 0 1 0 48.0 13.0Z" fill="url(#pga-pad)"/><path d="M0 0 L-45.0 0.0" stroke="#5E9A86" stroke-width="1.4" opacity=".55"/><path d="M0 0 L-31.5 31.5" stroke="#5E9A86" stroke-width="1.4" opacity=".55"/><path d="M0 0 L-31.5 -31.5" stroke="#5E9A86" stroke-width="1.4" opacity=".55"/><path d="M0 0 L-0.0 45.0" stroke="#5E9A86" stroke-width="1.4" opacity=".55"/><path d="M0 0 L-0.0 -45.0" stroke="#5E9A86" stroke-width="1.4" opacity=".55"/></g><ellipse cx="-12.5" cy="-17.5" rx="22.5" ry="11.0" fill="#7ABAA4" opacity=".22"/></g><g transform="translate(500 286) scale(1.3)"><ellipse cx="0" cy="2" rx="24" ry="4" fill="#000" opacity=".2"/><path d="M0 0 C12 -12.0 7.2 -25.5 0 -30 C-7.2 -25.5 -12 -12.0 0 0Z" transform="rotate(-66.0)" fill="url(#pga-pet)" stroke="#A8406A" stroke-opacity=".35" stroke-width="1.2"/><path d="M0 0 C12 -12.0 7.2 -25.5 0 -30 C-7.2 -25.5 -12 -12.0 0 0Z" transform="rotate(-34.0)" fill="url(#pga-pet)" stroke="#A8406A" stroke-opacity=".35" stroke-width="1.2"/><path d="M0 0 C12 -12.0 7.2 -25.5 0 -30 C-7.2 -25.5 -12 -12.0 0 0Z" transform="rotate(0.0)" fill="url(#pga-pet)" stroke="#A8406A" stroke-opacity=".35" stroke-width="1.2"/><path d="M0 0 C12 -12.0 7.2 -25.5 0 -30 C-7.2 -25.5 -12 -12.0 0 0Z" transform="rotate(34.0)" fill="url(#pga-pet)" stroke="#A8406A" stroke-opacity=".35" stroke-width="1.2"/><path d="M0 0 C12 -12.0 7.2 -25.5 0 -30 C-7.2 -25.5 -12 -12.0 0 0Z" transform="rotate(66.0)" fill="url(#pga-pet)" stroke="#A8406A" stroke-opacity=".35" stroke-width="1.2"/><ellipse cx="0" cy="-12" rx="8" ry="4" fill="#F2D46A"/><circle cx="-3" cy="-13" r="1" fill="#C8A040"/><circle cx="3" cy="-12" r="1" fill="#C8A040"/><path d="M0 0 C11 -10.0 6.6 -21.2 0 -25 C-6.6 -21.2 -11 -10.0 0 0Z" transform="rotate(-44.0)" fill="url(#pga-pet2)" stroke="#A8406A" stroke-opacity=".35" stroke-width="1.2"/><path d="M0 0 C11 -10.0 6.6 -21.2 0 -25 C-6.6 -21.2 -11 -10.0 0 0Z" transform="rotate(-14.0)" fill="url(#pga-pet2)" stroke="#A8406A" stroke-opacity=".35" stroke-width="1.2"/><path d="M0 0 C11 -10.0 6.6 -21.2 0 -25 C-6.6 -21.2 -11 -10.0 0 0Z" transform="rotate(14.0)" fill="url(#pga-pet2)" stroke="#A8406A" stroke-opacity=".35" stroke-width="1.2"/><path d="M0 0 C11 -10.0 6.6 -21.2 0 -25 C-6.6 -21.2 -11 -10.0 0 0Z" transform="rotate(44.0)" fill="url(#pga-pet2)" stroke="#A8406A" stroke-opacity=".35" stroke-width="1.2"/></g><g transform="translate(400 306) scale(1 0.278)"><g transform="rotate(160)"><path d="M0 0 L34.6 -9.4 A36 36 0 1 0 34.6 9.4Z" fill="url(#pga-pad)"/><path d="M0 0 L-32.4 0.0" stroke="#5E9A86" stroke-width="1.4" opacity=".55"/><path d="M0 0 L-22.7 22.7" stroke="#5E9A86" stroke-width="1.4" opacity=".55"/><path d="M0 0 L-22.7 -22.7" stroke="#5E9A86" stroke-width="1.4" opacity=".55"/><path d="M0 0 L-0.0 32.4" stroke="#5E9A86" stroke-width="1.4" opacity=".55"/><path d="M0 0 L-0.0 -32.4" stroke="#5E9A86" stroke-width="1.4" opacity=".55"/></g><ellipse cx="-9.0" cy="-12.6" rx="16.2" ry="7.9" fill="#7ABAA4" opacity=".22"/></g></svg>
+<svg class="pig-amb-pc pig-amb-tw" style="--x:420;--y:276;--w:160;--h:32;--t:11s" viewBox="420 276 160 32" aria-hidden="true"><ellipse class="rip" cx="500" cy="292" rx="72" ry="12" fill="none" stroke="#9AB4E0" stroke-width="2.4"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

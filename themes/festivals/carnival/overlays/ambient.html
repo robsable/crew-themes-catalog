@@ -1,0 +1,199 @@
+<!doctype html>
+<!-- carnival always-on ambient overlay (layer: behind).
+Scene: Two thin parade streamers ripple along the bottom edge while a few flecks of confetti and the odd curly streamer drift slowly down the left and right edges; in the bottom-right corner the feather-headpiece ghost sits beside two dropped feathers.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives along the bottom edge and the side edges, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (deeper parade-day inks so the confetti reads on a light page); reducedMotion -> body.reduced (one still frame, no motion).
+     Canvas (bottom streamers, confetti, curly streamers) redraws at most 30 fps from the clock; CSS animation for the ghost and feathers.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>carnival ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;
+  --glow:176,124,255; --glow-a:.10; --ink:#140A24}
+body.light{--glow:255,122,217; --glow-a:.08; --ink:#1E1036}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.dusk{position:fixed;left:0;right:0;bottom:0;height:26vh;background:linear-gradient(to top,rgba(var(--glow),var(--glow-a)),rgba(var(--glow),0))}
+#carnival-am-ghost{position:fixed;right:1.5vw;bottom:2px;height:clamp(74px,12vh,124px);aspect-ratio:120/100;overflow:visible}
+.shd{fill:var(--ink)}
+.bob{animation:carnival-am-bob 6s ease-in-out infinite}
+@keyframes carnival-am-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4px)}}
+.hp.a{animation:carnival-am-fa var(--d) ease-in-out infinite} .hp.b{animation:carnival-am-fb var(--d) ease-in-out infinite}
+@keyframes carnival-am-fa{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
+@keyframes carnival-am-fb{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg)}}
+.gsw.a{animation:carnival-am-ga var(--d) ease-in-out infinite} .gsw.b{animation:carnival-am-gb var(--d) ease-in-out infinite}
+@keyframes carnival-am-ga{0%,100%{transform:rotate(0)}50%{transform:rotate(7deg)}}
+@keyframes carnival-am-gb{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+</style></head>
+<body>
+<div class="dusk"></div>
+<canvas id="carnival-am-c"></canvas>
+<svg id="carnival-am-ghost" viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="carnival-am-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6DAFA"/></linearGradient></defs><g transform="translate(18 92) rotate(-22)"><g class="gsw a" style="--d:5s"><path d="M0 0 C-6.9 -9.0 -8.1 -21.9 0 -30.0 C8.1 -21.9 6.9 -9.0 0 0Z" fill="#FF7AD9" stroke="#1A0638" stroke-opacity=".5" stroke-width="1.3" stroke-linejoin="round"/><path d="M0 -6.0 Q0.9 -15.0 0 -26.4" fill="none" stroke="#FFC4EE" stroke-width="1.17" stroke-linecap="round"/><path d="M0 -10.5 L-4.2 -15.0 M0 -10.5 L4.2 -15.0 M0 -17.4 L-3.9 -21.9 M0 -17.4 L3.9 -21.9" fill="none" stroke="#FFC4EE" stroke-opacity=".7" stroke-width="0.78" stroke-linecap="round"/></g></g><g transform="translate(28 93) rotate(16)"><g class="gsw b" style="--d:4.4s"><path d="M0 0 C-5.5 -7.2 -6.5 -17.5 0 -24.0 C6.5 -17.5 5.5 -7.2 0 0Z" fill="#00C2A8" stroke="#1A0638" stroke-opacity=".5" stroke-width="1.3" stroke-linejoin="round"/><path d="M0 -4.8 Q0.7 -12.0 0 -21.1" fill="none" stroke="#7FF0DE" stroke-width="1.17" stroke-linecap="round"/><path d="M0 -8.4 L-3.4 -12.0 M0 -8.4 L3.4 -12.0 M0 -13.9 L-3.1 -17.5 M0 -13.9 L3.1 -17.5" fill="none" stroke="#7FF0DE" stroke-opacity=".7" stroke-width="0.78" stroke-linecap="round"/></g></g><ellipse class="shd" cx="80" cy="93" rx="17" ry="2" opacity=".35"/><g class="bob"><g transform="translate(30 -8) scale(0.11)"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#carnival-am-body)" stroke="#140A24" stroke-opacity=".25" stroke-width="12"/><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="#140A24"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#140A24"/><ellipse cx="420" cy="592" rx="26" ry="14" fill="#FF7AD9" opacity=".35"/><ellipse cx="608" cy="588" rx="22" ry="13" fill="#FF7AD9" opacity=".35"/><g transform="translate(572 392) rotate(-4)"><g class="hp a" style="--d:3.2s"><path d="M0 0 C-44 -64 -51 -153 0 -212 C51 -153 44 -64 0 0Z" fill="#00C2A8" stroke="#1A0638" stroke-opacity=".35" stroke-width="12" stroke-linejoin="round"/><path d="M0 -6 Q5.3 -106 0 -191" fill="none" stroke="#7FF0DE" stroke-width="10.8" stroke-linecap="round"/><path d="M0 -74 L-26.4 -106 M0 -74 L26.4 -106 M0 -123 L-24.2 -153 M0 -123 L24.2 -153" fill="none" stroke="#7FF0DE" stroke-opacity=".7" stroke-width="7.2" stroke-linecap="round"/></g></g><g transform="translate(572 392) rotate(24)"><g class="hp b" style="--d:3.6s"><path d="M0 0 C-44 -75 -51 -180 0 -250 C51 -180 44 -75 0 0Z" fill="#FFD400" stroke="#1A0638" stroke-opacity=".35" stroke-width="12" stroke-linejoin="round"/><path d="M0 -6 Q5.3 -125 0 -225" fill="none" stroke="#FFF1A0" stroke-width="10.8" stroke-linecap="round"/><path d="M0 -88 L-26.4 -125 M0 -88 L26.4 -125 M0 -145 L-24.2 -180 M0 -145 L24.2 -180" fill="none" stroke="#FFF1A0" stroke-opacity=".7" stroke-width="7.2" stroke-linecap="round"/></g></g><g transform="translate(572 392) rotate(52)"><g class="hp a" style="--d:4.0s"><path d="M0 0 C-44 -60 -51 -144 0 -200 C51 -144 44 -60 0 0Z" fill="#FF7AD9" stroke="#1A0638" stroke-opacity=".35" stroke-width="12" stroke-linejoin="round"/><path d="M0 -6 Q5.3 -100 0 -180" fill="none" stroke="#FFC4EE" stroke-width="10.8" stroke-linecap="round"/><path d="M0 -70 L-26.4 -100 M0 -70 L26.4 -100 M0 -116 L-24.2 -144 M0 -116 L24.2 -144" fill="none" stroke="#FFC4EE" stroke-opacity=".7" stroke-width="7.2" stroke-linecap="round"/></g></g><circle cx="602" cy="392" r="20" fill="#FF7AD9" stroke="#1A0638" stroke-opacity=".35" stroke-width="9.6"/><circle cx="587" cy="418" r="20" fill="#FF9F45" stroke="#1A0638" stroke-opacity=".35" stroke-width="9.6"/><circle cx="557" cy="418" r="20" fill="#FF7AD9" stroke="#1A0638" stroke-opacity=".35" stroke-width="9.6"/><circle cx="542" cy="392" r="20" fill="#FF9F45" stroke="#1A0638" stroke-opacity=".35" stroke-width="9.6"/><circle cx="557" cy="366" r="20" fill="#FF7AD9" stroke="#1A0638" stroke-opacity=".35" stroke-width="9.6"/><circle cx="587" cy="366" r="20" fill="#FF9F45" stroke="#1A0638" stroke-opacity=".35" stroke-width="9.6"/><circle cx="572" cy="392" r="26" fill="#FFD400" stroke="#1A0638" stroke-opacity=".35" stroke-width="12"/><circle cx="572" cy="392" r="11" fill="#00C2A8"/><circle cx="564" cy="384" r="6" fill="#FFFFFF" opacity=".8"/></g></g></svg>
+<script>
+(function(){
+  var cv = document.getElementById('carnival-am-c'), ctx = cv.getContext('2d');
+  var W = 0, H = 0, dpr = 1, light = false, reduced = false, raf = 0, last = -1e9;
+  var t0 = performance.now(), pausedAt = t0, pausedTotal = 0;
+  function now(){ return ((document.hidden ? pausedAt : performance.now()) - t0 - pausedTotal) / 1000; }
+  function rnd(i){ var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  var DARK = ['0,194,168', '255,212,0', '255,122,217', '255,159,69', '176,124,255', '127,200,255'];
+  var LIGHT = ['0,121,106', '138,106,0', '176,35,126', '138,93,0', '106,44,214', '31,95,176'];
+  var TOP = 48, bits = [], curls = [];
+  for (var i = 0; i < 26; i++){
+    var side = i % 2, ux = .012 + Math.pow(rnd(i), 1.4) * .15;
+    bits.push({x: side ? 1 - ux : ux, P: 30 + rnd(i + 40) * 26, ph: rnd(i + 80), c: i % 6, round: rnd(i + 120) > .62,
+      sw: 8 + rnd(i + 160) * 12, sp: .35 + rnd(i + 200) * .7, fl: .5 + rnd(i + 240) * .8, a: .6 + rnd(i + 280) * .4, s: 1.05 + rnd(i + 320) * .5});
+  }
+  for (var j = 0; j < 4; j++){
+    var sd = j % 2, uc = .03 + rnd(j + 500) * .1;
+    curls.push({x: sd ? 1 - uc : uc, P: 52 + rnd(j + 520) * 20, ph: rnd(j + 540), c: (j * 2 + 1) % 6, rot: rnd(j + 560) * 6.28});
+  }
+  function resize(){
+    dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    frame();
+  }
+  function fadeY(y){ return Math.max(0, Math.min(1, (y - TOP) / 70, (H - 30 - y) / 110)); }
+  function drawBits(t, C, base){
+    for (var i = 0; i < bits.length; i++){
+      var b = bits[i], p = ((t / b.P) + b.ph) % 1, y = TOP + p * (H - TOP);
+      var x = b.x * W + Math.sin(t * b.sp + i * 1.7) * b.sw;
+      var a = base * b.a * fadeY(y); if (a <= .003) continue;
+      ctx.fillStyle = 'rgba(' + C[b.c] + ',' + a.toFixed(3) + ')';
+      ctx.save(); ctx.translate(x, y); ctx.rotate(t * b.sp * 1.3 + i);
+      if (b.round){ ctx.beginPath(); ctx.arc(0, 0, 2.2 * b.s, 0, 6.283); ctx.fill(); }
+      else { ctx.scale(1, .35 + .65 * Math.abs(Math.cos(t * b.fl + i))); ctx.fillRect(-4 * b.s, -1.8 * b.s, 8 * b.s, 3.6 * b.s); }
+      ctx.restore();
+    }
+  }
+  function drawCurls(t, C, base){
+    ctx.lineWidth = 2; ctx.lineCap = 'round';
+    for (var j = 0; j < curls.length; j++){
+      var c = curls[j], p = ((t / c.P) + c.ph) % 1, y = TOP + p * (H - TOP);
+      var x = c.x * W + Math.sin(t * .3 + j * 2) * 16;
+      var a = base * .9 * fadeY(y); if (a <= .003) continue;
+      ctx.strokeStyle = 'rgba(' + C[c.c] + ',' + a.toFixed(3) + ')';
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * .45 + c.rot) * .5);
+      ctx.beginPath();
+      for (var k = 0; k <= 24; k++){ var yy = -22 + k * 1.85, xx = Math.sin(k * .55 + t * 1.2) * 5;
+        if (k === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy); }
+      ctx.stroke(); ctx.restore();
+    }
+  }
+  function drawRibbons(t, C, base){
+    var rows = [[H - 10, 0, 4.2, 150, .26], [H - 20, 2, 3.4, 190, .2]];
+    ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    for (var r = 0; r < rows.length; r++){
+      var R = rows[r], y0 = R[0], ph = t * (r ? -.22 : .18) + r * 2;
+      ctx.strokeStyle = 'rgba(' + C[R[1]] + ',' + (base * R[4] / .5).toFixed(3) + ')';
+      ctx.beginPath();
+      for (var x = 0; x <= W; x += 6){
+        var y = y0 + Math.sin(x * 6.283 / R[3] + ph) * R[2] + Math.sin(x * .004 + t * .1 + r) * 2;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+  function frame(){
+    var t = reduced ? 31.7 : now();
+    var C = light ? LIGHT : DARK, base = light ? .42 : .5;
+    ctx.clearRect(0, 0, W, H);
+    drawRibbons(t, C, base); drawCurls(t, C, base); drawBits(t, C, base);
+  }
+  function loop(ts){
+    raf = 0; if (document.hidden || reduced) return;
+    if (ts - last >= 33){ last = ts; frame(); }
+    raf = requestAnimationFrame(loop);
+  }
+  function start(){ if (!raf && !document.hidden && !reduced) raf = requestAnimationFrame(loop); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+    if (document.hidden){ pausedAt = performance.now(); if (raf){ cancelAnimationFrame(raf); raf = 0; } }
+    else { pausedTotal += performance.now() - pausedAt; start(); }
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    light = d.mode === 'light'; document.body.classList.toggle('light', light);
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced);
+    frame(); if (reduced && raf){ cancelAnimationFrame(raf); raf = 0; } else start();
+  });
+  window.addEventListener('resize', resize);
+  document.body.classList.toggle('paused', document.hidden);
+  resize(); start();
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

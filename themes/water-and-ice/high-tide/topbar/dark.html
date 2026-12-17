@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- High Tide top-bar strip (dark mode). A low sea swell along the bottom of the header: a faint far wave drifts right,
+     the near wave (soft tinted water + bright crest line) rolls left, and little foam caps on the crests shimmer.
+     Mostly transparent so header text stays readable. CSS only (transform / opacity).
+     Listens for postMessage {type:'theme:state', mode, muted, reducedMotion}: reducedMotion -> still. Pauses while the tab is hidden. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; pointer-events: none; }
+  .high-tide-tb-sea { position: absolute; left: 0; bottom: 0; width: 3000px; height: 28px; overflow: visible; }
+  .high-tide-tb-back { animation: high-tide-tb-back 14s linear infinite; }
+  @keyframes high-tide-tb-back { from { transform: translateX(0); } to { transform: translateX(160px); } }
+  .high-tide-tb-front { animation: high-tide-tb-front 24s linear infinite; }
+  @keyframes high-tide-tb-front { from { transform: translateX(0); } to { transform: translateX(-360px); } }
+  .high-tide-tb-foam { animation: high-tide-tb-foam 5s ease-in-out infinite; }
+  @keyframes high-tide-tb-foam { 50% { opacity: 0.38; } }
+  body.paused * { animation-play-state: paused !important; }
+  body.reduced * { animation: none !important; }
+</style>
+</head>
+<body>
+<svg class="high-tide-tb-sea" viewBox="0 0 3000 28" width="3000" height="28" aria-hidden="true">
+<defs><linearGradient id="high-tide-tb-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FC3E8" stop-opacity="0.22"/><stop offset="1" stop-color="#4FC3E8" stop-opacity="0.06"/></linearGradient></defs>
+<g class="high-tide-tb-back"><path d="M-160 21 q40 -2.2 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" fill="none" stroke="#8AAFC2" stroke-opacity="0.22" stroke-width="1"/></g>
+<g class="high-tide-tb-front">
+<path d="M-360 24 q30 -4.4 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 V28 H-360Z" fill="url(#high-tide-tb-water)"/>
+<path d="M-360 24 q30 -4.4 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" fill="none" stroke="#4FC3E8" stroke-opacity="0.55" stroke-width="1.2" stroke-linecap="round"/>
+<g class="high-tide-tb-foam" fill="#D9ECF5" stroke="#D9ECF5" stroke-linecap="round" opacity="0.75"><path d="M-349.2 22.2 L-343.2 21.7 L-337.2 21.4 L-331.2 21.3 L-325.2 21.4 L-319.2 21.6 L-313.2 22" fill="none" stroke-width="1.6"/><circle cx="-308.4" cy="23" r=".8" stroke="none"/><circle cx="-300" cy="24.6" r=".6" stroke="none"/><path d="M-229.2 22.2 L-223.2 21.7 L-217.2 21.4 L-211.2 21.3 L-205.2 21.4 L-199.2 21.6 L-193.2 22" fill="none" stroke-width="1.2"/><circle cx="-188.4" cy="23" r=".8" stroke="none"/><circle cx="-180" cy="24.6" r=".6" stroke="none"/><path d="M-109.2 22.2 L-103.2 21.7 L-97.2 21.4 L-91.2 21.3 L-85.2 21.4 L-79.2 21.6 L-73.2 22" fill="none" stroke-width="1.6"/><path d="M10.8 22.2 L16.8 21.7 L22.8 21.4 L28.8 21.3 L34.8 21.4 L40.8 21.6 L46.8 22" fill="none" stroke-width="1.2"/><circle cx="51.6" cy="23" r=".8" stroke="none"/><circle cx="60" cy="24.6" r=".6" stroke="none"/><path d="M130.8 22.2 L136.8 21.7 L142.8 21.4 L148.8 21.3 L154.8 21.4 L160.8 21.6 L166.8 22" fill="none" stroke-width="1.6"/><circle cx="171.6" cy="23" r=".8" stroke="none"/><circle cx="180" cy="24.6" r=".6" stroke="none"/><path d="M250.8 22.2 L256.8 21.7 L262.8 21.4 L268.8 21.3 L274.8 21.4 L280.8 21.6 L286.8 22" fill="none" stroke-width="1.2"/><path d="M370.8 22.2 L376.8 21.7 L382.8 21.4 L388.8 21.3 L394.8 21.4 L400.8 21.6 L406.8 22" fill="none" stroke-width="1.6"/><circle cx="411.6" cy="23" r=".8" stroke="none"/><circle cx="420" cy="24.6" r=".6" stroke="none"/><path d="M490.8 22.2 L496.8 21.7 L502.8 21.4 L508.8 21.3 L514.8 21.4 L520.8 21.6 L526.8 22" fill="none" stroke-width="1.2"/><circle cx="531.6" cy="23" r=".8" stroke="none"/><circle cx="540" cy="24.6" r=".6" stroke="none"/><path d="M610.8 22.2 L616.8 21.7 L622.8 21.4 L628.8 21.3 L634.8 21.4 L640.8 21.6 L646.8 22" fill="none" stroke-width="1.6"/><path d="M730.8 22.2 L736.8 21.7 L742.8 21.4 L748.8 21.3 L754.8 21.4 L760.8 21.6 L766.8 22" fill="none" stroke-width="1.2"/><circle cx="771.6" cy="23" r=".8" stroke="none"/><circle cx="780" cy="24.6" r=".6" stroke="none"/><path d="M850.8 22.2 L856.8 21.7 L862.8 21.4 L868.8 21.3 L874.8 21.4 L880.8 21.6 L886.8 22" fill="none" stroke-width="1.6"/><circle cx="891.6" cy="23" r=".8" stroke="none"/><circle cx="900" cy="24.6" r=".6" stroke="none"/><path d="M970.8 22.2 L976.8 21.7 L982.8 21.4 L988.8 21.3 L994.8 21.4 L1000.8 21.6 L1006.8 22" fill="none" stroke-width="1.2"/><path d="M1090.8 22.2 L1096.8 21.7 L1102.8 21.4 L1108.8 21.3 L1114.8 21.4 L1120.8 21.6 L1126.8 22" fill="none" stroke-width="1.6"/><circle cx="1131.6" cy="23" r=".8" stroke="none"/><circle cx="1140" cy="24.6" r=".6" stroke="none"/><path d="M1210.8 22.2 L1216.8 21.7 L1222.8 21.4 L1228.8 21.3 L1234.8 21.4 L1240.8 21.6 L1246.8 22" fill="none" stroke-width="1.2"/><circle cx="1251.6" cy="23" r=".8" stroke="none"/><circle cx="1260" cy="24.6" r=".6" stroke="none"/><path d="M1330.8 22.2 L1336.8 21.7 L1342.8 21.4 L1348.8 21.3 L1354.8 21.4 L1360.8 21.6 L1366.8 22" fill="none" stroke-width="1.6"/><path d="M1450.8 22.2 L1456.8 21.7 L1462.8 21.4 L1468.8 21.3 L1474.8 21.4 L1480.8 21.6 L1486.8 22" fill="none" stroke-width="1.2"/><circle cx="1491.6" cy="23" r=".8" stroke="none"/><circle cx="1500" cy="24.6" r=".6" stroke="none"/><path d="M1570.8 22.2 L1576.8 21.7 L1582.8 21.4 L1588.8 21.3 L1594.8 21.4 L1600.8 21.6 L1606.8 22" fill="none" stroke-width="1.6"/><circle cx="1611.6" cy="23" r=".8" stroke="none"/><circle cx="1620" cy="24.6" r=".6" stroke="none"/><path d="M1690.8 22.2 L1696.8 21.7 L1702.8 21.4 L1708.8 21.3 L1714.8 21.4 L1720.8 21.6 L1726.8 22" fill="none" stroke-width="1.2"/><path d="M1810.8 22.2 L1816.8 21.7 L1822.8 21.4 L1828.8 21.3 L1834.8 21.4 L1840.8 21.6 L1846.8 22" fill="none" stroke-width="1.6"/><circle cx="1851.6" cy="23" r=".8" stroke="none"/><circle cx="1860" cy="24.6" r=".6" stroke="none"/><path d="M1930.8 22.2 L1936.8 21.7 L1942.8 21.4 L1948.8 21.3 L1954.8 21.4 L1960.8 21.6 L1966.8 22" fill="none" stroke-width="1.2"/><circle cx="1971.6" cy="23" r=".8" stroke="none"/><circle cx="1980" cy="24.6" r=".6" stroke="none"/><path d="M2050.8 22.2 L2056.8 21.7 L2062.8 21.4 L2068.8 21.3 L2074.8 21.4 L2080.8 21.6 L2086.8 22" fill="none" stroke-width="1.6"/><path d="M2170.8 22.2 L2176.8 21.7 L2182.8 21.4 L2188.8 21.3 L2194.8 21.4 L2200.8 21.6 L2206.8 22" fill="none" stroke-width="1.2"/><circle cx="2211.6" cy="23" r=".8" stroke="none"/><circle cx="2220" cy="24.6" r=".6" stroke="none"/><path d="M2290.8 22.2 L2296.8 21.7 L2302.8 21.4 L2308.8 21.3 L2314.8 21.4 L2320.8 21.6 L2326.8 22" fill="none" stroke-width="1.6"/><circle cx="2331.6" cy="23" r=".8" stroke="none"/><circle cx="2340" cy="24.6" r=".6" stroke="none"/><path d="M2410.8 22.2 L2416.8 21.7 L2422.8 21.4 L2428.8 21.3 L2434.8 21.4 L2440.8 21.6 L2446.8 22" fill="none" stroke-width="1.2"/><path d="M2530.8 22.2 L2536.8 21.7 L2542.8 21.4 L2548.8 21.3 L2554.8 21.4 L2560.8 21.6 L2566.8 22" fill="none" stroke-width="1.6"/><circle cx="2571.6" cy="23" r=".8" stroke="none"/><circle cx="2580" cy="24.6" r=".6" stroke="none"/><path d="M2650.8 22.2 L2656.8 21.7 L2662.8 21.4 L2668.8 21.3 L2674.8 21.4 L2680.8 21.6 L2686.8 22" fill="none" stroke-width="1.2"/><circle cx="2691.6" cy="23" r=".8" stroke="none"/><circle cx="2700" cy="24.6" r=".6" stroke="none"/><path d="M2770.8 22.2 L2776.8 21.7 L2782.8 21.4 L2788.8 21.3 L2794.8 21.4 L2800.8 21.6 L2806.8 22" fill="none" stroke-width="1.6"/><path d="M2890.8 22.2 L2896.8 21.7 L2902.8 21.4 L2908.8 21.3 L2914.8 21.4 L2920.8 21.6 L2926.8 22" fill="none" stroke-width="1.2"/><circle cx="2931.6" cy="23" r=".8" stroke="none"/><circle cx="2940" cy="24.6" r=".6" stroke="none"/><path d="M3010.8 22.2 L3016.8 21.7 L3022.8 21.4 L3028.8 21.3 L3034.8 21.4 L3040.8 21.6 L3046.8 22" fill="none" stroke-width="1.6"/><circle cx="3051.6" cy="23" r=".8" stroke="none"/><circle cx="3060" cy="24.6" r=".6" stroke="none"/><path d="M3130.8 22.2 L3136.8 21.7 L3142.8 21.4 L3148.8 21.3 L3154.8 21.4 L3160.8 21.6 L3166.8 22" fill="none" stroke-width="1.2"/><path d="M3250.8 22.2 L3256.8 21.7 L3262.8 21.4 L3268.8 21.3 L3274.8 21.4 L3280.8 21.6 L3286.8 22" fill="none" stroke-width="1.6"/><circle cx="3291.6" cy="23" r=".8" stroke="none"/><circle cx="3300" cy="24.6" r=".6" stroke="none"/></g>
+</g>
+</svg>
+<script>
+  document.addEventListener('visibilitychange', () => document.body.classList.toggle('paused', document.hidden));
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.type === 'theme:state') document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<!-- pluto idle-scene overlay.
+     Scene: pluto. Far-out dusk on Pluto: a tiny bright Sun pricks the sky, soft pink-tan hills and blocky ice peaks rise under thin blue haze layers, a smooth heart-shaped plain of pale ice spreads across the ground, and the ghost stands on the ice and plants a little plain flag.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Builds up over ~40 s: the dusk sky, the stars and the tiny Sun, the thin blue haze layers, Charon rising once from behind the hills (slow, then it rests), the far hills with their blocky ice peaks, the near hills, the ground with its pits, ice blocks popping up, the heart-shaped ice plain, the ghost, the flag pole growing and the flag unfurling, then a small probe gliding across (gentle loops: the flag's flutter, the probe's slow pass with its blinking light, 4 star twinkles, 3 glints on the ice, the ghost's slow bob).
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (a pale frost morning: icy blue-pink sky, lighter pink-tan hills, no stars); reducedMotion -> body.reduced (one finished still frame).
+     Performance: the sky and the land are two still <svg>s that only fade in once; every loop is its own small <svg>, moved with transform and opacity only.
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>pluto idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--s:max(calc(100vw / 384),calc((100vh - 44px) / 216))}
+#pluto-ov-veil{position:fixed;inset:0;background:rgba(14,8,10,.36);animation:pluto-ov-in 3s ease-out both}
+body.light #pluto-ov-veil{background:rgba(253,246,243,.2)}
+svg{position:fixed;display:block;overflow:hidden}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+#pluto-ov-sky,#pluto-ov-art{left:0;top:44px;width:100vw;height:calc(100vh - 44px)}
+.pluto-ov-p{left:calc(50vw + (var(--x) - 192) * var(--s));top:calc(100vh - (216 - var(--y)) * var(--s));width:calc(var(--w) * var(--s));height:calc(var(--h) * var(--s));overflow:visible;will-change:transform,opacity}
+.pluto-ov-in{animation:pluto-ov-in 3s ease-out var(--d,0s) both}
+@keyframes pluto-ov-in{from{opacity:0}to{opacity:1}}
+.pluto-ov-rise{animation:pluto-ov-rise 4s cubic-bezier(.2,.8,.3,1) var(--d,0s) both}
+@keyframes pluto-ov-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.pluto-ov-pop{transform-box:fill-box;transform-origin:50% 100%;animation:pluto-ov-pop 2.2s cubic-bezier(.3,1.35,.6,1) var(--d,0s) both}
+@keyframes pluto-ov-pop{from{opacity:0;transform:scale(.35)}to{opacity:1;transform:scale(1)}}
+.pluto-ov-grow{transform-box:fill-box;transform-origin:50% 100%;animation:pluto-ov-grow 2.6s cubic-bezier(.3,.7,.3,1) var(--d,0s) both}
+@keyframes pluto-ov-grow{from{opacity:0;transform:scaleY(.08)}25%{opacity:1}to{opacity:1;transform:scaleY(1)}}
+.pluto-ov-lw{opacity:0}body.light .pluto-ov-lw{opacity:1}
+body.light .pluto-ov-dk{opacity:0}
+body.light #pluto-ov-art .pluto-ov-h2{fill:url(#pluto-ov-hill2-l)}
+body.light #pluto-ov-art .pluto-ov-h1{fill:url(#pluto-ov-hill1-l)}
+body.light #pluto-ov-art .pluto-ov-gd{fill:url(#pluto-ov-ground-l)}
+body.light #pluto-ov-art .pluto-ov-ice{fill:url(#pluto-ov-ice-l)}
+body.light #pluto-ov-art .pluto-ov-hzl{stroke:#5C8CC8}
+body.light #pluto-ov-art .pluto-ov-hz{fill:#7FA8DA}
+body.light .pluto-ov-tw{display:none}
+body.light #pluto-ov-art .pluto-ov-pit{fill:#7A5652;opacity:.32}
+/* loops, each in its own small svg */
+.pluto-ov-moon{animation:pluto-ov-moon 30s cubic-bezier(.25,.1,.25,1) var(--d,0s) both}
+@keyframes pluto-ov-moon{from{opacity:0;transform:translateY(calc(var(--s) * 38))}12%{opacity:1}to{opacity:1;transform:translateY(0)}}
+.pluto-ov-bob{animation:pluto-ov-in 3s ease-out var(--d,0s) both,pluto-ov-bob 6s ease-in-out calc(var(--d,0s) + 3s) infinite}
+@keyframes pluto-ov-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--s) * -1.2))}}
+.pluto-ov-flag{transform-origin:0% 20%;animation:pluto-ov-unfurl 2.4s cubic-bezier(.3,1.3,.6,1) var(--d,0s) both,pluto-ov-wave 3.6s ease-in-out calc(var(--d,0s) + 2.4s) infinite}
+@keyframes pluto-ov-unfurl{from{opacity:0;transform:scaleX(.1) scaleY(.6)}30%{opacity:1}to{opacity:1;transform:scaleX(1) scaleY(1)}}
+@keyframes pluto-ov-wave{0%,100%{transform:scaleX(1) skewY(0deg)}25%{transform:scaleX(.93) skewY(3deg)}50%{transform:scaleX(.98) skewY(-1.5deg)}75%{transform:scaleX(.9) skewY(2.5deg)}}
+.pluto-ov-probe{opacity:0;animation:pluto-ov-pass 110s linear var(--d,0s) infinite}
+body.reduced .pluto-ov-probe{opacity:1;transform:translate(calc(var(--s) * 40),calc(var(--s) * 2))}
+@keyframes pluto-ov-pass{
+0%{opacity:0;transform:translate(0,0)}
+6%{opacity:1}
+62%{opacity:1;transform:translate(calc(var(--s) * 214),calc(var(--s) * -8))}
+68%,100%{opacity:0;transform:translate(calc(var(--s) * 236),calc(var(--s) * -9))}
+}
+.pluto-ov-blinker{animation:pluto-ov-blink 2.6s steps(1,end) infinite}
+@keyframes pluto-ov-blink{0%,100%{opacity:1}12%{opacity:.15}50%{opacity:.15}}
+.pluto-ov-tw,.pluto-ov-gl{opacity:0;animation:pluto-ov-tw var(--t,9s) ease-in-out calc(var(--d,0s) + var(--k,0s)) infinite}
+@keyframes pluto-ov-tw{0%,100%{opacity:.15}50%{opacity:.9}}
+body.reduced .pluto-ov-tw,body.reduced .pluto-ov-gl{opacity:.6}
+body.done #pluto-ov-sky *,body.done #pluto-ov-art *,body.done #pluto-ov-veil{animation:none!important}
+</style></head>
+<body>
+<div class="veil" id="pluto-ov-veil"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pluto-ov-ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="#F2ECEF"/><stop offset="1" stop-color="#C9CFDD"/></linearGradient><linearGradient id="pluto-ov-hill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8A894"/><stop offset="1" stop-color="#8E5A52"/></linearGradient><linearGradient id="pluto-ov-hill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B97A6C"/><stop offset="1" stop-color="#5A3A38"/></linearGradient><linearGradient id="pluto-ov-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5450"/><stop offset="1" stop-color="#3A2A2C"/></linearGradient><linearGradient id="pluto-ov-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB8E8"/><stop offset="1" stop-color="#8FB8E8"/></linearGradient><radialGradient id="pluto-ov-charon" cx=".38" cy=".35" r=".8"><stop offset="0" stop-color="#D9D4D8"/><stop offset="1" stop-color="#8A848A"/></radialGradient><radialGradient id="pluto-ov-cshade" cx=".3" cy=".28" r=".95"><stop offset=".45" stop-color="#1C1618" stop-opacity="0"/><stop offset="1" stop-color="#1C1618" stop-opacity=".8"/></radialGradient><radialGradient id="pluto-ov-cglow"><stop offset="0" stop-color="#F4D8D0" stop-opacity=".25"/><stop offset="1" stop-color="#F4D8D0" stop-opacity="0"/></radialGradient><radialGradient id="pluto-ov-blink"><stop offset="0" stop-color="#FF7A6A" stop-opacity=".9"/><stop offset="1" stop-color="#FF7A6A" stop-opacity="0"/></radialGradient><radialGradient id="pluto-ov-sheen" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".35"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient><linearGradient id="pluto-ov-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B080A"/><stop offset="0.45" stop-color="#1C1418"/><stop offset="0.72" stop-color="#3A2629"/><stop offset="1" stop-color="#5A3A3A"/></linearGradient><linearGradient id="pluto-ov-sky-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFD0E8"/><stop offset="0.5" stop-color="#DCE2EE"/><stop offset="0.8" stop-color="#F2E2DE"/><stop offset="1" stop-color="#F8E6DE"/></linearGradient><linearGradient id="pluto-ov-hill2-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6B6A8"/><stop offset="1" stop-color="#B88A80"/></linearGradient><linearGradient id="pluto-ov-hill1-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2C8B8"/><stop offset="1" stop-color="#C99688"/></linearGradient><linearGradient id="pluto-ov-ground-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9A098"/><stop offset="1" stop-color="#9E7A74"/></linearGradient><linearGradient id="pluto-ov-ice-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="#E6EAF3"/><stop offset="1" stop-color="#B7C2D8"/></linearGradient><radialGradient id="pluto-ov-sun"><stop offset="0" stop-color="#FFF6E8" stop-opacity=".55"/><stop offset=".25" stop-color="#FFE8D0" stop-opacity=".18"/><stop offset="1" stop-color="#FFE8D0" stop-opacity="0"/></radialGradient><radialGradient id="pluto-ov-dusk" cx=".5" cy="1" r=".7"><stop offset="0" stop-color="#F4B6A6" stop-opacity=".22"/><stop offset="1" stop-color="#F4B6A6" stop-opacity="0"/></radialGradient></defs></svg><svg id="pluto-ov-sky" viewBox="0 0 384 216" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="pluto-ov-in" style="--d:0s"><rect width="384" height="216" fill="url(#pluto-ov-sky)"/><rect class="pluto-ov-lw" width="384" height="216" fill="url(#pluto-ov-sky-l)"/><ellipse cx="200" cy="150" rx="240" ry="60" fill="url(#pluto-ov-dusk)"/></g><g class="pluto-ov-in" style="--d:2s"><g class="pluto-ov-dk"><circle cx="40" cy="14" r="0.55" fill="#FFFFFF" opacity="0.6"/><circle cx="66" cy="40" r="0.45" fill="#FFFFFF" opacity="0.5"/><circle cx="118" cy="12" r="0.6" fill="#FFFFFF" opacity="0.7"/><circle cx="150" cy="30" r="0.4" fill="#FFFFFF" opacity="0.5"/><circle cx="176" cy="8" r="0.55" fill="#FFFFFF" opacity="0.6"/><circle cx="214" cy="22" r="0.45" fill="#FFFFFF" opacity="0.5"/><circle cx="236" cy="52" r="0.35" fill="#FFFFFF" opacity="0.35"/><circle cx="258" cy="12" r="0.6" fill="#FFFFFF" opacity="0.7"/><circle cx="290" cy="34" r="0.4" fill="#FFFFFF" opacity="0.5"/><circle cx="312" cy="8" r="0.5" fill="#FFFFFF" opacity="0.6"/><circle cx="352" cy="22" r="0.55" fill="#FFFFFF" opacity="0.6"/><circle cx="372" cy="50" r="0.4" fill="#FFFFFF" opacity="0.4"/><circle cx="140" cy="62" r="0.35" fill="#FFFFFF" opacity="0.35"/><circle cx="196" cy="44" r="0.3" fill="#FFFFFF" opacity="0.3"/><circle cx="330" cy="62" r="0.35" fill="#FFFFFF" opacity="0.35"/><circle cx="88" cy="70" r="0.3" fill="#FFFFFF" opacity="0.3"/><circle cx="24" cy="60" r="0.4" fill="#FFFFFF" opacity="0.4"/><circle cx="270" cy="76" r="0.3" fill="#FFFFFF" opacity="0.3"/></g><circle cx="100" cy="34" r="16" fill="url(#pluto-ov-sun)"/><circle cx="100" cy="34" r="1.15" fill="#FFF8EE"/><path d="M100 29.6 V38.4 M95.6 34 H104.4" stroke="#FFF6E8" stroke-width=".25" opacity=".7"/></g></svg><svg class="pluto-ov-p pluto-ov-tw" style="--x:126;--y:24;--w:4;--h:4;--d:6s;--t:7.0s;--k:-0.0s" viewBox="126 24 4 4" aria-hidden="true"><path d="M128 24.4 Q128.24 25.76 129.6 26 Q128.24 26.24 128 27.6 Q127.76 26.24 126.4 26 Q127.76 25.76 128 24.4Z" fill="#FFFFFF"/></svg><svg class="pluto-ov-p pluto-ov-tw" style="--x:224;--y:8;--w:4;--h:4;--d:6s;--t:8.7s;--k:-2.3s" viewBox="224 8 4 4" aria-hidden="true"><path d="M226 8.4 Q226.24 9.76 227.6 10 Q226.24 10.24 226 11.6 Q225.76 10.24 224.4 10 Q225.76 9.76 226 8.4Z" fill="#FFFFFF"/></svg><svg class="pluto-ov-p pluto-ov-tw" style="--x:298;--y:48;--w:4;--h:4;--d:6s;--t:10.4s;--k:-4.6s" viewBox="298 48 4 4" aria-hidden="true"><path d="M300 48.4 Q300.24 49.76 301.6 50 Q300.24 50.24 300 51.6 Q299.76 50.24 298.4 50 Q299.76 49.76 300 48.4Z" fill="#FFFFFF"/></svg><svg class="pluto-ov-p pluto-ov-tw" style="--x:360;--y:34;--w:4;--h:4;--d:6s;--t:12.1s;--k:-6.9s" viewBox="360 34 4 4" aria-hidden="true"><path d="M362 34.4 Q362.24 35.76 363.6 36 Q362.24 36.24 362 37.6 Q361.76 36.24 360.4 36 Q361.76 35.76 362 34.4Z" fill="#FFFFFF"/></svg><svg class="pluto-ov-p pluto-ov-moon" style="--x:290;--y:96;--w:56;--h:56;--d:9s" viewBox="290 96 56 56" aria-hidden="true"><circle cx="318" cy="124" r="45.599999999999994" fill="url(#pluto-ov-cglow)"/><clipPath id="pluto-ov-cclip"><circle cx="318" cy="124" r="24"/></clipPath><circle cx="318" cy="124" r="24" fill="url(#pluto-ov-charon)"/><g clip-path="url(#pluto-ov-cclip)"><ellipse cx="315.6" cy="101.2" rx="16.799999999999997" ry="9.120000000000001" fill="#6E3A34" opacity=".85"/><ellipse cx="315.6" cy="102.88" rx="12.0" ry="5.28" fill="#8A4A40" opacity=".7"/><path d="M294 126.4 Q313.2 122.8 342 130.0" fill="none" stroke="#6F6A70" stroke-width="1.44" opacity=".7"/><path d="M294 127.36 Q313.2 124 342 131.2" fill="none" stroke="#E7E2E6" stroke-width="0.48" opacity=".5"/><circle cx="307.92" cy="135.04" r="2.88" fill="#8F8990" opacity=".55"/><path d="M305.04 135.04 a2.88 2.88 0 0 0 5.76 0" fill="#E7E2E6" opacity=".35"/><circle cx="325.2" cy="137.2" r="1.92" fill="#8F8990" opacity=".55"/><path d="M323.28 137.2 a1.92 1.92 0 0 0 3.84 0" fill="#E7E2E6" opacity=".35"/><circle cx="332.88" cy="116.32" r="1.44" fill="#8F8990" opacity=".55"/><path d="M331.44 116.32 a1.44 1.44 0 0 0 2.88 0" fill="#E7E2E6" opacity=".35"/><circle cx="313.2" cy="115.36" r="2.16" fill="#8F8990" opacity=".55"/><path d="M311.04 115.36 a2.16 2.16 0 0 0 4.32 0" fill="#E7E2E6" opacity=".35"/><circle cx="322.32" cy="121.12" r="1.08" fill="#8F8990" opacity=".55"/><path d="M321.24 121.12 a1.08 1.08 0 0 0 2.16 0" fill="#E7E2E6" opacity=".35"/><circle cx="318" cy="124" r="24" fill="url(#pluto-ov-cshade)"/></g></svg><svg id="pluto-ov-art" viewBox="0 0 384 216" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="pluto-ov-in" style="--d:5s"><path d="M0 135.0 Q192 130.0 384 135.0 V137.5 Q192 132.6 0 137.5Z" fill="#8FB8E8" class="pluto-ov-hz" opacity="0.11"/><path d="M0 135.0 Q192 130.0 384 135.0" fill="none" stroke="#9CC4F0" class="pluto-ov-hzl" stroke-width="0.60" opacity="0.50"/><path d="M0 130.8 Q192 125.8 384 130.8 V133.3 Q192 128.4 0 133.3Z" fill="#8FB8E8" class="pluto-ov-hz" opacity="0.09"/><path d="M0 130.8 Q192 125.8 384 130.8" fill="none" stroke="#9CC4F0" class="pluto-ov-hzl" stroke-width="0.49" opacity="0.40"/><path d="M0 126.6 Q192 121.6 384 126.6 V129.1 Q192 124.19999999999999 0 129.1Z" fill="#8FB8E8" class="pluto-ov-hz" opacity="0.07"/><path d="M0 126.6 Q192 121.6 384 126.6" fill="none" stroke="#9CC4F0" class="pluto-ov-hzl" stroke-width="0.38" opacity="0.30"/><path d="M0 122.4 Q192 117.4 384 122.4 V124.9 Q192 120.0 0 124.9Z" fill="#8FB8E8" class="pluto-ov-hz" opacity="0.05"/><path d="M0 122.4 Q192 117.4 384 122.4" fill="none" stroke="#9CC4F0" class="pluto-ov-hzl" stroke-width="0.27" opacity="0.20"/></g><g class="pluto-ov-rise" style="--d:7s"><path class="pluto-ov-h2" d="M0 150 Q28 142 54 147 L70 135 L76 137 L88 145 Q124 139 160 146 Q196 137 232 144 L250 131 L257 133 L270 143 Q308 146 336 141 L346 136 L352 140 Q368 140 384 139 V200 H0Z" fill="url(#pluto-ov-hill2)"/><path d="M70 135 L76 137 L74 141 L68 140Z M250 131 L257 133 L255 138 L248 137Z M346 136 L352 140 L348 141Z" fill="#F2DAD2" opacity=".75"/><path d="M54 147 L70 135 M232 144 L250 131 M336 141 L346 136" stroke="#FFD6C8" stroke-width=".5" opacity=".45"/></g><g class="pluto-ov-rise" style="--d:10s"><path class="pluto-ov-h1" d="M0 160 Q46 152 96 158 Q140 150 180 156 Q224 151 276 157 Q320 151 384 154 V200 H0Z" fill="url(#pluto-ov-hill1)"/><path d="M0 160 Q46 152 96 158 Q140 150 180 156 Q224 151 276 157 Q320 151 384 154" fill="none" stroke="#FFD6C8" stroke-opacity=".55" stroke-width=".55"/><path d="M20 162 Q60 158 100 161 M240 160 Q290 156 340 158" fill="none" stroke="#7A4E48" stroke-width=".5" opacity=".35"/></g><g class="pluto-ov-rise" style="--d:13s"><path class="pluto-ov-gd" d="M0 166 Q192 161 384 165 V216 H0Z" fill="url(#pluto-ov-ground)"/><path d="M0 166 Q192 161 384 165" fill="none" stroke="#C99484" stroke-opacity=".6" stroke-width=".45"/><ellipse cx="84" cy="196" rx="6.5" ry="1.82" fill="#2A1E20" class="pluto-ov-pit" opacity=".5"/><path d="M77.5 196.2 Q84 198.34 90.5 196.2" fill="none" stroke="#D9A898" stroke-width=".4" opacity=".45"/><ellipse cx="108" cy="206" rx="4.5" ry="1.26" fill="#2A1E20" class="pluto-ov-pit" opacity=".5"/><path d="M103.5 206.2 Q108 207.62 112.5 206.2" fill="none" stroke="#D9A898" stroke-width=".4" opacity=".45"/><ellipse cx="296" cy="192" rx="6" ry="1.68" fill="#2A1E20" class="pluto-ov-pit" opacity=".5"/><path d="M290 192.2 Q296 194.16 302 192.2" fill="none" stroke="#D9A898" stroke-width=".4" opacity=".45"/><ellipse cx="322" cy="204" rx="7.5" ry="2.10" fill="#2A1E20" class="pluto-ov-pit" opacity=".5"/><path d="M314.5 204.2 Q322 206.70 329.5 204.2" fill="none" stroke="#D9A898" stroke-width=".4" opacity=".45"/><ellipse cx="60" cy="206" rx="4" ry="1.12" fill="#2A1E20" class="pluto-ov-pit" opacity=".5"/><path d="M56 206.2 Q60 207.44 64 206.2" fill="none" stroke="#D9A898" stroke-width=".4" opacity=".45"/><ellipse cx="356" cy="190" rx="4.2" ry="1.18" fill="#2A1E20" class="pluto-ov-pit" opacity=".5"/><path d="M351.8 190.2 Q356 191.51 360.2 190.2" fill="none" stroke="#D9A898" stroke-width=".4" opacity=".45"/><ellipse cx="150" cy="210" rx="3.4" ry="0.95" fill="#2A1E20" class="pluto-ov-pit" opacity=".5"/><path d="M146.6 210.2 Q150 211.22 153.4 210.2" fill="none" stroke="#D9A898" stroke-width=".4" opacity=".45"/><ellipse cx="262" cy="211" rx="4" ry="1.12" fill="#2A1E20" class="pluto-ov-pit" opacity=".5"/><path d="M258 211.2 Q262 212.44 266 211.2" fill="none" stroke="#D9A898" stroke-width=".4" opacity=".45"/><circle cx="70" cy="186" r="0.6" fill="#B98A80" opacity=".55"/><circle cx="120" cy="198" r="0.5" fill="#B98A80" opacity=".55"/><circle cx="280" cy="200" r="0.7" fill="#B98A80" opacity=".55"/><circle cx="340" cy="184" r="0.5" fill="#B98A80" opacity=".55"/><circle cx="240" cy="208" r="0.45" fill="#B98A80" opacity=".55"/><circle cx="100" cy="182" r="0.4" fill="#B98A80" opacity=".55"/><circle cx="310" cy="178" r="0.45" fill="#B98A80" opacity=".55"/></g><g class="pluto-ov-pop" style="--d:16s"><path d="M50 178 l3.00 -7 h7.50 l4.50 7Z" fill="#E2D4D2" class="pluto-ov-blk"/><path d="M60.50 171 l4.50 7 h-4.50Z" fill="#A89396"/><path d="M53.30 171.5 h6.60" stroke="#FFFFFF" stroke-width=".5" opacity=".8"/><ellipse cx="57.50" cy="178.6" rx="9.30" ry="1.1" fill="#1C1214" opacity=".35"/><path d="M63 180 l1.80 -4.2 h4.50 l2.70 4.2Z" fill="#E2D4D2" class="pluto-ov-blk"/><path d="M69.30 175.8 l2.70 4.2 h-2.70Z" fill="#A89396"/><path d="M64.98 176.3 h3.96" stroke="#FFFFFF" stroke-width=".5" opacity=".8"/><ellipse cx="67.50" cy="180.6" rx="5.58" ry="1.1" fill="#1C1214" opacity=".35"/></g><g class="pluto-ov-pop" style="--d:17.2s"><path d="M322 175 l3.20 -7.5 h8.00 l4.80 7.5Z" fill="#E2D4D2" class="pluto-ov-blk"/><path d="M333.20 167.5 l4.80 7.5 h-4.80Z" fill="#A89396"/><path d="M325.52 168.0 h7.04" stroke="#FFFFFF" stroke-width=".5" opacity=".8"/><ellipse cx="330.00" cy="175.6" rx="9.92" ry="1.1" fill="#1C1214" opacity=".35"/><path d="M338 178 l2.00 -4.6 h5.00 l3.00 4.6Z" fill="#E2D4D2" class="pluto-ov-blk"/><path d="M345.00 173.4 l3.00 4.6 h-3.00Z" fill="#A89396"/><path d="M340.20 173.9 h4.40" stroke="#FFFFFF" stroke-width=".5" opacity=".8"/><ellipse cx="343.00" cy="178.6" rx="6.20" ry="1.1" fill="#1C1214" opacity=".35"/></g><g class="pluto-ov-in" style="--d:19s"><g transform="translate(200 170) scale(0.75 0.24)"><path d="M0 0 C0 -60 90 -60 90 0 C90 50 30 80 0 110 C-30 80 -90 50 -90 0 C-90 -60 0 -60 0 0Z" fill="#000" opacity=".25" transform="translate(4 14)"/><path d="M0 0 C0 -60 90 -60 90 0 C90 50 30 80 0 110 C-30 80 -90 50 -90 0 C-90 -60 0 -60 0 0Z" fill="url(#pluto-ov-ice)" class="pluto-ov-ice" stroke="#F7EFF0" stroke-opacity=".6" stroke-width="2"/><g clip-path="url(#pluto-ov-hclip)"><path d="M-70 0 l30 10" stroke="#B7C8DA" stroke-width="1.4" opacity=".5"/><path d="M-40 10 l20 24" stroke="#B7C8DA" stroke-width="1.4" opacity=".5"/><path d="M-20 34 l30 6" stroke="#B7C8DA" stroke-width="1.4" opacity=".5"/><path d="M10 40 l22 -18" stroke="#B7C8DA" stroke-width="1.4" opacity=".5"/><path d="M32 22 l30 -8" stroke="#B7C8DA" stroke-width="1.4" opacity=".5"/><path d="M-50 -20 l26 8" stroke="#B7C8DA" stroke-width="1.4" opacity=".5"/><path d="M-24 -12 l22 22" stroke="#B7C8DA" stroke-width="1.4" opacity=".5"/><path d="M20 -10 l14 32" stroke="#B7C8DA" stroke-width="1.4" opacity=".5"/><path d="M40 -26 l24 16" stroke="#B7C8DA" stroke-width="1.4" opacity=".5"/><path d="M-10 60 l20 10" stroke="#B7C8DA" stroke-width="1.4" opacity=".5"/><path d="M-62 24 l20 12" stroke="#B7C8DA" stroke-width="1.4" opacity=".5"/><path d="M54 12 l16 20" stroke="#B7C8DA" stroke-width="1.4" opacity=".5"/></g><path d="M-60 -24 Q-20 -40 30 -30" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/></g><clipPath id="pluto-ov-hclip"><path d="M0 0 C0 -60 90 -60 90 0 C90 50 30 80 0 110 C-30 80 -90 50 -90 0 C-90 -60 0 -60 0 0Z"/></clipPath><ellipse cx="180" cy="174" rx="44" ry="4.4" fill="url(#pluto-ov-sheen)"/></g><g class="pluto-ov-in" style="--d:24s"><ellipse cx="193.40" cy="182.50" rx="13.30" ry="2.37" fill="#4A3A48" opacity=".28"/><ellipse cx="211.74" cy="182.04" rx="2.8" ry=".8" fill="#4A3A48" opacity=".3"/></g><g class="pluto-ov-grow" style="--d:28s"><g transform="translate(178 142) scale(0.07) translate(-230 -330)" stroke="#14121C" stroke-opacity=".45" stroke-width="10"><rect x="702" y="330" width="20" height="575" rx="9" fill="#E9E3E6"/><path d="M716 340 v555" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="5"/><circle cx="712" cy="326" r="20" fill="#F7E7A8"/><circle cx="706" cy="320" r="6" fill="#FFFFFF" stroke="none" opacity=".8"/></g></g></svg><svg class="pluto-ov-p pluto-ov-gl" style="--x:149;--y:169;--w:6;--h:6;--d:36s;--t:9s;--k:0s" viewBox="149 169 6 6" aria-hidden="true"><path d="M152 169.8 Q152.33 171.67 154.2 172 Q152.33 172.33 152 174.2 Q151.67 172.33 149.8 172 Q151.67 171.67 152 169.8Z" fill="#FFFFFF"/></svg><svg class="pluto-ov-p pluto-ov-gl" style="--x:235;--y:165;--w:6;--h:6;--d:36s;--t:11s;--k:4.5s" viewBox="235 165 6 6" aria-hidden="true"><path d="M238 165.8 Q238.33 167.67 240.2 168 Q238.33 168.33 238 170.2 Q237.67 168.33 235.8 168 Q237.67 167.67 238 165.8Z" fill="#FFFFFF"/></svg><svg class="pluto-ov-p pluto-ov-gl" style="--x:211;--y:183;--w:6;--h:6;--d:36s;--t:13s;--k:8s" viewBox="211 183 6 6" aria-hidden="true"><path d="M214 183.8 Q214.33 185.67 216.2 186 Q214.33 186.33 214 188.2 Q213.67 186.33 211.8 186 Q213.67 185.67 214 183.8Z" fill="#FFFFFF"/></svg><svg class="pluto-ov-p pluto-ov-bob" style="--x:176;--y:140;--w:36;--h:46;--d:24s" viewBox="176 140 36 46" aria-hidden="true"><g transform="translate(178 142) scale(0.07) translate(-230 -330)"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#14121C" stroke-opacity=".38" stroke-width="16" stroke-linejoin="round"/><ellipse cx="469" cy="520" rx="25" ry="40" fill="#14121C"/><ellipse cx="556" cy="520" rx="25" ry="40" fill="#14121C"/><circle cx="478" cy="502" r="8" fill="#FFFFFF"/><circle cx="565" cy="502" r="8" fill="#FFFFFF"/><circle cx="420" cy="600" r="22" fill="#FF9AAE" opacity=".35"/><circle cx="600" cy="600" r="20" fill="#FF9AAE" opacity=".35"/></g></svg><svg class="pluto-ov-p pluto-ov-flag" style="--x:212.44;--y:142.70;--w:21;--h:16;--d:30.5s" viewBox="212.44 142.70 21 16" aria-hidden="true"><g transform="translate(178 142) scale(0.07) translate(-230 -330)"><g stroke="#14121C" stroke-opacity=".45" stroke-width="10" stroke-linejoin="round"><path d="M722 352 Q800 322 870 362 T1010 362 V550 Q940 520 870 552 T722 548Z" fill="#F4B6A6"/><path d="M722 470 Q800 440 870 478 T1010 476 V550 Q940 520 870 552 T722 548Z" fill="#D9877A" stroke="none" opacity=".55"/><path d="M740 380 Q800 360 860 388" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="10" stroke-linecap="round"/></g></g></svg><svg class="pluto-ov-p pluto-ov-probe" style="--x:76;--y:40;--w:30;--h:15;--d:33s" viewBox="-50 -25 100 50" aria-hidden="true"><g transform="translate(0 0) scale(1.0) rotate(-8)"><path d="M-70 4 Q-120 8 -170 0" fill="none" stroke="#F4B6A6" stroke-opacity=".18" stroke-width="2" stroke-dasharray="2 6"/><rect x="-30" y="-2" width="70" height="3" fill="#8D8790"/><path d="M-8 -16 L-30 -26 L-30 22 L-8 12Z" fill="#B6B0B8"/><rect x="-8" y="-12" width="28" height="22" rx="2" fill="#D9A84E"/><path d="M-8 -12 h28 v6 h-28Z" fill="#F3D48A" opacity=".8"/><path d="M2 -12 v22 M12 -12 v22" stroke="#A87A2A" stroke-width=".8"/><path d="M-6 -18 Q-40 0 -6 18" fill="#E9E3E6" stroke="#7C7480" stroke-width="1.2"/><path d="M-10 -12 Q-30 0 -10 12" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1.4"/><path d="M-20 0 h-14" stroke="#7C7480" stroke-width="1.4"/><circle cx="-35" cy="0" r="2" fill="#7C7480"/><rect x="20" y="-4" width="10" height="8" rx="2" fill="#3A3438"/><circle cx="34" cy="18" r="5" fill="#5E5660"/><path d="M28 12 L20 6" stroke="#8D8790" stroke-width="1.6"/><circle class="pluto-ov-blinker" cx="41" cy="-1" r="12" fill="url(#pluto-ov-blink)"/><circle cx="41" cy="-1" r="2.6" fill="#FF7A6A"/></g></svg>
+<script>
+(function(){
+  var svgs = function(){ return Array.prototype.slice.call(document.querySelectorAll('svg')); };
+  var reduced = false;
+  function smil(){ svgs().forEach(function(s){ if (!s.pauseAnimations) return;
+    if (document.hidden || reduced) s.pauseAnimations(); else s.unpauseAnimations(); }); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); smil(); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced); smil();
+  });
+  // once the build-up has finished, drop its one-shot animations: held fades still made the big pictures redraw
+  var arts = [document.getElementById('pluto-ov-sky'), document.getElementById('pluto-ov-art')], left = 0;
+  arts.forEach(function(art){
+    left += art.querySelectorAll(':scope > g[class]').length;
+    art.addEventListener('animationend', function(e){
+      if (e.target.parentNode === art && --left <= 0) document.body.classList.add('done'); });
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

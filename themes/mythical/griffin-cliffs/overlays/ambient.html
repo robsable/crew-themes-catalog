@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- griffin-cliffs always-on ambient overlay (layer: behind).
+Scene: A dusk sea-cliff edge: a faint cliff wall with a small ledge rests at the bottom right above a soft band of clouds, two loose gold feathers lie near it (one sways very slowly), and a few faint stars sit in the upper right; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives at the edges.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (sunlit lilac cliff, white-gold cloud band, no stars); reducedMotion -> body.reduced (one still frame).
+     Performance: the cliff, clouds and the resting feather are one still <svg>; the swaying feather and the drifting cloud puff are their own small <svg>s, moved with transform only.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>griffin-cliffs ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--rock:#5A5078;--rock-o:.22;--edge:#F5C04A;--cl:#5A5782;--cl-o:.26;--star:#FFFFFF;--fea-o:.34}
+body.light{--rock:#9A90B4;--rock-o:.2;--edge:#C8902E;--cl:#FFFFFF;--cl-o:.75;--star:transparent;--fea-o:.42}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+#griffin-cliffs-ov-amb-base{right:0;bottom:0;width:clamp(300px,30vw,520px);height:auto}
+#griffin-cliffs-ov-amb-base .rock{fill:var(--rock);opacity:var(--rock-o)}
+#griffin-cliffs-ov-amb-base .edge{stroke:var(--edge);opacity:.22}
+#griffin-cliffs-ov-amb-base .cl{fill:var(--cl);opacity:var(--cl-o)}
+.griffin-cliffs-ov-amb-cl{fill:var(--cl);opacity:var(--cl-o);will-change:transform;animation:griffin-cliffs-ov-amb-drift 90s ease-in-out infinite alternate}
+@keyframes griffin-cliffs-ov-amb-drift{from{transform:translateX(0)}to{transform:translateX(-50px)}}
+.griffin-cliffs-ov-amb-fea{opacity:var(--fea-o);transform-origin:50% 0;will-change:transform;animation:griffin-cliffs-ov-amb-sway 16s ease-in-out infinite}
+@keyframes griffin-cliffs-ov-amb-sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(7deg)}}
+.griffin-cliffs-ov-amb-st{fill:var(--star)}
+
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gc-fea1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A8"/><stop offset="0.5" stop-color="#F5C04A"/><stop offset="1" stop-color="#5A6A9A"/></linearGradient></defs></svg>
+<svg id="griffin-cliffs-ov-amb-base" viewBox="0 0 520 220" aria-hidden="true">
+<path class="rock" d="M300 220 L306 176 L298 150 L312 132 L330 126 H440 L446 92 L434 60 L452 26 L478 8 L520 0 V220Z"/>
+<path class="edge" d="M312 132 L298 150 L306 176 L300 220 M440 126 L446 92 L434 60 L452 26 L478 8" fill="none" stroke-width="1.6"/>
+<path class="edge" d="M318 128 Q336 122 360 123 H436" fill="none" stroke-width="1.4"/>
+<g class="cl"><circle cx="40" cy="206" r="22"/><circle cx="80" cy="196" r="30"/><circle cx="126" cy="202" r="24"/><circle cx="170" cy="194" r="32"/><circle cx="220" cy="204" r="24"/><circle cx="270" cy="196" r="30"/><circle cx="320" cy="204" r="24"/><circle cx="370" cy="196" r="30"/><circle cx="420" cy="204" r="26"/><circle cx="470" cy="198" r="30"/><rect x="30" y="204" width="490" height="16" rx="6"/></g>
+<g style="opacity:var(--fea-o)"><g transform="translate(392 116) rotate(74) scale(0.55)" opacity="1"><path d="M0 -26 Q11 -12 8 8 Q4 20 0 26 Q-4 20 -8 8 Q-11 -12 0 -26Z" fill="url(#gc-fea1)"/><path d="M0 -24 V30" stroke="#FFF4D8" stroke-width="1.4" stroke-linecap="round"/><path d="M0 -12 l-7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M0 -12 l7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M0 -4 l-7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M0 -4 l7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M0 4 l-7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M0 4 l7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M0 12 l-7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M0 12 l7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M-6 12 l-3 4 M6 14 l3 3" stroke="#7484B4" stroke-width="1.4" stroke-linecap="round"/></g></g>
+</svg>
+<svg class="griffin-cliffs-ov-amb-fea" style="right:clamp(150px,14vw,230px);bottom:clamp(150px,20vh,210px);width:clamp(16px,1.4vw,24px)" viewBox="-14 -28 28 60" aria-hidden="true"><g transform="translate(0 0) rotate(0) scale(1)" opacity="1"><path d="M0 -26 Q11 -12 8 8 Q4 20 0 26 Q-4 20 -8 8 Q-11 -12 0 -26Z" fill="url(#gc-fea1)"/><path d="M0 -24 V30" stroke="#FFF4D8" stroke-width="1.4" stroke-linecap="round"/><path d="M0 -12 l-7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M0 -12 l7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M0 -4 l-7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M0 -4 l7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M0 4 l-7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M0 4 l7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M0 12 l-7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M0 12 l7 -4" stroke="#FFF4D8" stroke-width=".8" opacity=".6"/><path d="M-6 12 l-3 4 M6 14 l3 3" stroke="#7484B4" stroke-width="1.4" stroke-linecap="round"/></g></svg>
+<svg class="griffin-cliffs-ov-amb-cl" style="right:clamp(40px,5vw,90px);top:clamp(70px,11vh,120px);width:clamp(90px,8vw,140px)" viewBox="0 0 120 50" aria-hidden="true"><ellipse cx="60" cy="38" rx="54" ry="10"/><circle cx="36" cy="30" r="14"/><circle cx="64" cy="22" r="18"/><circle cx="90" cy="30" r="12"/></svg>
+<svg style="right:clamp(180px,20vw,330px);top:clamp(60px,8vh,90px);width:8px" viewBox="0 0 8 8" aria-hidden="true"><circle class="griffin-cliffs-ov-amb-st" cx="4" cy="4" r="1.6" opacity=".35"/></svg>
+<svg style="right:clamp(110px,12vw,200px);top:clamp(120px,17vh,170px);width:8px" viewBox="0 0 8 8" aria-hidden="true"><circle class="griffin-cliffs-ov-amb-st" cx="4" cy="4" r="1.3" opacity=".28"/></svg>
+<svg style="right:clamp(280px,32vw,520px);top:clamp(40px,5vh,60px);width:8px" viewBox="0 0 8 8" aria-hidden="true"><circle class="griffin-cliffs-ov-amb-st" cx="4" cy="4" r="1.2" opacity=".25"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

@@ -1,0 +1,213 @@
+<!doctype html>
+<!-- forge idle-scene overlay.
+     Scene: smithy. The furnace (bottom right) lights up over ~12 s: the mouth glow rises, flames grow and then flicker, its warm glow pulses.
+       The apron ghost (bottom left) floats in behind the anvil; the bar on the anvil heats from dull steel to glowing over ~14 s,
+       then sparks burst off it in a gentle rhythm (every ~2.6 s). The ghost bobs and blinks. Rising embers are NOT drawn here
+       (the pack's continuous sparks overlay already does that).
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (lighter veil, light-mode tints); reducedMotion -> body.forge-ov-reduced (one finished still frame).
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>forge idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+.forge-ov-veil{position:fixed;inset:0;background:rgba(0,0,0,.28);animation:forge-ov-fade 3s ease-out both}
+body.light .forge-ov-veil{background:rgba(0,0,0,.07)}
+svg{position:fixed;display:block;overflow:hidden}
+body.forge-ov-paused *{animation-play-state:paused!important}
+body.forge-ov-reduced *{animation:none!important}
+
+:root{--forge-ov-h:clamp(220px,36vh,380px)}
+.forge-ov-corner{bottom:0;height:var(--forge-ov-h)}
+#forge-ov-left{left:0;aspect-ratio:150/112}
+#forge-ov-right{right:0;aspect-ratio:122/116}
+
+/* shared */
+@keyframes forge-ov-fade{from{opacity:0}to{opacity:1}}
+.forge-ov-in{animation:forge-ov-fade var(--dur,3s) ease-out var(--del,0s) both}
+.forge-ov-bob{animation:forge-ov-bob 4.2s ease-in-out infinite}
+@keyframes forge-ov-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.forge-ov-rise{animation:forge-ov-rise 3.5s cubic-bezier(.2,.7,.3,1) 1.5s both}
+@keyframes forge-ov-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.forge-ov-eyes{transform-box:fill-box;transform-origin:center;animation:forge-ov-blink 5.5s ease-in-out 3s infinite}
+@keyframes forge-ov-blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.12)}}
+
+/* glows */
+.forge-ov-pulse{animation:forge-ov-pulse var(--pd,3s) ease-in-out var(--pdl,0s) infinite}
+@keyframes forge-ov-pulse{0%,100%{opacity:.8}50%{opacity:1}}
+body.light .forge-ov-glow{opacity:.55}
+
+/* hot bar heats up */
+.forge-ov-heat{animation:forge-ov-fade 12s ease-in 3s both}
+.forge-ov-barglow{animation:forge-ov-pulse 2.6s ease-in-out infinite}
+
+/* sparks burst off the bar */
+.forge-ov-sp{animation:forge-ov-spark 2.6s ease-out var(--sd) infinite both}
+@keyframes forge-ov-spark{0%{opacity:0;transform:translate(0,0)}6%{opacity:1;transform:translate(calc(var(--dx)*.15),calc(var(--dy)*.15))}55%{opacity:0;transform:translate(var(--dx),var(--dy))}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+body.light .forge-ov-c1{stroke:#E8A040}body.light .forge-ov-c2{stroke:#D9731F}body.light .forge-ov-c3{stroke:#B8460B}
+
+/* furnace */
+.forge-ov-light{animation:forge-ov-fade 10s ease-in 1s both}
+.forge-ov-grow{transform-box:fill-box;transform-origin:50% 100%;animation:forge-ov-grow 8s ease-out 4s both}
+@keyframes forge-ov-grow{from{transform:scale(.2,0)}to{transform:scale(1)}}
+.forge-ov-flick{transform-box:fill-box;transform-origin:50% 100%;animation:forge-ov-flick 1.6s ease-in-out infinite}
+@keyframes forge-ov-flick{0%,100%{transform:scale(1,1);opacity:.9}30%{transform:scale(1.03,.9);opacity:.7}65%{transform:scale(.97,1.06);opacity:.85}}
+.forge-ov-flick2{transform-box:fill-box;transform-origin:50% 100%;animation:forge-ov-flick 2.3s ease-in-out -.8s infinite}
+.forge-ov-mouth{animation:forge-ov-mouth 2.2s ease-in-out infinite}
+@keyframes forge-ov-mouth{0%,100%{opacity:1}50%{opacity:.85}}
+body.light .forge-ov-brick{fill:url(#forge-ov-brick-l)}
+body.light .forge-ov-mortar{stroke:#F8F4F0;opacity:.45}
+.forge-ov-flick3{animation:forge-ov-pulse 1.9s ease-in-out var(--pdl,0s) infinite}
+</style></head>
+<body>
+<div class="forge-ov-veil" id="forge-ov-veil"></div>
+
+<svg id="forge-ov-left" class="forge-ov-corner" viewBox="0 100 150 112" aria-hidden="true"><defs>
+<radialGradient id="forge-ov-glow-l" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF7A2F" stop-opacity=".45"/><stop offset="1" stop-color="#FF7A2F" stop-opacity="0"/></radialGradient>
+<linearGradient id="forge-ov-apron" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#7A4424"/><stop offset="1" stop-color="#3E2516"/></linearGradient>
+<linearGradient id="forge-ov-steel" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#7A6D62"/><stop offset=".35" stop-color="#4A413A"/><stop offset="1" stop-color="#272220"/></linearGradient>
+<linearGradient id="forge-ov-hot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3A3"/><stop offset=".45" stop-color="#FFC24D"/><stop offset="1" stop-color="#FF7A2F"/></linearGradient>
+<linearGradient id="forge-ov-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F2DCC8"/></linearGradient>
+<clipPath id="forge-ov-bc" clipPathUnits="userSpaceOnUse"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z"/></clipPath>
+</defs>
+<g class="forge-ov-glow"><g class="forge-ov-heat"><ellipse cx="74" cy="170" rx="58" ry="28" fill="url(#forge-ov-glow-l)" class="forge-ov-pulse" style="--pd:2.6s"/></g></g>
+<!-- ghost (apron exactly as hero-ghost.svg) -->
+<g class="forge-ov-rise"><g class="forge-ov-bob"><g transform="translate(32.78 107.66) scale(0.07)">
+<path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#forge-ov-body)" stroke="#141210" stroke-opacity=".22" stroke-width="12"/>
+<g class="forge-ov-eyes"><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12ZM555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#141210"/></g>
+<g clip-path="url(#forge-ov-bc)"><path d="M335 608 Q335 582 362 582 H568 Q595 582 595 608 V900 H335Z" fill="url(#forge-ov-apron)"/><rect x="400" y="630" width="130" height="80" rx="14" fill="none" stroke="#FFC24D" stroke-width="7" stroke-dasharray="16 12" opacity=".8"/><path d="M358 596 H572" stroke="#FFC24D" stroke-width="7" stroke-dasharray="16 12" opacity=".8"/></g>
+</g></g></g>
+<ellipse cx="74" cy="208" rx="42" ry="3" fill="#000000" opacity=".45" class="forge-ov-in" style="--dur:2s"/>
+<!-- anvil + bar -->
+<g class="forge-ov-in" style="--dur:2s"><g transform="translate(22 128) scale(1.05)">
+<path d="M10 50 C17 47 22 46 28 46 H80 V55 C72 56 65 58 62 64 L67 72 H32 L37 64 C34 58 30 56.5 25 56 C18 55 13 53 10 50Z" fill="url(#forge-ov-steel)"/>
+<path d="M14 48.6 C19 47 23 46.4 28 46.4 H79" fill="none" stroke="#A39587" stroke-width="2" stroke-linecap="round"/>
+<rect x="32" y="71" width="36" height="7" rx="2" fill="url(#forge-ov-steel)"/>
+<rect x="32" y="39.5" width="30" height="7" rx="3.5" fill="#5A3A2A"/>
+<g class="forge-ov-heat"><rect x="31" y="39" width="32" height="8" rx="4" fill="#FF7A2F" opacity=".45" class="forge-ov-barglow"/><rect x="32" y="39.5" width="30" height="7" rx="3.5" fill="url(#forge-ov-hot)"/><rect x="35" y="40.6" width="16" height="1.8" rx=".9" fill="#FFFFFF" opacity=".7"/></g>
+</g></g>
+<!-- spark bursts off the hot bar -->
+<g class="forge-ov-sparks forge-ov-in" style="--del:14s;--dur:1s"><g stroke-linecap="round" fill="none" stroke-width="1.8">
+<path d="M89.5 147.6 l1.7 -8.1" stroke="#FFE3A3" class="forge-ov-sp forge-ov-c1" style="--sd:14.0s;--dx:2px;--dy:-9px"/>
+<path d="M106.1 153.8 l6.9 -3.7" stroke="#FFE3A3" class="forge-ov-sp forge-ov-c1" style="--sd:14.3s;--dx:9px;--dy:-5px"/>
+<path d="M90.8 157.3 l4.4 -7.7" stroke="#FFE3A3" class="forge-ov-sp forge-ov-c1" style="--sd:14.1s;--dx:5px;--dy:-9px"/>
+<path d="M115.7 140.1 l4.7 -3.7" stroke="#FFC24D" class="forge-ov-sp forge-ov-c2" style="--sd:14.9s;--dx:8px;--dy:-6px"/>
+<path d="M98.9 150.8 l6.6 -8.2" stroke="#FF7A2F" class="forge-ov-sp forge-ov-c3" style="--sd:14.2s;--dx:7px;--dy:-9px"/>
+<path d="M100.6 131.2 l4.9 -9.4" stroke="#FFC24D" class="forge-ov-sp forge-ov-c2" style="--sd:15.0s;--dx:5px;--dy:-10px"/>
+<path d="M111.2 138.7 l6.8 -6.9" stroke="#FF7A2F" class="forge-ov-sp forge-ov-c3" style="--sd:14.7s;--dx:8px;--dy:-8px"/>
+<path d="M94.8 150.1 l2.7 -5.8" stroke="#FFC24D" class="forge-ov-sp forge-ov-c2" style="--sd:14.4s;--dx:4px;--dy:-9px"/>
+<path d="M114.6 138.5 l4.2 -4.3" stroke="#FFE3A3" class="forge-ov-sp forge-ov-c1" style="--sd:14.8s;--dx:8px;--dy:-8px"/>
+<path d="M88.4 139.5 l1.7 -9.8" stroke="#FFC24D" class="forge-ov-sp forge-ov-c2" style="--sd:14.6s;--dx:2px;--dy:-10px"/>
+<path d="M90.7 160.2 l3.6 -6.1" stroke="#FFC24D" class="forge-ov-sp forge-ov-c2" style="--sd:14.0s;--dx:5px;--dy:-8px"/>
+<path d="M106.8 151.4 l4.5 -2.7" stroke="#FFE3A3" class="forge-ov-sp forge-ov-c1" style="--sd:14.2s;--dx:9px;--dy:-5px"/>
+</g>
+<g fill="#FFC24D"><circle cx="100" cy="132" r="1.4" class="forge-ov-flick3"/><circle cx="60" cy="128" r="1.1" fill="#FF7A2F" class="forge-ov-flick3" style="--pdl:-.7s"/><circle cx="112" cy="110" r="1" class="forge-ov-flick3" style="--pdl:-1.3s"/></g></g>
+</svg>
+
+<svg id="forge-ov-right" class="forge-ov-corner" viewBox="262 92 122 116" aria-hidden="true"><defs>
+<radialGradient id="forge-ov-glow-r" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF7A2F" stop-opacity=".45"/><stop offset="1" stop-color="#FF7A2F" stop-opacity="0"/></radialGradient>
+<radialGradient id="forge-ov-mouthg" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#FFE3A3"/><stop offset=".4" stop-color="#FFC24D"/><stop offset=".8" stop-color="#FF7A2F"/><stop offset="1" stop-color="#8A2E0E"/></radialGradient>
+<linearGradient id="forge-ov-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3A30"/><stop offset="1" stop-color="#2A221C"/></linearGradient>
+<linearGradient id="forge-ov-brick-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9C8576"/><stop offset="1" stop-color="#6E5A4C"/></linearGradient>
+</defs>
+<g class="forge-ov-glow"><g class="forge-ov-light"><circle cx="334" cy="172" r="72" fill="url(#forge-ov-glow-r)" class="forge-ov-pulse" style="--pd:3s"/></g></g>
+<g class="forge-ov-in" style="--dur:3s">
+<path d="M280 216 V150 Q280 118 312 112 H384 V216Z" fill="url(#forge-ov-brick)" class="forge-ov-brick"/>
+<path d="M284 140 H384 M282 164 H384 M282 188 H384 M300 116 V140 M340 112 V140 M320 140 V164 M360 140 V164 M300 164 V188 M340 164 V188 M320 188 V216 M360 188 V216" stroke="#141210" stroke-width="1.6" opacity=".7" class="forge-ov-mortar"/>
+<path d="M312 112 H384" stroke="#A39587" stroke-width="1.6" opacity=".35"/>
+<path d="M304 202 V170 Q304 146 334 146 Q364 146 364 170 V202Z" fill="#1A0A00" stroke="#141210" stroke-width="3"/>
+</g>
+<g class="forge-ov-light"><path d="M308 202 V172 Q308 150 334 150 Q360 150 360 172 V202Z" fill="url(#forge-ov-mouthg)" class="forge-ov-mouth"/></g>
+<g class="forge-ov-grow"><g class="forge-ov-flick"><path d="M316 202 Q318 186 324 180 Q322 192 328 196 Q330 182 336 172 Q340 188 344 194 Q348 184 352 182 Q354 194 352 202Z" fill="#FFE3A3" opacity=".9"/></g></g>
+<g class="forge-ov-grow" style="animation-delay:6s"><g class="forge-ov-flick2"><path d="M322 202 Q325 192 329 189 Q329 196 333 198 Q336 188 340 184 Q342 194 345 196 Q347 192 348 202Z" fill="#FFFFFF" opacity=".55"/></g></g>
+<g class="forge-ov-in" style="--dur:3s"><rect x="298" y="200" width="72" height="6" rx="2" fill="#332C27"/></g>
+</svg>
+
+<script>
+(function(){
+  var reduced = false;
+  function smil(){ Array.prototype.forEach.call(document.querySelectorAll('svg'), function(s){ if (!s.pauseAnimations) return;
+    if (document.hidden || reduced) s.pauseAnimations(); else s.unpauseAnimations(); }); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('forge-ov-paused', document.hidden); smil(); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('forge-ov-reduced', reduced); smil();
+  });
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

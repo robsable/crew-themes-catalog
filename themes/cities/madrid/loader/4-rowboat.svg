@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<g><path d="M-6 19.4 q2.5 -1.6 5 0 t5 0 t5 0 t5 0 t5 0 t5 0 t5 0" fill="none" stroke="#8FC6F2" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0 0;5 0" dur="1s" repeatCount="indefinite"/></g>
+<g><animateTransform attributeName="transform" type="rotate" values="-4 12 15;4 12 15;-4 12 15" dur="1.6s" repeatCount="indefinite"/>
+<g><path d="M7.6 11.6 L2 17.6" stroke="#2A1400" stroke-width="2.2" stroke-linecap="round"/><path d="M7.6 11.6 L2 17.6" stroke="#E8A04A" stroke-width=".9" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" values="0 7.6 11.6;14 7.6 11.6;0 7.6 11.6" dur="1.6s" repeatCount="indefinite"/></g>
+<path d="M2.6 12.4 H21.4 Q19.8 18 12 18 Q4.2 18 2.6 12.4Z" fill="#F28B6A" stroke="#2A1400" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M3.4 12.6 H20.6" stroke="#F5EDE0" stroke-width="1.1"/><path d="M9 13 V16.6 M15 13 V16.6" stroke="#A4471F" stroke-width=".8"/>
+<g><path d="M16.4 11.6 L22 17.6" stroke="#2A1400" stroke-width="2.2" stroke-linecap="round"/><path d="M16.4 11.6 L22 17.6" stroke="#E8A04A" stroke-width=".9" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" values="0 16.4 11.6;-14 16.4 11.6;0 16.4 11.6" dur="1.6s" repeatCount="indefinite"/></g></g>
+</svg>

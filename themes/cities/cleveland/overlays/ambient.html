@@ -1,0 +1,144 @@
+<!doctype html>
+<!-- cleveland always-on ambient overlay (layer: behind).
+Scene: A little striped lighthouse at the end of a pier blinks a soft beam across the lake in the bottom-left corner, the guitar ghost bobs beside a record player slowly spinning a vinyl in the bottom-right while a music note drifts up now and then, and a faint rust-orange dusk glow with a few twinkling stars sits in the upper-right corner.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives in the bottom corners and the upper-right corner, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (clear lake-morning tones, softer glow); reducedMotion -> body.reduced (one still frame, no motion).
+     CSS animation only (beam blink, lantern glow, record spin, star twinkle, ghost bob, notes).
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>cleveland ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+svg{position:fixed;display:block;overflow:visible}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+.cleveland-am-tw{animation:cleveland-am-tw var(--t,7s) ease-in-out var(--d,0s) infinite}
+@keyframes cleveland-am-tw{0%,100%{opacity:1}50%{opacity:.25}}
+.cleveland-am-bob{animation:cleveland-am-bob 7s ease-in-out infinite}
+@keyframes cleveland-am-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2%)}}
+.cleveland-am-spin{transform-box:fill-box;transform-origin:50% 50%;animation:cleveland-am-spin var(--t,12s) linear infinite}
+@keyframes cleveland-am-spin{to{transform:rotate(360deg)}}
+.cleveland-am-note{animation:cleveland-am-note var(--t,9s) ease-out var(--d,0s) infinite}
+@keyframes cleveland-am-note{0%,55%{opacity:0;transform:translate(0,0)}65%{opacity:.9}88%{opacity:.9}100%{opacity:0;transform:translate(3px,-22px)}}
+body{--glow:217,122,74;--glow-a:.08;--art:.74;--water:#4A6A66;--pier:#5A4232}
+body.light{--glow:217,122,74;--glow-a:.12;--art:.82;--water:#7FAAA6;--pier:#8A6A52}
+.cleveland-am-warm{position:fixed;left:0;right:0;bottom:0;height:28vh;background:linear-gradient(to top,rgba(var(--glow),var(--glow-a)),rgba(var(--glow),0))}
+.cleveland-am-corner{position:fixed;right:0;top:42px;width:40vw;height:36vh;background:radial-gradient(ellipse 70% 60% at 100% 0%,rgba(var(--glow),calc(var(--glow-a)*1.1)),rgba(var(--glow),0));-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40px);mask-image:linear-gradient(to bottom,transparent,#000 40px)}
+#cleveland-am-stars{right:2vw;top:54px;width:clamp(170px,18vw,260px);aspect-ratio:170/40;opacity:var(--art)}
+#cleveland-am-light{left:clamp(8px,1.6vw,28px);bottom:clamp(6px,1.2vh,12px);height:clamp(96px,15vh,160px);aspect-ratio:90/72;opacity:var(--art)}
+#cleveland-am-nook{right:clamp(8px,1.6vw,28px);bottom:clamp(6px,1.2vh,12px);height:clamp(64px,10vh,110px);aspect-ratio:130/74;opacity:var(--art)}
+.cleveland-am-glow{animation:cleveland-am-tw 5s ease-in-out infinite}
+.cleveland-am-beamb{opacity:.4;animation:cleveland-am-beam 8s ease-in-out infinite}
+@keyframes cleveland-am-beam{0%,40%,100%{opacity:0}20%{opacity:.55}}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#cleveland-am-light{translate:120px 0}
+</style></head>
+<body>
+<div class="cleveland-am-warm"></div>
+<div class="cleveland-am-corner"></div>
+<svg width="0" height="0" style="position:fixed" aria-hidden="true"><defs><linearGradient id="cleveland-am-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F6E2D6"/></linearGradient><linearGradient id="cleveland-am-rim" x1="0" y1="0" x2="1" y2="0"><stop offset=".6" stop-color="#D97A4A" stop-opacity="0"/><stop offset="1" stop-color="#D97A4A" stop-opacity=".45"/></linearGradient><linearGradient id="cleveland-am-gtr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F09A68"/><stop offset="1" stop-color="#B8582A"/></linearGradient>
+ <radialGradient id="cleveland-am-lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F2C46D" stop-opacity=".7"/><stop offset="1" stop-color="#F2C46D" stop-opacity="0"/></radialGradient>
+ <linearGradient id="cleveland-am-beam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#F2C46D" stop-opacity=".55"/><stop offset="1" stop-color="#F2C46D" stop-opacity="0"/></linearGradient>
+ <symbol id="cleveland-am-star" viewBox="-3 -3 6 6"><path d="M0 -2.2 Q.4 -.4 2.2 0 Q.4 .4 0 2.2 Q-.4 .4 -2.2 0 Q-.4 -.4 0 -2.2Z" fill="currentColor"/></symbol></defs></svg>
+<svg id="cleveland-am-stars" viewBox="0 0 170 40" aria-hidden="true"><use href="#cleveland-am-star" class="cleveland-am-tw" style="--t:8s;--d:0s" x="20" y="6" width="6" height="6" color="#F2C46D"/><use href="#cleveland-am-star" class="cleveland-am-tw" style="--t:10s;--d:-3s" x="64" y="22" width="6" height="6" color="#FBEEDC"/><use href="#cleveland-am-star" class="cleveland-am-tw" style="--t:9s;--d:-6s" x="110" y="8" width="6" height="6" color="#C9A7E0"/><use href="#cleveland-am-star" class="cleveland-am-tw" style="--t:11s;--d:-2s" x="150" y="30" width="6" height="6" color="#8FD0C8"/></svg>
+<svg id="cleveland-am-light" viewBox="0 8 90 72" aria-hidden="true">
+ <path d="M0 66 H90" stroke="var(--water)" stroke-width="1.2" opacity=".6"/><path class="cleveland-am-tw" style="--t:6s" d="M10 72 H40 M58 76 H86" stroke="#D97A4A" stroke-opacity=".4" stroke-width="1" stroke-linecap="round"/>
+ <path d="M6 62 H64" stroke="var(--pier)" stroke-width="2.4"/><path d="M10 62 V70 M22 62 V70 M34 62 V70 M46 62 V70 M58 62 V70" stroke="var(--pier)" stroke-width="1.2"/>
+ <path class="cleveland-am-beamb" d="M14 24 L110 14 L110 36Z" fill="url(#cleveland-am-beam)"/>
+ <circle class="cleveland-am-glow" cx="14" cy="24" r="11" fill="url(#cleveland-am-lamp)"/>
+ <g stroke="#1A0E06" stroke-width=".7"><path d="M7 61 L9.5 30 H18.5 L21 61Z" fill="#F2E6D8"/><path d="M8 50 H20 L20.4 55 H7.6Z M8.9 38 H19.1 L19.4 43 H8.6Z" fill="#D97A4A" stroke="none"/><rect x="8.5" y="20" width="11" height="8" fill="#3A2A1E"/><rect x="10.5" y="21.5" width="7" height="5" fill="#F2C46D" stroke="none"/><path d="M7.6 20 L14 14.6 L20.4 20Z" fill="#D97A4A"/></g>
+</svg>
+<svg id="cleveland-am-nook" viewBox="0 0 130 74" aria-hidden="true">
+ <ellipse cx="38" cy="72" rx="20" ry="2" fill="#000" opacity=".3"/>
+ <g class="cleveland-am-bob"><svg x="0" y="2" width="82" height="70" viewBox="220 280 730 620" overflow="visible"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#cleveland-am-body)" stroke="#1A0E06" stroke-opacity=".22" stroke-width="9"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#cleveland-am-rim)"/><ellipse cx="470" cy="521" rx="25" ry="40" fill="#1A0E06"/><ellipse cx="557" cy="521" rx="25" ry="40" fill="#1A0E06"/><circle cx="478" cy="506" r="8" fill="#FFFFFF"/><circle cx="565" cy="506" r="8" fill="#FFFFFF"/><ellipse cx="420" cy="580" rx="22" ry="12" fill="#D97A4A" opacity=".35"/><ellipse cx="606" cy="578" rx="20" ry="11" fill="#D97A4A" opacity=".35"/><path d="M300 520 Q380 640 430 690" fill="none" stroke="#8FD0C8" stroke-width="18" stroke-linecap="round"/><g transform="rotate(-38 560 720)" stroke="#1A0E06" stroke-opacity=".45" stroke-width="9" stroke-linejoin="round"><rect x="600" y="690" width="330" height="40" rx="8" fill="#6B3E22"/><path d="M650 690 V730" stroke="#F2C46D" stroke-opacity=".8" stroke-width="5"/><path d="M700 690 V730" stroke="#F2C46D" stroke-opacity=".8" stroke-width="5"/><path d="M745 690 V730" stroke="#F2C46D" stroke-opacity=".8" stroke-width="5"/><path d="M785 690 V730" stroke="#F2C46D" stroke-opacity=".8" stroke-width="5"/><path d="M822 690 V730" stroke="#F2C46D" stroke-opacity=".8" stroke-width="5"/><path d="M856 690 V730" stroke="#F2C46D" stroke-opacity=".8" stroke-width="5"/><path d="M888 690 V730" stroke="#F2C46D" stroke-opacity=".8" stroke-width="5"/><path d="M920 682 L1010 670 Q1030 690 1010 712 L920 738Z" fill="#D97A4A"/><circle cx="960" cy="682" r="7" fill="#F2C46D" stroke="none"/><circle cx="985" cy="680" r="7" fill="#F2C46D" stroke="none"/><circle cx="960" cy="726" r="7" fill="#F2C46D" stroke="none"/><circle cx="985" cy="722" r="7" fill="#F2C46D" stroke="none"/><path d="M420 640 Q470 600 540 640 Q590 610 640 650 Q680 690 640 760 Q600 830 520 810 Q470 850 410 810 Q360 760 380 700 Q390 660 420 640Z" fill="url(#cleveland-am-gtr)"/><path d="M470 690 Q520 660 580 700 Q560 760 500 770 Q450 740 470 690Z" fill="#F5E6D6" stroke-opacity=".25"/><rect x="520" y="700" width="20" height="60" rx="4" fill="#1A0E06" stroke="none" opacity=".75"/><rect x="560" y="700" width="20" height="60" rx="4" fill="#1A0E06" stroke="none" opacity=".75"/><rect x="440" y="716" width="40" height="28" rx="4" fill="#1A0E06" stroke="none" opacity=".8"/><path d="M455 730 H1000" stroke="#FBEEDC" stroke-opacity=".7" stroke-width="3"/><path d="M455 720 H1000 M455 740 H1000" stroke="#FBEEDC" stroke-opacity=".45" stroke-width="2.5"/></g><path d="M560 650 Q610 630 640 672 Q630 720 580 712 Q545 690 560 650Z" fill="url(#cleveland-am-body)" stroke="#1A0E06" stroke-opacity=".22" stroke-width="9"/><path d="M410 760 Q460 740 480 790 Q460 830 412 812 Q392 786 410 760Z" fill="url(#cleveland-am-body)" stroke="#1A0E06" stroke-opacity=".22" stroke-width="9"/></svg></g>
+ <g transform="translate(100 64)"><rect x="-18" y="-4" width="36" height="10" rx="2" fill="#6B3E22" stroke="#1A0E06" stroke-width=".7"/><ellipse cx="-2" cy="-4" rx="13" ry="3.4" fill="#120E0B"/><g fill="none" stroke="#3A2E26" stroke-width=".5"><ellipse cx="-2" cy="-4" rx="10" ry="2.6"/><ellipse cx="-2" cy="-4" rx="7" ry="1.8"/></g><g class="cleveland-am-spin" style="--t:4s"><ellipse cx="-2" cy="-4" rx="3.4" ry="1.1" fill="#D97A4A"/><ellipse cx="-.6" cy="-4.3" rx="1.4" ry=".45" fill="#F2C46D"/></g><path d="M14 -6 L6 -3" stroke="#C8B8A8" stroke-width="1"/><circle cx="14" cy="-6" r="1.2" fill="#C8B8A8"/></g>
+ <g class="cleveland-am-note" style="--t:10s;--d:0s"><g transform="translate(82 30) scale(0.8)"><ellipse rx="3.2" ry="2.4" transform="rotate(-20)" fill="#F2C46D" stroke="#1A0E06" stroke-width=".8"/><path d="M2.6 -1 V-11 Q5.5 -9 6.4 -6" fill="none" stroke="#F2C46D" stroke-width="1.4" stroke-linecap="round"/></g></g><g class="cleveland-am-note" style="--t:12s;--d:-6s"><g transform="translate(96 32) scale(0.7)"><ellipse rx="3.2" ry="2.4" transform="rotate(-20)" fill="#8FD0C8" stroke="#1A0E06" stroke-width=".8"/><path d="M2.6 -1 V-11 Q5.5 -9 6.4 -6" fill="none" stroke="#8FD0C8" stroke-width="1.4" stroke-linecap="round"/></g></g>
+</svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

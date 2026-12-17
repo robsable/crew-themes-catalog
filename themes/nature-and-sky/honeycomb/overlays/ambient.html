@@ -1,0 +1,142 @@
+<!doctype html>
+<!-- honeycomb always-on ambient overlay (layer: behind).
+Scene: A few faint wax hex cells sit in the bottom-right corner with honey glowing softly in some of them and a slow drip; a fuzzy bee drifts lazily along the bottom edge over a low meadow line, past the cells and out, then comes round again; three faint hex outlines rest in the upper-left corner.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives along the bottom edge and corners, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (beeswax palette, amber-brown honey); reducedMotion -> body.reduced (one still frame, no motion).
+     CSS animation only (bee drift and bob, wing flutter, honey glow, drip); no canvas.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>honeycomb ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;
+  --glow:242,183,5; --glow-a:.07; --g:#221C11; --g-op:.8; --line:#3A311E; --wall:#3A311E; --wall-f:#1E190F; --honey:#F2B705; --honey-a:.30; --grass:#5E7A2E; --bee-op:.78}
+body.light{--glow:242,183,5; --glow-a:.10; --g:#EADCB8; --g-op:.85; --line:#D8C79C; --wall:#D9C48E; --wall-f:#F7EED6; --honey:#C98A00; --honey-a:.32; --grass:#8AA35A; --bee-op:.85}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+.warm{position:fixed;left:0;right:0;bottom:0;height:22vh;background:linear-gradient(to top,rgba(var(--glow),var(--glow-a)),rgba(var(--glow),0))}
+#honeycomb-am-ground{left:0;bottom:0;width:100%;height:clamp(30px,5vh,56px)}
+#honeycomb-am-comb{right:0;bottom:0;height:clamp(100px,16vh,170px);aspect-ratio:86/74}
+#honeycomb-am-tuft{left:0;bottom:0;height:clamp(44px,7vh,76px);aspect-ratio:120/40}
+#honeycomb-am-tl{left:12px;top:56px;width:clamp(44px,5vw,70px);aspect-ratio:46/42;opacity:.55}
+.aw{fill:var(--wall-f);stroke:var(--wall);stroke-width:1.3;stroke-linejoin:round}
+.ah{fill:var(--honey);opacity:var(--honey-a);animation:honeycomb-am-glow 9s ease-in-out infinite}
+@keyframes honeycomb-am-glow{0%,100%{opacity:var(--honey-a)}50%{opacity:calc(var(--honey-a)*.55)}}
+.drip{fill:var(--honey);opacity:calc(var(--honey-a)*1.4);transform-box:fill-box;transform-origin:50% 0;animation:honeycomb-am-drip 11s ease-in-out infinite}
+@keyframes honeycomb-am-drip{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.7)}}
+#honeycomb-am-bee{position:fixed;left:0;bottom:calc(clamp(30px,5vh,56px) + 6px);width:36px;height:30px;opacity:var(--bee-op);
+  transform:translateX(34vw);animation:honeycomb-am-drift 64s linear -18s infinite both}
+@keyframes honeycomb-am-drift{0%{transform:translateX(-50px)}78%,100%{transform:translateX(calc(100vw + 50px))}}
+#honeycomb-am-bee svg{position:absolute;inset:0;width:100%;height:100%}
+.bob{animation:honeycomb-am-bob 7s ease-in-out infinite}
+@keyframes honeycomb-am-bob{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-9px) rotate(-4deg)}65%{transform:translateY(-3px) rotate(3deg)}}
+.wing{transform-box:fill-box;transform-origin:50% 100%;animation:honeycomb-am-flap .4s ease-in-out infinite}
+@keyframes honeycomb-am-flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.5)}}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#honeycomb-am-tl{translate:124px 0}#honeycomb-am-tuft{translate:136px 0}
+</style></head>
+<body>
+<div class="warm"></div>
+<svg id="honeycomb-am-tl" viewBox="0 0 46 42" aria-hidden="true"><g fill="none" style="stroke:var(--wall)" stroke-width="1.1"><polygon points="14.00,4.00 22.66,9.00 22.66,19.00 14.00,24.00 5.34,19.00 5.34,9.00"/><polygon points="31.30,4.00 39.96,9.00 39.96,19.00 31.30,24.00 22.64,19.00 22.64,9.00"/><polygon points="22.60,19.00 31.26,24.00 31.26,34.00 22.60,39.00 13.94,34.00 13.94,24.00"/></g></svg>
+<svg id="honeycomb-am-ground" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+ <path d="M0 22 Q100 16 200 21 T400 19 V40 H0Z" style="fill:var(--g);opacity:var(--g-op)"/>
+ <path d="M0 22 Q100 16 200 21 T400 19" fill="none" style="stroke:var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+</svg>
+<svg id="honeycomb-am-tuft" viewBox="0 0 120 40" aria-hidden="true">
+ <path d="M18 24 Q16 16 19 10 M24 25 Q26 18 23 13 M76 22 Q75 16 78 12 M82 22 Q84 17 81 14" fill="none" style="stroke:var(--grass)" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>
+ <g opacity=".5"><circle cx="19" cy="8.4" r="1.9" fill="#FFFDF6"/><circle cx="21.4" cy="10.4" r="1.9" fill="#FFFDF6"/><circle cx="16.6" cy="10.4" r="1.9" fill="#FFFDF6"/><circle cx="19" cy="12.4" r="1.9" fill="#FFFDF6"/><circle cx="19" cy="10.4" r="1.3" fill="#F2B705"/>
+ <circle cx="78" cy="10.6" r="1.6" fill="#D6A8E8"/><circle cx="80" cy="12.2" r="1.6" fill="#D6A8E8"/><circle cx="76" cy="12.2" r="1.6" fill="#D6A8E8"/><circle cx="78" cy="13.8" r="1.6" fill="#D6A8E8"/><circle cx="78" cy="12.2" r="1.1" fill="#F2B705"/></g>
+</svg>
+<svg id="honeycomb-am-comb" viewBox="64 56 86 74" aria-hidden="true">
+ <g opacity=".85"><g><polygon class="aw" points="126.00,107.00 135.53,112.50 135.53,123.50 126.00,129.00 116.47,123.50 116.47,112.50"/><polygon class="ah" style="animation-delay:0.0s" points="126.00,109.60 133.27,113.80 133.27,122.20 126.00,126.40 118.73,122.20 118.73,113.80"/></g><g><polygon class="aw" points="104.30,107.00 113.83,112.50 113.83,123.50 104.30,129.00 94.77,123.50 94.77,112.50"/></g><g><polygon class="aw" points="115.20,88.20 124.73,93.70 124.73,104.70 115.20,110.20 105.67,104.70 105.67,93.70"/><polygon class="ah" style="animation-delay:-4.6s" points="115.20,90.80 122.47,95.00 122.47,103.40 115.20,107.60 107.93,103.40 107.93,95.00"/></g><g><polygon class="aw" points="137.00,88.20 146.53,93.70 146.53,104.70 137.00,110.20 127.47,104.70 127.47,93.70"/></g><g><polygon class="aw" points="82.60,107.00 92.13,112.50 92.13,123.50 82.60,129.00 73.07,123.50 73.07,112.50"/><polygon class="ah" style="animation-delay:-9.2s" points="82.60,109.60 89.87,113.80 89.87,122.20 82.60,126.40 75.33,122.20 75.33,113.80"/></g><g><polygon class="aw" points="126.00,69.40 135.53,74.90 135.53,85.90 126.00,91.40 116.47,85.90 116.47,74.90"/></g></g>
+ <g transform="translate(126 91.2)"><path class="drip" d="M-2 0 Q-2.3 8 0 12 Q2.3 8 2 0Z"/></g>
+</svg>
+<div id="honeycomb-am-bee"><div class="bob" style="position:absolute;inset:0"><svg viewBox="-16 -14 32 24"><g transform="scale(-1 1)"><g class="wing"><ellipse cx="1" cy="-7.5" rx="5.2" ry="7" fill="#EAF4FF" stroke="#2A1A00" stroke-width="1" transform="rotate(-18 1 -7.5)" opacity=".85"/><ellipse cx="6.5" cy="-6.5" rx="4.2" ry="6" fill="#DCEBFA" stroke="#2A1A00" stroke-width="1" transform="rotate(16 6.5 -6.5)" opacity=".85"/></g><ellipse cx="3" cy="1" rx="9.5" ry="7" fill="#FFCF5C" stroke="#2A1A00" stroke-width="1.2"/><path d="M1 -5.6 Q-1 1 1 7.6 M6.4 -5.8 Q4.4 1 6.4 7.6" stroke="#2A1A00" stroke-width="2.6" fill="none"/><path d="M12.4 1 L14.4 1.6 L12.3 2.6" fill="#2A1A00"/><circle cx="-5.6" cy="0" r="5" fill="#FFCF5C" stroke="#2A1A00" stroke-width="1.2"/><circle cx="-7.4" cy="-.8" r="1.1" fill="#2A1A00"/><circle cx="-7.7" cy="-1.2" r=".35" fill="#FFFFFF"/><path d="M-8.6 2 Q-7.2 3.2 -5.6 2.4" stroke="#2A1A00" stroke-width=".7" fill="none" stroke-linecap="round"/><circle cx="-4.4" cy="1.8" r="1" fill="#FF9F5A" opacity=".7"/><path d="M-6.6 -4.6 Q-8 -8.4 -10.4 -9" stroke="#2A1A00" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="-10.6" cy="-9" r="1" fill="#2A1A00"/><path d="M-4.6 -4.8 Q-4.6 -8.8 -6.6 -10.4" stroke="#2A1A00" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="-6.8" cy="-10.6" r="1" fill="#2A1A00"/></g></svg></div></div>
+<script>
+(function(){
+  var reduced = false;
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

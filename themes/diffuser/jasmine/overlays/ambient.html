@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- jasmine always-on ambient overlay (layer: behind).
+Scene: A faint spray of white jasmine with pink buds leans in from the bottom-right corner, with a few soft blush mist puffs above it; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives at the edges.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (the spray and the mist stay soft on the blush-white background); reducedMotion -> body.reduced (one still frame).
+     Performance: the corner art is one still <svg>; one small mist puff is its own small <svg>, faded with opacity only (1 fade).
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>jasmine ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--amb-o:1;--puff:#F6D0DF}
+body.light{--amb-o:0.85;--puff:#A3365E}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:hidden}
+#jasmine-amb-art{right:0;bottom:0;width:clamp(200px,17vw,290px);height:calc(clamp(200px,17vw,290px) * .955);opacity:var(--amb-o)}
+.jasmine-amb-tw{opacity:var(--o,.3);animation:jasmine-amb-tw var(--t,12s) ease-in-out var(--k,0s) infinite}
+@keyframes jasmine-amb-tw{0%,100%{opacity:var(--o,.3)}50%{opacity:.04}}
+</style></head>
+<body>
+<svg id="jasmine-amb-art" viewBox="380 110 220 210" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><defs><radialGradient id="ja-am"><stop offset="0" stop-color="#F6D0DF" stop-opacity=".9"/><stop offset=".5" stop-color="#F6D0DF" stop-opacity=".45"/><stop offset="1" stop-color="#F6D0DF" stop-opacity="0"/></radialGradient><radialGradient id="ja-al-pet" cx="0" cy=".5" r="1"><stop offset="0" stop-color="#FFD6E2"/><stop offset=".45" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFEFF4"/></radialGradient><linearGradient id="ja-al-jl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FCB8A"/><stop offset=".5" stop-color="#6AAE7A"/><stop offset="1" stop-color="#22503A"/></linearGradient></defs><g opacity=".4"><circle cx="521" cy="294" r="7" fill="url(#ja-am)" opacity="0.62"/><circle cx="517" cy="286" r="9" fill="url(#ja-am)" opacity="0.59"/><circle cx="516" cy="277" r="12" fill="url(#ja-am)" opacity="0.57"/><circle cx="517" cy="269" r="14" fill="url(#ja-am)" opacity="0.54"/><circle cx="527" cy="260" r="16" fill="url(#ja-am)" opacity="0.52"/><circle cx="516" cy="252" r="18" fill="url(#ja-am)" opacity="0.49"/><circle cx="515" cy="243" r="21" fill="url(#ja-am)" opacity="0.47"/><circle cx="502" cy="235" r="23" fill="url(#ja-am)" opacity="0.44"/><circle cx="520" cy="226" r="25" fill="url(#ja-am)" opacity="0.42"/><circle cx="442" cy="257" r="35" fill="url(#ja-am)" opacity="0.24"/><circle cx="597" cy="253" r="26" fill="url(#ja-am)" opacity="0.33"/><circle cx="504" cy="219" r="31" fill="url(#ja-am)" opacity="0.41"/><circle cx="496" cy="267" r="18" fill="url(#ja-am)" opacity="0.38"/><circle cx="542" cy="215" r="36" fill="url(#ja-am)" opacity="0.41"/><circle cx="554" cy="223" r="28" fill="url(#ja-am)" opacity="0.37"/><circle cx="482" cy="260" r="32" fill="url(#ja-am)" opacity="0.35"/><circle cx="434" cy="230" r="22" fill="url(#ja-am)" opacity="0.21"/><circle cx="562" cy="210" r="26" fill="url(#ja-am)" opacity="0.39"/><circle cx="608" cy="250" r="33" fill="url(#ja-am)" opacity="0.27"/></g><g opacity=".34"><path d="M526.2 338.0 Q547.0 299.0 565.2 278.2" stroke="#22503A" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M541.8 309.4 Q573.0 304.2 591.2 288.6" stroke="#22503A" stroke-width="2.6" fill="none" stroke-linecap="round"/><g transform="translate(531.4 325.0) rotate(200)"><path d="M0 0 Q10.0 -11.4 28.6 0 Q10.0 11.4 0 0Z" fill="url(#ja-al-jl)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.0"/><path d="M2.9 -2.3 Q11.4 -6.3 20.0 -2.3" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M0 0 H25.7" stroke="#22503A" stroke-width="1.0"/></g><g transform="translate(536.6 319.8) rotate(-40)"><path d="M0 0 Q9.1 -10.4 26.0 0 Q9.1 10.4 0 0Z" fill="url(#ja-al-jl)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.0"/><path d="M2.6 -2.1 Q10.4 -5.7 18.2 -2.1" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M0 0 H23.4" stroke="#22503A" stroke-width="1.0"/></g><g transform="translate(552.2 301.6) rotate(160)"><path d="M0 0 Q9.1 -10.4 26.0 0 Q9.1 10.4 0 0Z" fill="url(#ja-al-jl)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.0"/><path d="M2.6 -2.1 Q10.4 -5.7 18.2 -2.1" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M0 0 H23.4" stroke="#22503A" stroke-width="1.0"/></g><g transform="translate(570.4 301.6) rotate(20)"><path d="M0 0 Q10.0 -11.4 28.6 0 Q10.0 11.4 0 0Z" fill="url(#ja-al-jl)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.0"/><path d="M2.9 -2.3 Q11.4 -6.3 20.0 -2.3" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M0 0 H25.7" stroke="#22503A" stroke-width="1.0"/></g><g transform="translate(586.0 291.2) rotate(-30)"><path d="M0 0 Q7.3 -8.3 20.8 0 Q7.3 8.3 0 0Z" fill="url(#ja-al-jl)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.0"/><path d="M2.1 -1.7 Q8.3 -4.6 14.6 -1.7" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M0 0 H18.7" stroke="#22503A" stroke-width="1.0"/></g><g transform="translate(521.0 293.8) rotate(230)"><path d="M0 0 Q8.2 -9.4 23.4 0 Q8.2 9.4 0 0Z" fill="url(#ja-al-jl)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.0"/><path d="M2.3 -1.9 Q9.4 -5.1 16.4 -1.9" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M0 0 H21.1" stroke="#22503A" stroke-width="1.0"/></g><g transform="translate(562.6 280.8) rotate(-100)"><path d="M0 0 Q7.3 -8.3 20.8 0 Q7.3 8.3 0 0Z" fill="url(#ja-al-jl)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.0"/><path d="M2.1 -1.7 Q8.3 -4.6 14.6 -1.7" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M0 0 H18.7" stroke="#22503A" stroke-width="1.0"/></g><g transform="translate(580.8 262.6) rotate(30)"><ellipse rx="2.6" ry="5.9" fill="#F2A7C0" stroke="#14121C" stroke-opacity=".3" stroke-width="1"/><ellipse cy="1.2" rx="1.8" ry="2.9" fill="#C8547E" opacity=".55"/></g><g transform="translate(591.2 275.6) rotate(60)"><ellipse rx="2.3" ry="5.2" fill="#F2A7C0" stroke="#14121C" stroke-opacity=".3" stroke-width="1"/><ellipse cy="1.0" rx="1.6" ry="2.6" fill="#C8547E" opacity=".55"/></g><g transform="translate(521.0 267.8) rotate(-40)"><ellipse rx="2.3" ry="5.2" fill="#F2A7C0" stroke="#14121C" stroke-opacity=".3" stroke-width="1"/><ellipse cy="1.0" rx="1.6" ry="2.6" fill="#C8547E" opacity=".55"/></g><g transform="translate(534.0 283.4)"><path d="M0 0 C4.5 -9.1 18.6 -9.5 18.9 -0.7 C18.2 7.3 5.5 7.6 0 0Z" transform="rotate(10)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.1"/><path d="M3.6 0 H14.6" transform="rotate(10)" stroke="#E8B8C8" stroke-width="0.9" opacity=".8"/><path d="M0 0 C4.5 -9.1 18.6 -9.5 18.9 -0.7 C18.2 7.3 5.5 7.6 0 0Z" transform="rotate(82)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.1"/><path d="M3.6 0 H14.6" transform="rotate(82)" stroke="#E8B8C8" stroke-width="0.9" opacity=".8"/><path d="M0 0 C4.5 -9.1 18.6 -9.5 18.9 -0.7 C18.2 7.3 5.5 7.6 0 0Z" transform="rotate(154)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.1"/><path d="M3.6 0 H14.6" transform="rotate(154)" stroke="#E8B8C8" stroke-width="0.9" opacity=".8"/><path d="M0 0 C4.5 -9.1 18.6 -9.5 18.9 -0.7 C18.2 7.3 5.5 7.6 0 0Z" transform="rotate(226)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.1"/><path d="M3.6 0 H14.6" transform="rotate(226)" stroke="#E8B8C8" stroke-width="0.9" opacity=".8"/><path d="M0 0 C4.5 -9.1 18.6 -9.5 18.9 -0.7 C18.2 7.3 5.5 7.6 0 0Z" transform="rotate(298)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.1"/><path d="M3.6 0 H14.6" transform="rotate(298)" stroke="#E8B8C8" stroke-width="0.9" opacity=".8"/><circle r="4.4" fill="#F7D27A" stroke="#C89A3A" stroke-width="0.7"/><circle r="1.8" cx="-1.1" cy="-1.1" fill="#FFF6D8"/></g><g transform="translate(570.4 265.2)"><path d="M0 0 C4.9 -9.8 19.9 -10.1 20.3 -0.8 C19.5 7.8 5.8 8.2 0 0Z" transform="rotate(40)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.2"/><path d="M3.9 0 H15.6" transform="rotate(40)" stroke="#E8B8C8" stroke-width="1.0" opacity=".8"/><path d="M0 0 C4.9 -9.8 19.9 -10.1 20.3 -0.8 C19.5 7.8 5.8 8.2 0 0Z" transform="rotate(112)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.2"/><path d="M3.9 0 H15.6" transform="rotate(112)" stroke="#E8B8C8" stroke-width="1.0" opacity=".8"/><path d="M0 0 C4.9 -9.8 19.9 -10.1 20.3 -0.8 C19.5 7.8 5.8 8.2 0 0Z" transform="rotate(184)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.2"/><path d="M3.9 0 H15.6" transform="rotate(184)" stroke="#E8B8C8" stroke-width="1.0" opacity=".8"/><path d="M0 0 C4.9 -9.8 19.9 -10.1 20.3 -0.8 C19.5 7.8 5.8 8.2 0 0Z" transform="rotate(256)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.2"/><path d="M3.9 0 H15.6" transform="rotate(256)" stroke="#E8B8C8" stroke-width="1.0" opacity=".8"/><path d="M0 0 C4.9 -9.8 19.9 -10.1 20.3 -0.8 C19.5 7.8 5.8 8.2 0 0Z" transform="rotate(328)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.2"/><path d="M3.9 0 H15.6" transform="rotate(328)" stroke="#E8B8C8" stroke-width="1.0" opacity=".8"/><circle r="4.7" fill="#F7D27A" stroke="#C89A3A" stroke-width="0.8"/><circle r="2.0" cx="-1.2" cy="-1.2" fill="#FFF6D8"/></g><g transform="translate(575.6 309.4)"><path d="M0 0 C4.2 -8.5 17.2 -8.8 17.6 -0.7 C16.9 6.8 5.1 7.1 0 0Z" transform="rotate(70)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.0"/><path d="M3.4 0 H13.5" transform="rotate(70)" stroke="#E8B8C8" stroke-width="0.8" opacity=".8"/><path d="M0 0 C4.2 -8.5 17.2 -8.8 17.6 -0.7 C16.9 6.8 5.1 7.1 0 0Z" transform="rotate(142)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.0"/><path d="M3.4 0 H13.5" transform="rotate(142)" stroke="#E8B8C8" stroke-width="0.8" opacity=".8"/><path d="M0 0 C4.2 -8.5 17.2 -8.8 17.6 -0.7 C16.9 6.8 5.1 7.1 0 0Z" transform="rotate(214)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.0"/><path d="M3.4 0 H13.5" transform="rotate(214)" stroke="#E8B8C8" stroke-width="0.8" opacity=".8"/><path d="M0 0 C4.2 -8.5 17.2 -8.8 17.6 -0.7 C16.9 6.8 5.1 7.1 0 0Z" transform="rotate(286)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.0"/><path d="M3.4 0 H13.5" transform="rotate(286)" stroke="#E8B8C8" stroke-width="0.8" opacity=".8"/><path d="M0 0 C4.2 -8.5 17.2 -8.8 17.6 -0.7 C16.9 6.8 5.1 7.1 0 0Z" transform="rotate(358)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="1.0"/><path d="M3.4 0 H13.5" transform="rotate(358)" stroke="#E8B8C8" stroke-width="0.8" opacity=".8"/><circle r="4.1" fill="#F7D27A" stroke="#C89A3A" stroke-width="0.7"/><circle r="1.7" cx="-1.0" cy="-1.0" fill="#FFF6D8"/></g><g transform="translate(544.4 252.2)"><path d="M0 0 C2.6 -5.2 10.6 -5.4 10.8 -0.4 C10.4 4.2 3.1 4.4 0 0Z" transform="rotate(20)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="0.6"/><path d="M2.1 0 H8.3" transform="rotate(20)" stroke="#E8B8C8" stroke-width="0.5" opacity=".8"/><path d="M0 0 C2.6 -5.2 10.6 -5.4 10.8 -0.4 C10.4 4.2 3.1 4.4 0 0Z" transform="rotate(92)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="0.6"/><path d="M2.1 0 H8.3" transform="rotate(92)" stroke="#E8B8C8" stroke-width="0.5" opacity=".8"/><path d="M0 0 C2.6 -5.2 10.6 -5.4 10.8 -0.4 C10.4 4.2 3.1 4.4 0 0Z" transform="rotate(164)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="0.6"/><path d="M2.1 0 H8.3" transform="rotate(164)" stroke="#E8B8C8" stroke-width="0.5" opacity=".8"/><path d="M0 0 C2.6 -5.2 10.6 -5.4 10.8 -0.4 C10.4 4.2 3.1 4.4 0 0Z" transform="rotate(236)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="0.6"/><path d="M2.1 0 H8.3" transform="rotate(236)" stroke="#E8B8C8" stroke-width="0.5" opacity=".8"/><path d="M0 0 C2.6 -5.2 10.6 -5.4 10.8 -0.4 C10.4 4.2 3.1 4.4 0 0Z" transform="rotate(308)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="0.6"/><path d="M2.1 0 H8.3" transform="rotate(308)" stroke="#E8B8C8" stroke-width="0.5" opacity=".8"/><circle r="2.5" fill="#F7D27A" stroke="#C89A3A" stroke-width="0.4"/><circle r="1.0" cx="-0.6" cy="-0.6" fill="#FFF6D8"/></g><g transform="translate(596.4 291.2)"><path d="M0 0 C2.3 -4.5 9.3 -4.7 9.5 -0.4 C9.1 3.6 2.7 3.8 0 0Z" transform="rotate(0)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="0.6"/><path d="M1.8 0 H7.3" transform="rotate(0)" stroke="#E8B8C8" stroke-width="0.5" opacity=".8"/><path d="M0 0 C2.3 -4.5 9.3 -4.7 9.5 -0.4 C9.1 3.6 2.7 3.8 0 0Z" transform="rotate(72)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="0.6"/><path d="M1.8 0 H7.3" transform="rotate(72)" stroke="#E8B8C8" stroke-width="0.5" opacity=".8"/><path d="M0 0 C2.3 -4.5 9.3 -4.7 9.5 -0.4 C9.1 3.6 2.7 3.8 0 0Z" transform="rotate(144)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="0.6"/><path d="M1.8 0 H7.3" transform="rotate(144)" stroke="#E8B8C8" stroke-width="0.5" opacity=".8"/><path d="M0 0 C2.3 -4.5 9.3 -4.7 9.5 -0.4 C9.1 3.6 2.7 3.8 0 0Z" transform="rotate(216)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="0.6"/><path d="M1.8 0 H7.3" transform="rotate(216)" stroke="#E8B8C8" stroke-width="0.5" opacity=".8"/><path d="M0 0 C2.3 -4.5 9.3 -4.7 9.5 -0.4 C9.1 3.6 2.7 3.8 0 0Z" transform="rotate(288)" fill="url(#ja-al-pet)" stroke="#14121C" stroke-opacity=".4" stroke-width="0.6"/><path d="M1.8 0 H7.3" transform="rotate(288)" stroke="#E8B8C8" stroke-width="0.5" opacity=".8"/><circle r="2.2" fill="#F7D27A" stroke="#C89A3A" stroke-width="0.4"/><circle r="0.9" cx="-0.5" cy="-0.5" fill="#FFF6D8"/></g></g></svg>
+<svg class="jasmine-amb-tw" style="right:calc(clamp(200px,17vw,290px) * .42);bottom:calc(clamp(200px,17vw,290px) * .66);width:44px;height:44px;--t:13s;--o:.45" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="jasmine-amb-pg"><stop offset="0" stop-color="var(--puff)" stop-opacity=".7"/><stop offset=".5" stop-color="var(--puff)" stop-opacity=".3"/><stop offset="1" stop-color="var(--puff)" stop-opacity="0"/></radialGradient></defs><circle cx="12" cy="12" r="12" fill="url(#jasmine-amb-pg)"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

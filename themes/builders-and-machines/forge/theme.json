@@ -1,0 +1,78 @@
+{
+  "slug": "forge",
+  "name": "Forge",
+  "emoji": "🔥",
+  "level": 2,
+  "formatVersion": 1,
+  "version": "1.0.0",
+  "branding": {
+    "botName": "FORGE CREW"
+  },
+  "codeTheme": {
+    "dark": "vesper",
+    "light": "one-light"
+  },
+  "fonts": [
+    {
+      "family": "Work Sans",
+      "file": "work-sans-vf.woff2",
+      "weight": 400,
+      "role": "sans"
+    },
+    {
+      "family": "Work Sans",
+      "file": "work-sans-vf.woff2",
+      "weight": 500,
+      "role": "sans"
+    },
+    {
+      "family": "Work Sans",
+      "file": "work-sans-vf.woff2",
+      "weight": 600,
+      "role": "sans"
+    },
+    {
+      "family": "Work Sans",
+      "file": "work-sans-vf.woff2",
+      "weight": 700,
+      "role": "sans"
+    },
+    {
+      "family": "Inconsolata",
+      "file": "inconsolata-vf.woff2",
+      "weight": 400,
+      "role": "mono"
+    },
+    {
+      "family": "Inconsolata",
+      "file": "inconsolata-vf.woff2",
+      "weight": 600,
+      "role": "mono"
+    }
+  ],
+  "overlays": [
+    {
+      "id": "sparks",
+      "src": "overlays/sparks.html",
+      "position": "fullscreen",
+      "layer": "behind",
+      "animation": "continuous",
+      "trigger": "continuous"
+    },
+    {
+      "id": "scene",
+      "src": "overlays/scene.html",
+      "position": "fullscreen",
+      "layer": "above",
+      "zIndex": 40,
+      "animation": "continuous",
+      "trigger": "idle-60s"
+    }
+  ],
+  "topbar": {
+    "dark": "topbar/dark.html",
+    "light": "topbar/light.html",
+    "height": "42px",
+    "hideOnMobile": true
+  }
+}

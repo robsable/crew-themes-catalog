@@ -1,0 +1,117 @@
+<!doctype html>
+<!-- hoarfrost always-on ambient overlay (layer: behind).
+Scene: A still frosty morning on the window: pale frost ferns creep in from the top-right and bottom-right corners, a frosted rosehip sprig with red hips rests along the bottom left, and three tiny rime glints twinkle slowly by the ferns; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives in the corners, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (deeper, lower-contrast colours for the light background); reducedMotion -> body.reduced (one still frame, no motion).
+     Performance: the corner ferns and the sprig are still pictures; each glint is its own tiny <svg>, animated with opacity only (3 loops).
+     CSS animation only; the script only handles messages and pausing.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>hoarfrost ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--art:.34;--sprig:.5;--fern:#B8E0D2;--bark:#7A4A2A;--hip:#E0504A;--rime:#E9F7F2;--glint:#E9F7F2;--glow:184,224,210;--glow-a:.05}
+body.light{--art:.42;--sprig:.42;--fern:#4E8C7A;--bark:#7A4A2A;--hip:#C8362E;--rime:#FFFFFF;--glint:#4E8C7A;--glow:255,196,160;--glow-a:.10}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+.hoarfrost-amb-glow{position:fixed;right:0;bottom:0;width:36vw;height:34vh;background:radial-gradient(ellipse 70% 70% at 100% 100%,rgba(var(--glow),var(--glow-a)),rgba(var(--glow),0))}
+.hoarfrost-amb-fern{opacity:var(--art);fill:none;stroke:var(--fern);stroke-width:1.3;stroke-linecap:round}
+.hoarfrost-amb-sprig{opacity:var(--sprig)}
+.hoarfrost-amb-tw{opacity:.75;animation:hoarfrost-amb-tw var(--t,8s) ease-in-out var(--k,0s) infinite}
+@keyframes hoarfrost-amb-tw{0%,100%{opacity:.75}50%{opacity:.06}}
+</style></head>
+<body>
+<div class="hoarfrost-amb-glow"></div>
+<svg class="hoarfrost-amb-fern" style="right:0;top:44px;width:clamp(210px,20vw,330px);height:auto;aspect-ratio:200/160" viewBox="0 0 200 160" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"><path d="M200 0Q150 40 140 150M186.78 12.57L190.58 29.01M188.49 19.97l2.54 1.29M188.49 19.97l-1.72 2.28M189.63 24.9l1.37 0.7M189.63 24.9l-0.92 1.23M186.78 12.57L170.22 9.41M179.33 11.15l-2.21 1.8M179.33 11.15l-1.39 -2.49M174.36 10.2l-1.19 0.97M174.36 10.2l-0.75 -1.34M175.66 27.1L181.17 41.74M178.14 33.69l2.5 0.88M178.14 33.69l-1.3 2.31M179.79 38.08l1.34 0.47M179.79 38.08l-0.7 1.24M175.66 27.1L160.01 27.51M168.61 27.28l-1.65 2.07M168.61 27.28l-1.75 -1.98M163.92 27.4l-0.89 1.11M163.92 27.4l-0.94 -1.07M165.95 44.11L172.19 55.89M168.76 49.41l2.2 0.47M168.76 49.41l-0.85 2.09M170.63 52.94l1.19 0.25M170.63 52.94l-0.46 1.12M165.95 44.11L152.76 46.01M160.01 44.97l-1.19 1.91M160.01 44.97l-1.68 -1.5M156.05 45.54l-0.64 1.03M156.05 45.54l-0.9 -0.81M157.66 63.61L164.57 76.03M160.77 69.2l2.36 0.46M160.77 69.2l-0.86 2.24M162.84 72.93l1.27 0.25M162.84 72.93l-0.46 1.21M157.66 63.61L144.18 68.07M151.59 65.62l-0.89 2.23M151.59 65.62l-2.04 -1.26M147.55 66.96l-0.48 1.2M147.55 66.96l-1.1 -0.68M150.8 85.6L158.07 93.43M154.07 89.12l1.8 -0.09M154.07 89.12l-0.22 1.79M156.25 91.47l0.97 -0.05M156.25 91.47l-0.12 0.96M150.8 85.6L140.7 89.05M146.26 87.16l-0.65 1.68M146.26 87.16l-1.54 -0.93M143.22 88.19l-0.35 0.91M143.22 88.19l-0.83 -0.5M145.36 110.08L152.49 116.2M148.57 112.83l1.57 -0.26M148.57 112.83l-0.02 1.59M150.71 114.67l0.84 -0.14M150.71 114.67l-0.01 0.85M145.36 110.08L136.54 113.3M141.39 111.53l-0.54 1.49M141.39 111.53l-1.37 -0.79M138.74 112.49l-0.29 0.8M138.74 112.49l-0.74 -0.43M141.34 137.05L148.65 143.47M144.63 139.94l1.62 -0.25M144.63 139.94l-0.04 1.64M146.82 141.86l0.87 -0.13M146.82 141.86l-0.02 0.88M141.34 137.05L133.23 142.41M137.69 139.46l-0.19 1.63M137.69 139.46l-1.57 -0.47M135.26 141.07l-0.1 0.88M135.26 141.07l-0.85 -0.25"/><path d="M200 0Q130 18 60 14M180.4 4.61L175.09 17.71M178.01 10.5l1.12 2.11M178.01 10.5l-2.27 0.74M176.41 14.43l0.6 1.14M176.41 14.43l-1.22 0.4M180.4 4.61L170.22 -5.21M175.82 0.19l-2.38 0.25M175.82 0.19l0.17 -2.38M172.77 -2.75l-1.28 0.14M172.77 -2.75l0.09 -1.28M158 8.82L151.66 18.72M155.15 13.28l0.59 1.9M155.15 13.28l-1.97 0.26M153.25 16.25l0.32 1.02M153.25 16.25l-1.06 0.14M158 8.82L149.44 0.76M154.15 5.2l-1.97 0.23M154.15 5.2l0.11 -1.98M151.58 2.78l-1.06 0.13M151.58 2.78l0.06 -1.07M135.6 11.9L130.81 21.79M133.45 16.35l0.76 1.69M133.45 16.35l-1.8 0.45M132.01 19.32l0.41 0.91M132.01 19.32l-0.97 0.24M135.6 11.9L128.52 3.51M132.41 8.13l-1.86 0M132.41 8.13l0.32 -1.83M130.29 5.61l-1 0M130.29 5.61l0.17 -0.98M113.2 13.86L107.6 22.91M110.68 17.93l0.56 1.71M110.68 17.93l-1.78 0.26M109 20.65l0.3 0.92M109 20.65l-0.96 0.14M113.2 13.86L106.7 5.44M110.28 10.07l-1.8 -0.07M110.28 10.07l0.39 -1.76M108.33 7.54l-0.97 -0.04M108.33 7.54l0.21 -0.95M90.8 14.7L85.94 21.37M88.61 17.7l0.34 1.35M88.61 17.7l-1.39 0.1M87.16 19.7l0.18 0.73M87.16 19.7l-0.75 0.05M90.8 14.7L85.41 8.44M88.38 11.88l-1.4 0.02M88.38 11.88l0.22 -1.38M86.76 10l-0.75 0.01M86.76 10l0.12 -0.74M68.4 14.4L62.48 20.65M65.73 17.21l0.16 1.45M65.73 17.21l-1.45 -0.09M63.96 19.08l0.09 0.78M63.96 19.08l-0.78 -0.05M68.4 14.4L64.1 6.95M66.46 11.05l-1.43 -0.25M66.46 11.05l0.5 -1.37M65.17 8.81l-0.77 -0.14M65.17 8.81l0.27 -0.74"/><path d="M200 0Q170 60 186 120M192.5 16.8L198.59 25.57M195.24 20.75l1.8 0.16M195.24 20.75l-0.47 1.74M197.07 23.38l0.97 0.09M197.07 23.38l-0.26 0.94M192.5 16.8L182.07 19.08M187.81 17.83l-0.84 1.6M187.81 17.83l-1.43 -1.1M184.68 18.51l-0.45 0.86M184.68 18.51l-0.77 -0.59M183.21 48.8L189.92 56.92M186.23 52.45l1.78 0.01M186.23 52.45l-0.32 1.75M188.24 54.89l0.96 0.01M188.24 54.89l-0.17 0.94M183.21 48.8L173.96 53.84M179.04 51.07l-0.35 1.74M179.04 51.07l-1.66 -0.65M176.27 52.58l-0.19 0.94M176.27 52.58l-0.89 -0.35M180.46 80.8L186.13 85.29M183.01 82.82l1.2 -0.25M183.01 82.82l0.03 1.22M184.71 84.17l0.64 -0.13M184.71 84.17l0.02 0.66M180.46 80.8L174.47 84.86M177.76 82.63l-0.13 1.22M177.76 82.63l-1.18 -0.33M175.96 83.84l-0.07 0.65M175.96 83.84l-0.63 -0.18M184.25 112.8L189.43 115.02M186.58 113.8l0.85 -0.43M186.58 113.8l0.28 0.91M188.14 114.47l0.46 -0.23M188.14 114.47l0.15 0.49M184.25 112.8L180.76 117.24M182.68 114.8l0.2 0.93M182.68 114.8l-0.95 0.03M181.63 116.13l0.11 0.5M181.63 116.13l-0.51 0.02"/></svg>
+<svg class="hoarfrost-amb-fern" style="right:0;bottom:0;width:clamp(210px,20vw,330px);height:auto;aspect-ratio:200/160" viewBox="0 0 200 160" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M200 160Q150 130 120 40M186.39 150.42L171.48 155.03M179.68 152.49l-1.02 2.43M179.68 152.49l-2.22 -1.43M175.21 153.88l-0.55 1.31M175.21 153.88l-1.19 -0.77M186.39 150.42L187.68 134.87M186.97 143.42l-1.87 -1.86M186.97 143.42l2.15 -1.52M187.36 138.76l-1.01 -1M187.36 138.76l1.16 -0.82M174.16 139.12L158.5 140.33M167.11 139.66l-1.54 2.16M167.11 139.66l-1.86 -1.9M162.42 140.02l-0.83 1.16M162.42 140.02l-1 -1.02M174.16 139.12L177.88 123.86M175.83 132.25l-1.57 -2.14M175.83 132.25l2.38 -1.18M176.95 127.67l-0.85 -1.15M176.95 127.67l1.28 -0.63M162.64 125.68L147 126.15M155.6 125.89l-1.64 2.08M155.6 125.89l-1.76 -1.97M150.91 126.03l-0.88 1.12M150.91 126.03l-0.95 -1.06M162.64 125.68L167.08 110.67M164.64 118.93l-1.46 -2.2M164.64 118.93l2.42 -1.06M165.97 114.42l-0.79 -1.19M165.97 114.42l1.31 -0.57M151.83 110.1L139.69 108M146.37 109.16l-1.59 1.34M146.37 109.16l-1.05 -1.8M142.73 108.53l-0.86 0.72M142.73 108.53l-0.56 -0.97M151.83 110.1L156.11 98.55M153.76 104.9l-1.03 -1.81M153.76 104.9l1.96 -0.7M155.04 101.44l-0.56 -0.97M155.04 101.44l1.06 -0.38M141.73 92.4L129.89 89.5M136.41 91.09l-1.66 1.22M136.41 91.09l-0.91 -1.85M132.85 90.23l-0.89 0.66M132.85 90.23l-0.49 -0.99M141.73 92.4L147.85 81.85M144.48 87.65l-0.7 -1.94M144.48 87.65l2.03 -0.35M146.32 84.49l-0.38 -1.04M146.32 84.49l1.09 -0.19M132.35 72.56L122.81 69.85M128.06 71.34l-1.39 0.94M128.06 71.34l-0.69 -1.53M125.2 70.53l-0.75 0.51M125.2 70.53l-0.37 -0.82M132.35 72.56L136.56 63.59M134.24 68.52l-0.7 -1.52M134.24 68.52l1.62 -0.43M135.51 65.83l-0.38 -0.82M135.51 65.83l0.87 -0.23M123.67 50.58L113.41 48.16M119.05 49.49l-1.43 1.07M119.05 49.49l-0.8 -1.59M115.97 48.77l-0.77 0.57M115.97 48.77l-0.43 -0.86M123.67 50.58L130.26 42.35M126.64 46.88l-0.35 -1.75M126.64 46.88l1.78 -0.04M128.61 44.41l-0.19 -0.94M128.61 44.41l0.96 -0.02"/><path d="M200 160Q140 150 70 148M183 157.36L171.88 167.18M178 161.78l0.06 2.51M178 161.78l-2.48 -0.37M174.66 164.73l0.03 1.35M174.66 164.73l-1.34 -0.2M183 157.36L174.81 144.98M179.32 151.79l-2.49 -0.28M179.32 151.79l0.71 -2.4M176.86 148.07l-1.34 -0.15M176.86 148.07l0.38 -1.29M158.04 154.12L148.43 163.3M153.72 158.25l0.14 2.24M153.72 158.25l-2.23 -0.25M150.84 161l0.08 1.21M150.84 161l-1.2 -0.13M158.04 154.12L150.61 143.11M154.7 149.17l-2.23 -0.23M154.7 149.17l0.62 -2.16M152.47 145.86l-1.2 -0.13M152.47 145.86l0.33 -1.16M132.28 151.53L125.03 159.37M129.02 155.06l0.23 1.79M129.02 155.06l-1.8 -0.09M126.84 157.41l0.12 0.96M126.84 157.41l-0.97 -0.05M132.28 151.53L127.54 141.97M130.15 147.23l-1.75 -0.43M130.15 147.23l0.72 -1.65M128.73 144.36l-0.94 -0.23M128.73 144.36l0.39 -0.89M105.72 149.58L101.16 156.36M103.67 152.63l0.38 1.33M103.67 152.63l-1.37 0.15M102.3 154.67l0.21 0.71M102.3 154.67l-0.74 0.08M105.72 149.58L101.07 142.86M103.63 146.56l-1.38 -0.13M103.63 146.56l0.36 -1.33M102.23 144.54l-0.74 -0.07M102.23 144.54l0.2 -0.72M78.36 148.27L74.31 154.54M76.54 151.09l0.37 1.21M76.54 151.09l-1.25 0.16M75.33 152.97l0.2 0.65M75.33 152.97l-0.67 0.08M78.36 148.27L74.44 141.92M76.6 145.41l-1.25 -0.18M76.6 145.41l0.4 -1.2M75.42 143.51l-0.67 -0.1M75.42 143.51l0.21 -0.64"/></svg>
+<svg class="hoarfrost-amb-sprig" style="left:max(136px,10vw);bottom:clamp(8px,1.6vh,20px);width:clamp(124px,11vw,190px);height:auto;aspect-ratio:96/80" viewBox="0 0 96 80" aria-hidden="true"><path d="M4 76 Q30 46 92 34" stroke="var(--bark)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 50 Q54 36 66 32" stroke="var(--bark)" stroke-width="2" fill="none" stroke-linecap="round"/><g fill="var(--hip)"><ellipse cx="26" cy="58" rx="5" ry="6"/><ellipse cx="44" cy="47" rx="5" ry="6"/><ellipse cx="66" cy="30" rx="4.6" ry="5.6"/><ellipse cx="84" cy="40" rx="4.6" ry="5.6"/></g><g fill="var(--rime)"><circle cx="24.4" cy="53.6" r="1.3"/><circle cx="42.4" cy="42.6" r="1.3"/><circle cx="64.6" cy="25.8" r="1.2"/><circle cx="82.6" cy="35.8" r="1.2"/></g><path d="M4 76 Q30 46 92 34" stroke="var(--rime)" stroke-width="1.2" fill="none" stroke-dasharray="1.5 4" stroke-linecap="round"/></svg>
+<svg class="hoarfrost-amb-tw" style="right:clamp(120px,11vw,190px);top:clamp(96px,13vh,140px);width:13px;--t:8s;--k:0s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 Q13.4 10.6 23 12 Q13.4 13.4 12 23 Q10.6 13.4 1 12 Q10.6 10.6 12 1Z" fill="var(--glint)"/></svg>
+<svg class="hoarfrost-amb-tw" style="right:clamp(64px,6vw,104px);bottom:clamp(120px,17vh,170px);width:11px;--t:10s;--k:-3.4s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 Q13.4 10.6 23 12 Q13.4 13.4 12 23 Q10.6 13.4 1 12 Q10.6 10.6 12 1Z" fill="var(--glint)"/></svg>
+<svg class="hoarfrost-amb-tw" style="left:calc(max(136px,10vw) + clamp(60px,5.6vw,94px));bottom:clamp(62px,9vh,96px);width:9px;--t:12s;--k:-7s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="var(--glint)"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

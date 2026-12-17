@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<path d="M12 22.4 V18" stroke="#1A1028" stroke-width="3" stroke-linecap="round"/><path d="M12 22.4 V18" stroke="#3FAF6A" stroke-width="1.4" stroke-linecap="round"/>
+<g transform="translate(12 10.6)"><g>
+<path d="M7.73 0Q10.13 2.71 6.69 3.86Q7.42 7.42 3.86 6.69Q2.71 10.13 0 7.73Q-2.71 10.13 -3.86 6.69Q-7.42 7.42 -6.69 3.86Q-10.13 2.71 -7.73 0Q-10.13 -2.71 -6.69 -3.86Q-7.42 -7.42 -3.86 -6.69Q-2.71 -10.13 -0 -7.73Q2.71 -10.13 3.86 -6.69Q7.42 -7.42 6.69 -3.86Q10.13 -2.71 7.73 -0Z" fill="#FF8A1E" stroke="#1A1028" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M5.14 1.59Q5.96 4.2 3.22 4.3Q2.35 6.91 0.08 5.38Q-2.16 6.97 -3.1 4.39Q-5.84 4.37 -5.09 1.73Q-7.3 0.1 -5.14 -1.59Q-5.96 -4.2 -3.22 -4.3Q-2.35 -6.91 -0.08 -5.38Q2.16 -6.97 3.1 -4.39Q5.84 -4.37 5.09 -1.73Q7.3 -0.1 5.14 1.59Z" fill="#FFB000" stroke="#C25A00" stroke-width=".6" stroke-linejoin="round"/>
+<path d="M2.5 1.71Q2.24 3.44 0.56 2.97Q-0.84 4.02 -1.71 2.5Q-3.44 2.24 -2.97 0.56Q-4.02 -0.84 -2.5 -1.71Q-2.24 -3.44 -0.56 -2.97Q0.84 -4.02 1.71 -2.5Q3.44 -2.24 2.97 -0.56Q4.02 0.84 2.5 1.71Z" fill="#FFD060"/><circle r="1.1" fill="#C25A00"/>
+<animateTransform attributeName="transform" type="rotate" values="0;20;0" dur="2s" repeatCount="indefinite"/></g></g>
+</svg>

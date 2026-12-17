@@ -1,0 +1,154 @@
+<!doctype html>
+<!-- hammock idle-scene overlay.
+     Scene: hammock. Golden hour on a quiet beach: the sun sinks toward a calm sea under a lavender-to-gold sky; two palms lean over the sand with a striped hammock strung between them; the ghost rests in it under a straw sunhat, a pillow behind it; a coconut drink waits on a little crate, flip-flops on the sand and a small lantern glows on the palm.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Builds up over ~40 s: the clouds, the sun sinking to the sea, the far island, the sea and the sand, the sun's path on the water, the two palms one after the other, the ropes, the hammock, then the ghost settles in and the pillow appears; the crate, the coconut drink, the flip-flops and the lantern, which glows on (gentle loops: the hammock with the ghost in a very slow sway, 1 distant gull gliding, 1 sea glint).
+     Light mode: the same beach under a paler morning-lavender and warm sand sky.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}; mode 'light' -> body.light, reducedMotion -> body.reduced (one finished still frame).
+     Layout: the picture is drawn right of the 120px menu rail; only the wide bands (sky, wall, sea, sand, snow, floor) run on under it.
+     Performance: the sky or wall is still from the start; the backdrop is one still <svg> whose groups fade or pop in once (dropped when it is built);
+     every mover is its own small <svg>, moved with transform and opacity only (1 hammock sway, 1 gull glide, 1 glint fade). Pauses while the tab is hidden.
+     Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>hammock idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--s:calc((100vw - 120px) / 1200)}
+#hm-stage{position:fixed;left:0;right:0;top:44px;bottom:0;overflow:hidden}
+svg{display:block}
+#hm-art{position:absolute;left:120px;bottom:0;width:calc(100vw - 120px);height:calc(var(--s) * 540);overflow:visible}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+.hm-p{position:fixed;left:calc(120px + var(--x) * var(--s));top:calc(100vh - (540 - var(--y)) * var(--s));width:calc(var(--w) * var(--s));height:calc(var(--h) * var(--s));overflow:visible;will-change:transform,opacity}
+.hm-in{animation:hm-in 3s ease-out var(--d,0s) both}
+@keyframes hm-in{from{opacity:0}to{opacity:1}}
+.hm-rise{animation:hm-rise 4s cubic-bezier(.2,.8,.3,1) var(--d,0s) both}
+@keyframes hm-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.hm-sink{animation:hm-sink 4.5s cubic-bezier(.2,.8,.3,1) var(--d,0s) both}
+@keyframes hm-sink{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+.hm-pop{transform-box:fill-box;transform-origin:50% 90%;animation:hm-pop 2.2s cubic-bezier(.3,1.35,.6,1) var(--d,0s) both}
+@keyframes hm-pop{from{opacity:0;transform:scale(.35)}to{opacity:1;transform:scale(1)}}
+body.light .hm-dk{opacity:0}
+.hm-tw{opacity:0;animation:hm-in 3s ease-out var(--d,0s) both,hm-tw var(--t,8s) ease-in-out calc(var(--d,0s) + 3s + var(--k,0s)) infinite}
+@keyframes hm-tw{0%,100%{opacity:.9}50%{opacity:.12}}
+body.reduced .hm-tw{opacity:.8}
+body.done #hm-art *{animation:none!important}
+body.light .hm-k0{stop-color:#C9CCE6}body.light .hm-k1{stop-color:#DED8EC}body.light .hm-k2{stop-color:#FBE4BA}
+.hm-set{animation:hm-set 9s cubic-bezier(.3,.6,.4,1) var(--d,0s) both}@keyframes hm-set{from{opacity:0;transform:translateY(-46px)}20%{opacity:1}to{opacity:1;transform:translateY(0)}}
+.hm-sway{transform-origin:49.66% 43.33%;animation:hm-in 3s ease-out var(--d,0s) both,hm-sway 16s ease-in-out calc(var(--d,0s) + 3s) infinite}@keyframes hm-sway{0%,100%{transform:rotate(0)}25%{transform:rotate(.7deg)}75%{transform:rotate(-.7deg)}}.hm-settle{animation:hm-sink 4.5s cubic-bezier(.2,.8,.3,1) var(--d,0s) both}.hm-glide{animation:hm-in 3s ease-out var(--d,0s) both,hm-glide 60s ease-in-out calc(var(--d,0s) + 3s) infinite alternate}@keyframes hm-glide{from{transform:translate(0,0)}to{transform:translate(calc(var(--s) * -110),calc(var(--s) * -8))}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hm-trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A6040"/><stop offset="1" stop-color="#B98A5A"/></linearGradient><linearGradient id="hm-leafa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4E7A4A"/><stop offset="1" stop-color="#2E5236"/></linearGradient><linearGradient id="hm-leafb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6A8E4C"/><stop offset="1" stop-color="#3A5E38"/></linearGradient><linearGradient id="hm-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9B98A"/><stop offset="0.35" stop-color="#7FA7A8"/><stop offset="1" stop-color="#3E7A86"/></linearGradient><linearGradient id="hm-sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6DCAA"/><stop offset="1" stop-color="#D9A86C"/></linearGradient><linearGradient id="hm-sling" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBEFD9"/><stop offset="1" stop-color="#E9CFA6"/></linearGradient><radialGradient id="hm-sun"><stop offset="0" stop-color="#FFE7A8" stop-opacity=".85"/><stop offset=".35" stop-color="#FFC77A" stop-opacity=".35"/><stop offset="1" stop-color="#FFB06A" stop-opacity="0"/></radialGradient><radialGradient id="hm-lamp"><stop offset="0" stop-color="#FFD98A" stop-opacity=".6"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient><linearGradient id="hm-bgsky" gradientUnits="userSpaceOnUse" x1="0" y1="-240" x2="0" y2="300"><stop offset="0" class="hm-k0" stop-color="#5C5A8C"/><stop offset="0.444" class="hm-k1" stop-color="#8E8FB8"/><stop offset="1" class="hm-k2" stop-color="#F7C98C"/></linearGradient></defs></svg>
+<div id="hm-stage"><svg id="hm-art" viewBox="0 0 1200 540" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<g transform="translate(0 240)"><rect x="-420" y="-1400" width="1640" height="1700" fill="url(#hm-bgsky)"/></g>
+<g class="hm-in" style="--d:1s"><g transform="translate(0 240)"><path d="M140 70 h220" stroke="#FFE6C8" stroke-width="10" stroke-linecap="round" opacity="0.35"/><path d="M200 86 h140" stroke="#FFE6C8" stroke-width="6" stroke-linecap="round" opacity="0.3"/><path d="M960 60 h180" stroke="#FFE6C8" stroke-width="9" stroke-linecap="round" opacity="0.3"/><path d="M1010 78 h120" stroke="#FFE6C8" stroke-width="5" stroke-linecap="round" opacity="0.3"/><path d="M560 40 h160" stroke="#FFE6C8" stroke-width="6" stroke-linecap="round" opacity="0.2"/><path d="M300 -60 h200" stroke="#FFE6C8" stroke-width="8" stroke-linecap="round" opacity="0.22"/><path d="M760 -110 h170" stroke="#FFE6C8" stroke-width="7" stroke-linecap="round" opacity="0.18"/></g></g>
+<g class="hm-set" style="--d:2s"><g transform="translate(0 240)"><circle cx="900" cy="176" r="230" fill="url(#hm-sun)"/><circle cx="900" cy="176" r="30" fill="#FFE2A0"/><circle cx="900" cy="176" r="22" fill="#FFF1C8"/></g></g>
+<g class="hm-rise" style="--d:4s"><g transform="translate(0 240)"><path d="M0 186 Q80 160 160 176 Q220 166 280 182 H0Z" fill="#8A7AA0" opacity=".55"/><path d="M-420 186 H0 V183 H-420Z" fill="#8A7AA0" opacity=".4"/></g></g>
+<g class="hm-rise" style="--d:5s"><g transform="translate(0 240)"><rect x="-420" y="182" width="1640" height="60" fill="url(#hm-sea)"/><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="#FFFFFF" opacity="0.85" transform="translate(420 200) scale(1.3)"/><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="#FFFFFF" opacity="0.85" transform="translate(1040 212) scale(1.3)"/></g></g>
+<g class="hm-in" style="--d:10s"><g transform="translate(0 240)"><path d="M870 190 h60" stroke="#FFE2A0" stroke-width="2" stroke-linecap="round" opacity="0.8"/><path d="M850 198 h100" stroke="#FFE2A0" stroke-width="2" stroke-linecap="round" opacity="0.6"/><path d="M876 206 h50" stroke="#FFE2A0" stroke-width="2" stroke-linecap="round" opacity="0.7"/><path d="M840 216 h120" stroke="#FFE2A0" stroke-width="2" stroke-linecap="round" opacity="0.4"/><path d="M880 226 h40" stroke="#FFE2A0" stroke-width="2" stroke-linecap="round" opacity="0.5"/></g></g>
+<g class="hm-rise" style="--d:6.5s"><g transform="translate(0 240)"><path d="M-420 246 H0 Q300 230 600 240 Q900 250 1200 236 V300 H-420Z" fill="url(#hm-sand)"/><rect x="-420" y="300" width="1640" height="40" fill="#D9A86C"/><path d="M-420 246 H0 Q300 230 600 240 Q900 250 1200 236" fill="none" stroke="#FFFFFF" stroke-width="2.4" opacity=".7"/><path d="M-420 252 H0 Q300 238 600 248 Q900 258 1200 244" fill="none" stroke="#C99A64" stroke-width="2" opacity=".4"/><circle cx="120" cy="280" r="2" fill="#C99A64" opacity=".5"/><circle cx="260" cy="270" r="1.6" fill="#C99A64" opacity=".5"/><circle cx="960" cy="286" r="2" fill="#C99A64" opacity=".5"/><circle cx="1100" cy="272" r="1.6" fill="#C99A64" opacity=".5"/><circle cx="820" cy="292" r="1.4" fill="#C99A64" opacity=".5"/></g></g>
+<g class="hm-in" style="--d:8s"><g transform="translate(0 240)"><ellipse cx="548" cy="282" rx="170" ry="10" fill="#7A4A2A" opacity=".22"/></g></g>
+<g class="hm-rise" style="--d:8s"><g transform="translate(0 240)"><path d="M330 284 Q282 177 300 70" fill="none" stroke="url(#hm-trunk)" stroke-width="16" stroke-linecap="round"/><path d="M333 284 Q285 177 302 70" fill="none" stroke="#F7D9A4" stroke-width="3" stroke-linecap="round" opacity=".45"/><path d="M314.5 266.2 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M307.8 248.3 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M302.1 230.5 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M297.3 212.7 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M293.5 194.8 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M290.5 177 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M288.5 159.2 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M287.3 141.3 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M287.1 123.5 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M287.8 105.7 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M289.5 87.8 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><g transform="translate(300 70) scale(1 1) rotate(-58)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafb)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(300 70) scale(-1 1) rotate(-58)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafb)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(300 70) scale(1 1) rotate(-30)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafa)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(300 70) scale(-1 1) rotate(-30)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafa)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(300 70) scale(1 1) rotate(-6)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafb)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(300 70) scale(-1 1) rotate(-6)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafb)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(300 70) scale(1 1) rotate(20)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafa)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(300 70) scale(-1 1) rotate(20)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafa)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(300 70) scale(1 1) rotate(44)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafb)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(300 70) scale(-1 1) rotate(44)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafb)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><circle cx="293" cy="77" r="6" fill="#6A4A2A"/><circle cx="291" cy="75" r="2" fill="#A87A4A"/><circle cx="306" cy="78" r="6" fill="#6A4A2A"/><circle cx="304" cy="76" r="2" fill="#A87A4A"/><circle cx="300" cy="83" r="6" fill="#6A4A2A"/><circle cx="298" cy="81" r="2" fill="#A87A4A"/></g></g>
+<g class="hm-rise" style="--d:9.5s"><g transform="translate(0 240)"><path d="M770 284 Q822.8 175 808 66" fill="none" stroke="url(#hm-trunk)" stroke-width="16" stroke-linecap="round"/><path d="M773 284 Q825.8 175 810 66" fill="none" stroke="#F7D9A4" stroke-width="3" stroke-linecap="round" opacity=".45"/><path d="M770.3 265.8 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M777.7 247.7 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M784.2 229.5 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M789.7 211.3 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M794.3 193.2 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M797.9 175 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M800.6 156.8 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M802.4 138.7 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M803.2 120.5 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M803.1 102.3 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><path d="M802 84.2 h16" stroke="#5A3A24" stroke-width="1.6" opacity=".55"/><g transform="translate(808 66) scale(1 1) rotate(-58)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafb)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(808 66) scale(-1 1) rotate(-58)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafb)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(808 66) scale(1 1) rotate(-30)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafa)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(808 66) scale(-1 1) rotate(-30)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafa)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(808 66) scale(1 1) rotate(-6)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafb)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(808 66) scale(-1 1) rotate(-6)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafb)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(808 66) scale(1 1) rotate(20)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafa)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(808 66) scale(-1 1) rotate(20)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafa)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(808 66) scale(1 1) rotate(44)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafb)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><g transform="translate(808 66) scale(-1 1) rotate(44)"><path d="M0 0 C30 -26 74 -24 104 14 C80 0 60 -4 44 -2 C28 -2 12 0 0 0Z" fill="url(#hm-leafb)"/><path d="M2 -1 C36 -18 70 -14 100 12" fill="none" stroke="#F2D27A" stroke-width="1.4" opacity=".55"/></g><circle cx="801" cy="73" r="6" fill="#6A4A2A"/><circle cx="799" cy="71" r="2" fill="#A87A4A"/><circle cx="814" cy="74" r="6" fill="#6A4A2A"/><circle cx="812" cy="72" r="2" fill="#A87A4A"/><circle cx="808" cy="79" r="6" fill="#6A4A2A"/><circle cx="806" cy="77" r="2" fill="#A87A4A"/></g></g>
+<g class="hm-in" style="--d:12s"><g transform="translate(0 240)"><path d="M318 150 L412 172 M318 156 L412 174" stroke="#E9D4AE" stroke-width="2.6"/><path d="M786 146 L684 172 M786 152 L684 174" stroke="#E9D4AE" stroke-width="2.6"/><rect x="310" y="146" width="16" height="12" rx="3" fill="#8A6A44"/><rect x="778" y="142" width="16" height="12" rx="3" fill="#8A6A44"/></g></g>
+<g class="hm-pop" style="--d:24s"><g transform="translate(0 240)"><g transform="translate(876 236)"><rect width="56" height="34" rx="3" fill="#B98A5A"/><path d="M0 11 h56 M0 22 h56" stroke="#8A6040" stroke-width="2"/><rect x="-3" y="-4" width="62" height="6" rx="2" fill="#D9A86C"/></g></g></g>
+<g class="hm-pop" style="--d:25.5s"><g transform="translate(0 240)"><g transform="translate(876 236)"><circle cx="28" cy="-14" r="12" fill="#7A5232"/><ellipse cx="28" cy="-22" rx="8" ry="3" fill="#F4ECD8"/><path d="M30 -22 L38 -42" stroke="#E9846A" stroke-width="2.6" stroke-linecap="round"/><path d="M20 -16 q8 6 16 0" stroke="#A87A4A" stroke-width="1.4" fill="none"/></g></g></g>
+<g class="hm-pop" style="--d:28s"><g transform="translate(0 240)"><ellipse cx="650" cy="276" rx="12" ry="5" fill="#E9846A"/><ellipse cx="672" cy="280" rx="12" ry="5" fill="#E9846A"/><path d="M644 276 l8 -3 l4 4 M666 280 l8 -3 l4 4" stroke="#FBEFD9" stroke-width="1.6" fill="none"/></g></g>
+<g class="hm-pop" style="--d:31s"><g transform="translate(0 240)"><path d="M806 118 L784 122 V128" fill="none" stroke="#5A3A24" stroke-width="2"/><path d="M776 130 h16 l-2 20 h-12Z" fill="#FFE0A0" stroke="#8A6040" stroke-width="2"/><rect x="774" y="128" width="20" height="4" rx="1" fill="#8A6040"/><rect x="778" y="150" width="12" height="3" rx="1" fill="#8A6040"/></g></g>
+<g class="hm-in" style="--d:33s"><g transform="translate(0 240)"><circle cx="784" cy="142" r="44" fill="url(#hm-lamp)"/><circle cx="784" cy="140" r="5" fill="#FFF6D8" opacity=".8"/></g></g>
+</svg></div>
+<svg class="hm-p hm-sway" style="--x:404;--y:360;--w:290;--h:120;--d:14s" viewBox="404 120 290 120" aria-hidden="true"><path d="M412 172 Q548 196.2 684 172 Q548 227 412 172Z" fill="#C9A57A"/><g class="hm-pop" style="--d:21s"><g transform="translate(452 166) rotate(-20)"><rect width="40" height="26" rx="12" fill="#FBEFD9" stroke="#D9BE94" stroke-width="2"/><path d="M4 13 h32" stroke="#7FB0AE" stroke-width="4"/></g></g><g class="hm-settle" style="--d:17s"><g transform="rotate(-10 548 190)"><g transform="translate(512 144) scale(0.15) translate(-230 -330)"><ellipse cx="450" cy="900" rx="190" ry="26" fill="#000" opacity=".18"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF" stroke="#14121C" stroke-opacity=".38" stroke-width="16" stroke-linejoin="round"/><ellipse cx="469" cy="520" rx="25" ry="40" fill="#14121C"/><ellipse cx="556" cy="520" rx="25" ry="40" fill="#14121C"/><circle cx="420" cy="600" r="22" fill="#FF9AAE" opacity=".35"/><circle cx="600" cy="600" r="20" fill="#FF9AAE" opacity=".35"/><g stroke="#14121C" stroke-opacity=".42" stroke-width="10" stroke-linejoin="round"><ellipse cx="468" cy="404" rx="236" ry="52" fill="#EBCB8B"/><path d="M352 404 Q350 282 468 276 Q586 282 584 404 Q468 420 352 404Z" fill="#EBCB8B"/></g><path d="M356 372 Q468 392 580 372 L583 400 Q468 418 353 400Z" fill="#E9846A"/><g fill="none" stroke="#C79A55" stroke-width="6" opacity=".7"><path d="M380 330 Q468 318 556 330 M366 352 Q468 340 570 352"/><path d="M262 412 Q468 452 674 412 M300 380 Q260 396 290 420"/></g><ellipse cx="420" cy="306" rx="40" ry="14" fill="#FFFFFF" opacity=".35"/></g></g></g><path d="M412 172 Q548 216 684 172 Q548 277.6 412 172Z" fill="url(#hm-sling)"/><path d="M420 173 Q548 231.4 676 173" fill="none" stroke="#E9846A" stroke-width="6.285714285714286" opacity=".85"/><path d="M420 173 Q548 246.8 676 173" fill="none" stroke="#7FB0AE" stroke-width="4.888888888888889" opacity=".85"/><path d="M420 173 Q548 262.2 676 173" fill="none" stroke="#E9846A" stroke-width="6.285714285714286" opacity=".85"/><path d="M412 172 Q548 216 684 172" fill="none" stroke="#FFF6E6" stroke-width="2.8"/><path d="M432 176 Q548 273.2 664 176" fill="none" stroke="#A8805A" stroke-width="2.2" opacity=".5"/></svg>
+<svg class="hm-p hm-glide" style="--x:636;--y:322;--w:36;--h:14;--d:11s" viewBox="636 82 36 14" aria-hidden="true"><path d="M640 92 q7 -6 14 0 q7 -6 14 0" fill="none" stroke="#6A5A7A" stroke-width="1.8" stroke-linecap="round"/></svg>
+<svg class="hm-p hm-tw" style="--x:714.6;--y:456.6;--w:10.8;--h:10.8;--d:12s;--t:9s" viewBox="714.6 216.6 10.8 10.8" aria-hidden="true"><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="#FFFFFF" opacity="0.95" transform="translate(720 222) scale(1.5)"/></svg>
+<script>
+(function(){
+  var svgs = function(){ return Array.prototype.slice.call(document.querySelectorAll('svg')); };
+  var reduced = false;
+  function smil(){ svgs().forEach(function(s){ if (!s.pauseAnimations) return;
+    if (document.hidden || reduced) s.pauseAnimations(); else s.unpauseAnimations(); }); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); smil(); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced); smil();
+  });
+  // once the build-up has finished, drop its one-shot animations: held fades still made the big picture redraw
+  var art = document.getElementById('hm-art'), left = art.querySelectorAll(':scope > g[class]').length;
+  art.addEventListener('animationend', function(e){
+    if (e.target.parentNode === art && --left <= 0) document.body.classList.add('done'); });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

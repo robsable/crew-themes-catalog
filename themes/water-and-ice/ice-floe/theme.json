@@ -1,0 +1,54 @@
+{
+  "slug": "ice-floe",
+  "name": "Ice Floe",
+  "emoji": "🐧",
+  "level": 2,
+  "formatVersion": 1,
+  "version": "1.0.0",
+  "branding": {
+    "botName": "ICE CREW"
+  },
+  "codeTheme": {
+    "dark": "nord",
+    "light": "github-light"
+  },
+  "fonts": [
+    {
+      "family": "Varela Round",
+      "file": "varela-round-400.woff2",
+      "weight": 400,
+      "role": "sans"
+    },
+    {
+      "family": "Azeret Mono",
+      "file": "azeret-mono-vf.woff2",
+      "weight": 400,
+      "role": "mono"
+    },
+    {
+      "family": "Azeret Mono",
+      "file": "azeret-mono-vf.woff2",
+      "weight": 600,
+      "role": "mono"
+    }
+  ],
+  "overlays": [
+    {
+      "id": "waves",
+      "src": "overlays/waves.html",
+      "position": "fullscreen",
+      "layer": "behind",
+      "animation": "continuous",
+      "trigger": "continuous"
+    },
+    {
+      "id": "penguins",
+      "src": "overlays/penguins.html",
+      "position": "fullscreen",
+      "layer": "above",
+      "zIndex": 40,
+      "animation": "continuous",
+      "trigger": "idle-60s"
+    }
+  ]
+}

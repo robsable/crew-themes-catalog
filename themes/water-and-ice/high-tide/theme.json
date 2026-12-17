@@ -1,0 +1,88 @@
+{
+  "slug": "high-tide",
+  "name": "High Tide",
+  "emoji": "🌊",
+  "level": 2,
+  "formatVersion": 1,
+  "version": "1.0.0",
+  "branding": {
+    "botName": "TIDE CREW"
+  },
+  "codeTheme": {
+    "dark": "material-theme-ocean",
+    "light": "github-light"
+  },
+  "fonts": [
+    {
+      "family": "Mulish",
+      "file": "mulish-vf.woff2",
+      "weight": 400,
+      "role": "sans"
+    },
+    {
+      "family": "Mulish",
+      "file": "mulish-vf.woff2",
+      "weight": 500,
+      "role": "sans"
+    },
+    {
+      "family": "Mulish",
+      "file": "mulish-vf.woff2",
+      "weight": 600,
+      "role": "sans"
+    },
+    {
+      "family": "Mulish",
+      "file": "mulish-vf.woff2",
+      "weight": 700,
+      "role": "sans"
+    },
+    {
+      "family": "Fira Mono",
+      "file": "fira-mono-400.woff2",
+      "weight": 400,
+      "role": "mono"
+    },
+    {
+      "family": "Fira Mono",
+      "file": "fira-mono-500.woff2",
+      "weight": 500,
+      "role": "mono"
+    }
+  ],
+  "overlays": [
+    {
+      "id": "fish",
+      "src": "overlays/fish.html",
+      "position": "fullscreen",
+      "layer": "behind",
+      "animation": "continuous",
+      "trigger": "continuous"
+    },
+    {
+      "id": "tide",
+      "src": "overlays/tide.html",
+      "position": "fullscreen",
+      "layer": "above",
+      "zIndex": 40,
+      "animation": "continuous",
+      "trigger": "idle-60s"
+    },
+    {
+      "id": "crab",
+      "src": "overlays/crab.html",
+      "position": "bottom-right",
+      "layer": "above",
+      "zIndex": 35,
+      "pointerEvents": true,
+      "animation": "continuous",
+      "trigger": "continuous"
+    }
+  ],
+  "topbar": {
+    "dark": "topbar/dark.html",
+    "light": "topbar/light.html",
+    "height": "42px",
+    "hideOnMobile": true
+  }
+}

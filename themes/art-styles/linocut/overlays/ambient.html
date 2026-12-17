@@ -1,0 +1,129 @@
+<!doctype html>
+<!-- linocut always-on ambient overlay (layer: behind).
+Scene: A carved, ringed sun slowly turns in the upper-right corner while a few cream gulls glide by; in the bottom-left three rows of carved cobalt waves drift with a small sailboat rocking on them, and in the bottom-right the ghost bobs on the end of a pier holding its ink roller.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives in the bottom corners and the upper-right corner, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (cream paper with bold cobalt waves and an orange sun, a touch stronger); reducedMotion -> body.reduced (one still frame, no motion).
+     CSS animation only (sun ring turn, gull glide and wing beat, wave drift, boat rock, ghost bob); the script only handles messages and pausing.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>linocut ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible;opacity:var(--art)}
+.linocut-am-fade{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40px);mask-image:linear-gradient(to bottom,transparent,#000 40px)}
+.linocut-am-bob{animation:linocut-am-bob var(--t,7s) ease-in-out var(--k,0s) infinite}
+@keyframes linocut-am-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(var(--by,-2px))}}
+.linocut-am-sway{transform-box:view-box;transform-origin:0 0;animation:linocut-am-sway var(--t,7s) ease-in-out var(--k,0s) infinite}
+@keyframes linocut-am-sway{0%,100%{transform:rotate(calc(var(--a,2.5deg) * -1))}50%{transform:rotate(var(--a,2.5deg))}}
+.linocut-am-tw{animation:linocut-am-tw var(--t,7s) ease-in-out var(--k,0s) infinite}
+@keyframes linocut-am-tw{0%,100%{opacity:1}50%{opacity:.35}}
+.linocut-am-drift{animation:linocut-am-drift var(--t,30s) ease-in-out var(--k,0s) infinite alternate}
+@keyframes linocut-am-drift{from{transform:translateX(0)}to{transform:translateX(var(--dx,20px))}}
+.linocut-am-spin{transform-box:view-box;transform-origin:0 0;animation:linocut-am-spin var(--t,180s) linear infinite}
+@keyframes linocut-am-spin{to{transform:rotate(360deg)}}
+.linocut-am-flut{transform-box:view-box;transform-origin:0 0;animation:linocut-am-flut var(--t,.5s) ease-in-out infinite}
+@keyframes linocut-am-flut{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.4)}}
+body{--art:.6;--sky:#2134A8;--hat:#3B52D2;--sun:#F2A06B;--sunl:#B85A2A;--cream:#E8E4D8;--ink:#0E0E10;--w0:#2E46D8;--w1:#4A68F2;--w2:#6A88FF;--wl:#1E2C8A;--ray:#E8E4D8;--gull:#E8E4D8}
+body.light{--art:.72;--sky:#FAF7EE;--hat:#9DB0FF;--sun:#F2A06B;--sunl:#BA4900;--cream:#FAF7EE;--ink:#1E1E1D;--w0:#AFC0FF;--w1:#7F98FF;--w2:#325BFF;--wl:#1E3AC8;--ray:#325BFF;--gull:#325BFF}
+.linocut-am-rock{transform-box:view-box;transform-origin:0 0;animation:linocut-am-rock var(--t,8s) ease-in-out var(--k,0s) infinite}
+@keyframes linocut-am-rock{0%,100%{transform:rotate(-2.5deg) translateY(0)}50%{transform:rotate(2.5deg) translateY(-3px)}}
+#linocut-am-glow{position:fixed;right:0;top:42px;width:40vw;height:34vh;background:radial-gradient(ellipse 70% 60% at 100% 0%,rgba(106,136,255,.09),rgba(242,160,107,.04) 50%,rgba(242,160,107,0) 80%)}
+body.light #linocut-am-glow{background:radial-gradient(ellipse 70% 60% at 100% 0%,rgba(50,91,255,.07),rgba(186,73,0,.04) 50%,rgba(186,73,0,0) 80%)}
+#linocut-am-tr{right:clamp(10px,2vw,34px);top:52px;width:clamp(170px,17vw,250px);aspect-ratio:260/150}
+#linocut-am-bl{left:0;bottom:0;height:clamp(80px,13vh,140px);aspect-ratio:300/130}
+#linocut-am-br{right:0;bottom:0;height:clamp(100px,17vh,180px);aspect-ratio:220/170}
+</style></head>
+<body>
+<div id="linocut-am-glow" class="linocut-am-fade"></div>
+<svg id="linocut-am-tr" viewBox="0 0 260 150" aria-hidden="true"><g transform="translate(190 70) scale(.5)"><g class="linocut-am-spin" style="--t:160s"><path d="M117.0 0.0L141.0 0.0M113.0 30.3L159.4 42.7M101.3 58.5L122.1 70.5M82.7 82.7L116.7 116.7M58.5 101.3L70.5 122.1M30.3 113.0L42.7 159.4M0.0 117.0L0.0 141.0M-30.3 113.0L-42.7 159.4M-58.5 101.3L-70.5 122.1M-82.7 82.7L-116.7 116.7M-101.3 58.5L-122.1 70.5M-113.0 30.3L-159.4 42.7M-117.0 0.0L-141.0 0.0M-113.0 -30.3L-159.4 -42.7M-101.3 -58.5L-122.1 -70.5M-82.7 -82.7L-116.7 -116.7M-58.5 -101.3L-70.5 -122.1M-30.3 -113.0L-42.7 -159.4M-0.0 -117.0L-0.0 -141.0M30.3 -113.0L42.7 -159.4M58.5 -101.3L70.5 -122.1M82.7 -82.7L116.7 -116.7M101.3 -58.5L122.1 -70.5M113.0 -30.3L159.4 -42.7" style="stroke:var(--ray)" stroke-width="4" stroke-linecap="round"/></g><circle r="95" style="fill:var(--sun);stroke:var(--ink)" stroke-width="5"/><g class="linocut-am-spin" style="--t:90s"><g style="stroke:var(--sunl)" stroke-width="6"><circle r="27" fill="none" stroke-dasharray="13 3"/><circle r="49" fill="none" stroke-dasharray="25 6"/><circle r="72" fill="none" stroke-dasharray="36 9"/></g></g></g><g transform="translate(40 60)"><g class="linocut-am-drift" style="--t:20s;--k:-10s;--dx:30px"><g class="linocut-am-flut" style="--t:1.2s"><path transform="scale(0.7)" d="M-22 0 q11 -12 22 0 q11 -12 22 0" fill="none" style="stroke:var(--gull)" stroke-width="4" stroke-linecap="round"/></g></g></g><g transform="translate(90 100)"><g class="linocut-am-drift" style="--t:24s;--k:-12s;--dx:-24px"><g class="linocut-am-flut" style="--t:1.0s"><path transform="scale(0.55)" d="M-22 0 q11 -12 22 0 q11 -12 22 0" fill="none" style="stroke:var(--gull)" stroke-width="4" stroke-linecap="round"/></g></g></g><g transform="translate(30 128)"><g class="linocut-am-drift" style="--t:26s;--k:-13s;--dx:20px"><g class="linocut-am-flut" style="--t:1.4s"><path transform="scale(0.5)" d="M-22 0 q11 -12 22 0 q11 -12 22 0" fill="none" style="stroke:var(--gull)" stroke-width="4" stroke-linecap="round"/></g></g></g></svg>
+<svg id="linocut-am-bl" viewBox="0 0 300 130" aria-hidden="true"><defs><clipPath id="linocut-am-blc"><rect x="0" y="-100" width="300" height="230"/></clipPath></defs><g clip-path="url(#linocut-am-blc)"><g class="linocut-am-drift" style="--t:14s;--k:-0s;--dx:14px"><path d="M-60 40 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 V140 H-60Z" style="fill:var(--w0);stroke:var(--ink)" stroke-width="2.5"/><path d="M-60 40 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0" transform="translate(0 4)" fill="none" style="stroke:var(--cream)" stroke-width="2" stroke-dasharray="20 6 6 6"/></g><g transform="translate(190 42)"><g class="linocut-am-rock" style="--t:7s"><g transform="scale(0.4)"><path d="M-90 0 H90 L66 30 H-66Z" style="fill:var(--ink);stroke:var(--ink)" stroke-width="3"/><path d="M-60 12 H60" style="stroke:var(--cream)" stroke-width="3" stroke-dasharray="14 8"/><path d="M0 0 V-170" style="stroke:var(--ink)" stroke-width="6"/><path d="M-6 -160 L-80 -14 H-6Z" style="fill:var(--cream);stroke:var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M-20 -110 L-14 -24 M-40 -70 L-36 -24 M-58 -40 L-56 -24" style="stroke:var(--sky)" stroke-width="3"/><path d="M6 -150 L70 -16 H6Z" style="fill:var(--sun);stroke:var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M16 -110 L44 -24 M30 -70 L54 -24" style="stroke:var(--sunl)" stroke-width="3"/></g></g></g><g class="linocut-am-drift" style="--t:18s;--k:-3s;--dx:-14px"><path d="M-60 70 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 V140 H-60Z" style="fill:var(--w1);stroke:var(--ink)" stroke-width="2.5"/><path d="M-60 70 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0" transform="translate(0 4)" fill="none" style="stroke:var(--cream)" stroke-width="2" stroke-dasharray="20 6 6 6"/></g><g class="linocut-am-drift" style="--t:22s;--k:-6s;--dx:14px"><path d="M-60 100 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 V140 H-60Z" style="fill:var(--w2);stroke:var(--ink)" stroke-width="2.5"/><path d="M-60 100 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0 q22 -14 45 0 q22 8 45 0" transform="translate(0 4)" fill="none" style="stroke:var(--cream)" stroke-width="2" stroke-dasharray="20 6 6 6"/></g></g></svg>
+<svg id="linocut-am-br" viewBox="0 0 220 170" aria-hidden="true"><defs><linearGradient id="linocut-am-g-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6E3DA"/></linearGradient></defs><g style="fill:var(--ink)"><rect x="20" y="130" width="210" height="14"/><rect x="40" y="144" width="10" height="30"/><rect x="150" y="144" width="10" height="30"/></g><path d="M26 137 H220" style="stroke:var(--cream)" stroke-width="2" stroke-dasharray="12 6"/><ellipse cx="100" cy="130" rx="38" ry="4" style="fill:var(--ink)" opacity=".5"/><g class="linocut-am-bob" style="--t:7s;--by:-3px"><g transform="translate(14.3 -23.7) scale(0.1690)"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#linocut-am-g-body)" stroke="#0E0E10" stroke-opacity=".25" stroke-width="9"/><ellipse cx="470" cy="521" rx="25" ry="40" fill="#0E0E10"/><ellipse cx="557" cy="521" rx="25" ry="40" fill="#0E0E10"/><circle cx="478" cy="506" r="8" fill="#FFFFFF"/><circle cx="565" cy="506" r="8" fill="#FFFFFF"/><ellipse cx="420" cy="578" rx="22" ry="12" fill="#F2A06B" opacity=".45"/><ellipse cx="606" cy="576" rx="20" ry="11" fill="#F2A06B" opacity=".45"/><path d="M650 712 L772 676" stroke="#0E0E10" stroke-width="65" stroke-linecap="round"/><path d="M650 712 L772 676" stroke="#C9733E" stroke-width="44" stroke-linecap="round"/><path d="M660 704 L760 676" stroke="#F2A06B" stroke-width="12" stroke-linecap="round" opacity=".8"/><path d="M732 800 L790 676 L868 800" fill="none" stroke="#0E0E10" stroke-width="33" stroke-linejoin="round"/><path d="M732 800 L790 676 L868 800" fill="none" stroke="#B8B4A8" stroke-width="18" stroke-linejoin="round"/><rect x="712" y="770" width="176" height="66" rx="31" fill="#6A88FF" stroke="#0E0E10" stroke-width="13"/><path d="M738 788 H864" stroke="#A8BAFF" stroke-width="10" stroke-linecap="round"/><path d="M740 818 H860" stroke="#24359A" stroke-width="9" stroke-linecap="round"/><path d="M610 706 Q664 690 690 746 Q664 784 618 760 Q596 734 610 706Z" fill="url(#linocut-am-g-body)" stroke="#0E0E10" stroke-opacity=".3" stroke-width="9" transform="translate(-8 -32)"/></g></g></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

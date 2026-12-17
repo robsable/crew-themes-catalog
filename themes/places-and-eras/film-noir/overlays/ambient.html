@@ -1,0 +1,234 @@
+<!doctype html>
+<!-- film-noir always-on ambient overlay (layer: behind).
+Scene: Very faint venetian-blind slats slant across the upper-right corner while slow rain streaks slide down the left and right edges; a low grayscale skyline runs along the bottom with a dim streetlamp in the bottom-left corner and the fedora ghost waiting in its glow, an occasional drip trickling down the pane.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives along the bottom edge and corners, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (old-newsprint grays, ink slat shadows and dark rain); reducedMotion -> body.reduced (one still frame, no motion).
+     Canvas (edge rain, drips) redraws at most 30 fps from the clock; CSS animation for the blinds drift, lamp glow and ghost.
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>film-noir ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;
+  --slat:255,255,255; --slat-a:.035; --far:#161616; --far-op:.9; --near:#1C1C1C; --win:#2E2E2E; --lit:#5C5C5C; --curb:#3A3A3A;
+  --post:#3A3A3A; --ink:#0E0E0E; --glow-a:.10}
+body.light{--slat:20,20,20; --slat-a:.05; --far:#DDD9CF; --far-op:.95; --near:#D2CEC3; --win:#E8E5DC; --lit:#FBFAF6; --curb:#BDB9AE;
+  --post:#8A867E; --ink:#5C5C5C; --glow-a:.30}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#film-noir-am-blinds{position:fixed;right:0;top:42px;width:min(46vw,620px);height:min(52vh,460px);overflow:hidden;
+  -webkit-mask-image:radial-gradient(ellipse 100% 100% at 100% 0,#000 20%,transparent 78%);mask-image:radial-gradient(ellipse 100% 100% at 100% 0,#000 20%,transparent 78%);
+  animation:film-noir-am-fade 40s ease-in-out infinite}
+/* The slats drift by moving a 12px-taller layer (GPU) rather than its background-position (a repaint every frame). */
+#film-noir-am-blinds::before{content:"";position:absolute;left:0;right:0;top:-12px;bottom:0;
+  background:repeating-linear-gradient(-14deg,rgba(var(--slat),var(--slat-a)) 0 18px,rgba(var(--slat),0) 18px 44px) 0 12px / 100% calc(100% - 12px);
+  animation:film-noir-am-drift 40s ease-in-out infinite}
+body.paused #film-noir-am-blinds::before{animation-play-state:paused!important}
+body.reduced #film-noir-am-blinds::before{animation:none!important}
+@keyframes film-noir-am-fade{0%,100%{opacity:1}50%{opacity:.7}}
+@keyframes film-noir-am-drift{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
+#film-noir-am-city{position:fixed;left:0;bottom:0;width:100%;height:clamp(40px,7vh,80px)}
+#film-noir-am-lamp{position:fixed;left:0;bottom:0;height:clamp(140px,24vh,240px);aspect-ratio:160/160;overflow:visible}
+.glow{animation:film-noir-am-glow 9s ease-in-out infinite}
+@keyframes film-noir-am-glow{0%,100%{opacity:1}50%{opacity:.75}}
+.bob{animation:film-noir-am-bob 7s ease-in-out infinite}
+@keyframes film-noir-am-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#film-noir-am-lamp{translate:136px 0}
+</style></head>
+<body>
+<div id="film-noir-am-blinds"></div>
+<canvas id="film-noir-am-c"></canvas>
+<svg id="film-noir-am-city" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
+ <path d="M0 26H20V18H34V30H70V36H96V22H112V14H126V24H150V38H210V40H250V28H262V20H280V32H316V38H340V24H360V30H400V60H0Z" style="fill:var(--far);opacity:var(--far-op)"/>
+ <path d="M0 50H400V60H0Z" style="fill:var(--near)"/>
+ <path d="M0 50H400" style="stroke:var(--curb)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+</svg>
+<svg id="film-noir-am-lamp" viewBox="0 0 160 160" aria-hidden="true">
+ <defs>
+  <linearGradient id="film-noir-am-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".16"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/></linearGradient>
+  <radialGradient id="film-noir-am-gl" cx=".5" cy=".5" r=".5"><stop offset=".15" stop-color="#FFFFFF" stop-opacity=".45"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+  <linearGradient id="film-noir-am-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F4F4F4"/><stop offset="1" stop-color="#C8C8C8"/></linearGradient>
+ </defs>
+ <g class="glow" style="opacity:1">
+  <path d="M56 40L18 152H100Z" fill="url(#film-noir-am-cone)" style="opacity:calc(var(--glow-a)*8)"/>
+  <ellipse cx="60" cy="153" rx="40" ry="3.5" fill="#FFFFFF" style="opacity:var(--glow-a)"/>
+  <circle cx="56" cy="37" r="12" fill="url(#film-noir-am-gl)"/>
+ </g>
+ <g stroke-linecap="round" fill="none">
+  <path d="M86 154V32Q86 22 76 22H62Q56 22 56 28" style="stroke:var(--ink)" stroke-width="4.6"/>
+  <path d="M86 154V32Q86 22 76 22H62Q56 22 56 28" style="stroke:var(--post)" stroke-width="2.8"/>
+ </g>
+ <path d="M50 36L52.5 29H59.5L62 36Z" style="fill:var(--post);stroke:var(--ink)" stroke-width="1" stroke-linejoin="round"/>
+ <circle cx="56" cy="37" r="2" fill="#FFFFFF" opacity=".8"/>
+ <ellipse cx="44" cy="154" rx="13" ry="1.8" fill="#0E0E0E" opacity=".35"/>
+ <g class="bob" opacity=".9"><g transform="translate(14 98) scale(0.06)">
+  <path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#film-noir-am-body)" stroke="#0E0E0E" stroke-opacity=".3" stroke-width="12"/>
+  <path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="#0E0E0E"/>
+  <path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#0E0E0E"/>
+  <circle cx="478" cy="500" r="10" fill="#FFFFFF" opacity=".85"/><circle cx="565" cy="500" r="10" fill="#FFFFFF" opacity=".85"/>
+  <g stroke="#0E0E0E" stroke-opacity=".4" stroke-width="12" stroke-linejoin="round">
+   <path d="M266 602L244 546L338 618Z" fill="#8A8A8A"/><path d="M652 596L680 538L594 616Z" fill="#8A8A8A"/>
+   <path d="M264 596Q460 652 656 590L654 640Q460 700 260 646Z" fill="#BDBDBD"/>
+   <path d="M322 634L458 672L430 780Q380 720 322 634Z" fill="#A6A6A6"/><path d="M612 628L482 672L512 776Q568 712 612 628Z" fill="#A6A6A6"/>
+  </g>
+  <path d="M300 622Q460 668 624 614" fill="none" stroke="#E0E0E0" stroke-opacity=".7" stroke-width="10.8" stroke-linecap="round"/>
+  <g transform="rotate(-7 470 410)">
+   <g stroke="#0E0E0E" stroke-opacity=".4" stroke-width="12" stroke-linejoin="round">
+    <ellipse cx="470" cy="420" rx="246" ry="46" fill="#2A2A2A"/>
+    <path d="M346 416C334 352 364 300 470 296C576 300 606 352 594 416Q470 438 346 416Z" fill="#3A3A3A"/>
+   </g>
+   <path d="M418 306Q470 350 522 306" fill="none" stroke="#1A1A1A" stroke-width="15.6" stroke-linecap="round"/>
+   <path d="M372 340Q392 316 426 308" fill="none" stroke="#9A9A9A" stroke-opacity=".7" stroke-width="14.4" stroke-linecap="round"/>
+   <path d="M344 386Q470 406 596 386L594 416Q470 438 346 416Z" fill="#141414"/>
+   <path d="M250 414Q470 456 690 414" fill="none" stroke="#6A6A6A" stroke-width="9.6" stroke-linecap="round" opacity=".8"/>
+  </g>
+ </g></g>
+</svg>
+<script>
+(function(){
+  var cv = document.getElementById('film-noir-am-c'), ctx = cv.getContext('2d');
+  var W = 0, H = 0, dpr = 1, light = false, reduced = false, raf = 0, last = -1e9;
+  var t0 = performance.now(), pausedAt = t0, pausedTotal = 0;
+  var TOP = 42;
+  function now(){ return ((document.hidden ? pausedAt : performance.now()) - t0 - pausedTotal) / 1000; }
+  function rnd(i){ var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  var drops = [];
+  for (var i = 0; i < 44; i++){
+    var side = i % 2, ux = Math.pow(rnd(i), 1.6) * .12;
+    drops.push({x: side ? 1 - ux : ux, sp: 70 + rnd(i + 50) * 60, len: 10 + rnd(i + 90) * 14, ph: rnd(i + 130), a: .05 + rnd(i + 170) * .08});
+  }
+  var drips = [];
+  for (var j = 0; j < 4; j++) drips.push({x: j % 2 ? 1 - (.02 + rnd(j + 400) * .07) : .02 + rnd(j + 400) * .07, y0: .2 + rnd(j + 410) * .3, p: 17 + rnd(j + 420) * 9, ph: rnd(j + 430) * 20});
+  function resize(){
+    dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    frame();
+  }
+  function col(a){ return (light ? 'rgba(30,30,30,' : 'rgba(217,217,217,') + a.toFixed(3) + ')'; }
+  function drawRain(t){
+    var span = H - TOP + 40, k = .19;
+    ctx.lineWidth = 1; ctx.lineCap = 'round';
+    for (var i = 0; i < drops.length; i++){
+      var d = drops[i], y = TOP - 20 + ((t * d.sp / span + d.ph) % 1) * span;
+      var x = d.x * W - (y - TOP) * k * .25;
+      var fade = Math.min(1, (y - TOP) / 80), a = d.a * Math.max(0, fade) * (light ? 1.2 : 1);
+      if (a <= 0) continue;
+      ctx.strokeStyle = col(a);
+      ctx.beginPath(); ctx.moveTo(x, Math.max(TOP, y)); ctx.lineTo(x - d.len * k, y + d.len); ctx.stroke();
+    }
+  }
+  function drawDrips(t){
+    for (var i = 0; i < drips.length; i++){
+      var d = drips[i], p = ((t + d.ph) % d.p) / d.p; if (p > .7) continue;
+      var q = p / .7, e = q * q * (3 - 2 * q), x = d.x * W, y = TOP + H * d.y0 + e * H * .28;
+      var a = Math.sin(q * Math.PI) * (light ? .16 : .14);
+      var g = ctx.createLinearGradient(x, y - 26, x, y);
+      g.addColorStop(0, col(0)); g.addColorStop(1, col(a * .7));
+      ctx.strokeStyle = g; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(x, Math.max(TOP, y - 26)); ctx.lineTo(x, y); ctx.stroke();
+      ctx.fillStyle = col(a); ctx.beginPath(); ctx.arc(x, y + 1, 1.9, 0, 6.283); ctx.fill();
+    }
+  }
+  function frame(){
+    var t = reduced ? 13.7 : now();
+    ctx.clearRect(0, 0, W, H);
+    drawRain(t); drawDrips(t);
+  }
+  function loop(ts){
+    raf = 0; if (document.hidden || reduced) return;
+    if (ts - last >= 33){ last = ts; frame(); }
+    raf = requestAnimationFrame(loop);
+  }
+  function start(){ if (!raf && !document.hidden && !reduced) raf = requestAnimationFrame(loop); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+    if (document.hidden){ pausedAt = performance.now(); if (raf){ cancelAnimationFrame(raf); raf = 0; } }
+    else { pausedTotal += performance.now() - pausedAt; start(); }
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    light = d.mode === 'light'; document.body.classList.toggle('light', light);
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced);
+    frame(); if (reduced && raf){ cancelAnimationFrame(raf); raf = 0; } else start();
+  });
+  window.addEventListener('resize', resize);
+  document.body.classList.toggle('paused', document.hidden);
+  resize(); start();
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

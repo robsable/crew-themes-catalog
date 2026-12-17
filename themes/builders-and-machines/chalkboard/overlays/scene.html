@@ -1,0 +1,211 @@
+<!doctype html>
+<!-- chalkboard idle-scene overlay.
+     Scene: chalkboard. The screen dims to slate-green board; the chalk ghost by the wooden tray doodles in chalk, line by line: a smiling sun, a little sum (1+1=2, ticked), a rocket with a dotted trail, a star and a sparkle; then the eraser lifts off the tray and sweeps it all away right to left in a dusty cloud, settles back, and the doodles start again (24 s loop).
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (cream notebook veil, crayon-dark chalk tints); reducedMotion -> body.reduced (one finished still frame).
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>chalkboard idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;
+  --wh:#F1EFE3; --ye:#F7E08A; --gr:#A8E6B0; --pk:#F7B7C4; --bl:#A7D8F0; --rd:#F7A1A1; --pu:#C9B6F2; --dust:241,239,227; --ink:#12201A}
+body.light{--wh:#1E2A24; --ye:#8A5D00; --gr:#2E7A3A; --pk:#A63A5A; --bl:#2A5F96; --rd:#B3261E; --pu:#6B3FC4; --dust:90,106,96}
+.veil{position:fixed;inset:0;background:rgba(24,34,29,.62);animation:chalkboard-ov-veil 3s ease-out both}
+body.light .veil{background:rgba(244,241,230,.62)}
+@keyframes chalkboard-ov-veil{from{opacity:0}to{opacity:1}}
+svg{position:fixed;display:block;overflow:visible}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+
+.smudge{position:fixed;inset:0;background:
+  radial-gradient(ellipse 22vw 4vh at 30vw 62vh,rgba(var(--dust),.05),transparent),
+  radial-gradient(ellipse 18vw 3vh at 70vw 30vh,rgba(var(--dust),.045),transparent),
+  radial-gradient(ellipse 16vw 3vh at 56vw 76vh,rgba(var(--dust),.04),transparent);
+  animation:chalkboard-ov-veil 4s ease-out both}
+.ch{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ch *{stroke-dasharray:1;stroke-dashoffset:0}
+#chalkboard-ov-sun{left:9vw;top:13vh;height:22vh;aspect-ratio:1}
+#chalkboard-ov-sum{left:33vw;top:17vh;width:28vw;aspect-ratio:41/13}
+#chalkboard-ov-rocket{right:7vw;top:11vh;width:25vw;aspect-ratio:100/80}
+#chalkboard-ov-star{left:63vw;top:52vh;height:9vh;aspect-ratio:1}
+#chalkboard-ov-spark{left:28vw;top:44vh;height:4.6vh;aspect-ratio:1}
+#chalkboard-ov-sun *{animation:chalkboard-ov-d1 24s linear 2s infinite both}
+#chalkboard-ov-sum *{animation:chalkboard-ov-d2 24s linear 2s infinite both}
+#chalkboard-ov-rocket *{animation:chalkboard-ov-d3 24s linear 2s infinite both}
+#chalkboard-ov-star *,#chalkboard-ov-spark *{animation:chalkboard-ov-d4 24s linear 2s infinite both}
+#chalkboard-ov-rocket .flame{animation:chalkboard-ov-d3 24s linear 2s infinite both,chalkboard-ov-flick 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}
+@keyframes chalkboard-ov-d1{0%{stroke-dashoffset:1}10%,100%{stroke-dashoffset:0}}
+@keyframes chalkboard-ov-d2{0%,10%{stroke-dashoffset:1}27%,100%{stroke-dashoffset:0}}
+@keyframes chalkboard-ov-d3{0%,27%{stroke-dashoffset:1}40%,100%{stroke-dashoffset:0}}
+@keyframes chalkboard-ov-d4{0%,40%{stroke-dashoffset:1}47%,100%{stroke-dashoffset:0}}
+@keyframes chalkboard-ov-flick{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.45)}}
+#chalkboard-ov-rocket{animation:chalkboard-ov-w1 24s linear 2s infinite both}
+#chalkboard-ov-star,#chalkboard-ov-sum{animation:chalkboard-ov-w2 24s linear 2s infinite both}
+#chalkboard-ov-sun,#chalkboard-ov-spark{animation:chalkboard-ov-w3 24s linear 2s infinite both}
+@keyframes chalkboard-ov-w1{0%,66%{opacity:1}70%,100%{opacity:0}}
+@keyframes chalkboard-ov-w2{0%,69%{opacity:1}74%,100%{opacity:0}}
+@keyframes chalkboard-ov-w3{0%,73%{opacity:1}78%,100%{opacity:0}}
+
+.dust{position:fixed;width:var(--s);height:calc(var(--s)*.7);margin:calc(var(--s)*-.35) 0 0 calc(var(--s)*-.5);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(var(--dust),.55),rgba(var(--dust),0));opacity:0;
+  animation:chalkboard-ov-dust 24s ease-out calc(2s + var(--o)) infinite both}
+body.light .dust{background:radial-gradient(closest-side,rgba(var(--dust),.32),rgba(var(--dust),0))}
+@keyframes chalkboard-ov-dust{0%,67%{opacity:0;transform:translateY(12px) scale(.5)}71%{opacity:.85;transform:translateY(0) scale(1)}84%{opacity:0;transform:translateY(-44px) scale(1.5)}100%{opacity:0;transform:translateY(-44px) scale(1.5)}}
+.mote{position:fixed;width:3px;height:3px;border-radius:50%;background:rgba(var(--dust),.7);opacity:0;
+  animation:chalkboard-ov-mote 24s ease-out calc(2s + var(--o)) infinite both}
+@keyframes chalkboard-ov-mote{0%,68%{opacity:0;transform:translate(0,0)}72%{opacity:.8}90%{opacity:0;transform:translate(var(--dx),18vh)}100%{opacity:0;transform:translate(var(--dx),18vh)}}
+
+#chalkboard-ov-tray{left:-1vw;bottom:0;width:102vw;height:3.2vh}
+#chalkboard-ov-chalks{left:44vw;bottom:3.2vh;height:1.4vh;aspect-ratio:44/4.4}
+#chalkboard-ov-eraser{position:fixed;right:9vw;bottom:3vh;width:8vw;aspect-ratio:34/13;
+  animation:chalkboard-ov-sweep 24s ease-in-out 2s infinite both}
+#chalkboard-ov-eraser svg{position:absolute;inset:0;width:100%;height:100%}
+@keyframes chalkboard-ov-sweep{0%,62%{transform:translate(0,0) rotate(0)}65%{transform:translate(-3vw,-60vh) rotate(-10deg)}
+  68%{transform:translate(-14vw,-70vh) rotate(8deg)}71%{transform:translate(-36vw,-60vh) rotate(-6deg)}
+  74%{transform:translate(-55vw,-72vh) rotate(7deg)}77%{transform:translate(-74vw,-64vh) rotate(-5deg)}
+  83%{transform:translate(-34vw,-22vh) rotate(0)}88%,100%{transform:translate(0,0) rotate(0)}}
+#chalkboard-ov-ghost{left:4vw;bottom:3.4vh;height:29vh;aspect-ratio:800/610}
+.bob{animation:chalkboard-ov-bob 4s ease-in-out infinite}
+@keyframes chalkboard-ov-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.squig{stroke-dasharray:1;animation:chalkboard-ov-squig 5s ease-in-out infinite}
+@keyframes chalkboard-ov-squig{0%{stroke-dashoffset:0}4%,15%{stroke-dashoffset:1}50%,100%{stroke-dashoffset:0}}
+.crumb{animation:chalkboard-ov-crumb var(--cd) ease-in infinite}
+@keyframes chalkboard-ov-crumb{0%{transform:translateY(0);opacity:1}100%{transform:translateY(70px);opacity:0}}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#chalkboard-ov-ghost{translate:95px 0}
+</style></head>
+<body>
+<div class="veil" id="chalkboard-ov-veil"></div>
+<div class="smudge" id="chalkboard-ov-smudge"></div>
+
+<svg id="chalkboard-ov-sun" class="ch" viewBox="-28 -28 56 56" aria-hidden="true" style="stroke:var(--ye)" stroke-width="2.2" opacity=".95"><circle r="13" pathLength="1"/><path pathLength="1" d="M0 -18 V-24 M12.7 -12.7 L17 -17 M18 0 H24 M12.7 12.7 L17 17 M0 18 V24 M-12.7 12.7 L-17 17 M-18 0 H-24 M-12.7 -12.7 L-17 -17"/><path pathLength="1" stroke-width="1.7" d="M-6.5 -3 Q-5 -5.6 -3.5 -3 M3.5 -3 Q5 -5.6 6.5 -3 M-6 3.4 Q0 9 6 3.4"/></svg>
+
+<svg id="chalkboard-ov-sum" class="ch" viewBox="11 9 41 13" aria-hidden="true" stroke-width=".62"><g style="stroke:var(--wh)" opacity=".92"><path pathLength="1" d="M13 12.6 L14.3 11 V18"/><path pathLength="1" d="M18.4 14.5 H22.6 M20.5 12.4 V16.6"/><path pathLength="1" d="M25.6 12.6 L26.9 11 V18"/><path pathLength="1" d="M31 13.6 H35 M31 15.8 H35"/><path pathLength="1" d="M38 12.6 Q40 10.2 42 12.4 Q42.4 14.4 38 18 H42.4"/></g><path pathLength="1" d="M45 15.6 L46.6 17.4 L50 12.4" style="stroke:var(--gr)"/><path pathLength="1" d="M14 21 Q30 19.6 49 20.6" style="stroke:var(--pk)" stroke-width=".42" opacity=".85"/></svg>
+
+<svg id="chalkboard-ov-rocket" class="ch" viewBox="0 0 100 80" aria-hidden="true"><path pathLength="1" d="M4 74 Q40 72 66 44" style="stroke:var(--wh)" stroke-width="1.1" opacity=".55"/><g transform="translate(78 30) rotate(40) scale(2.6)" stroke-width=".7"><path pathLength="1" d="M0 -7.6 C3 -4.6 3 1.6 2.2 4.6 H-2.2 C-3 1.6 -3 -4.6 0 -7.6Z" style="stroke:var(--bl)"/><circle pathLength="1" cx="0" cy="-2" r="1.2" style="stroke:var(--bl)"/><path pathLength="1" d="M-2.4 1.6 L-4.4 5.4 L-2.2 4.6 M2.4 1.6 L4.4 5.4 L2.2 4.6" style="stroke:var(--bl)"/><path class="flame" pathLength="1" d="M-1.2 5.6 Q0 9.6 1.2 5.6" style="stroke:var(--rd)"/></g></svg>
+
+<svg id="chalkboard-ov-star" class="ch" viewBox="-11 -11 22 22" aria-hidden="true"><path pathLength="1" d="M0 -8 L2.4 -2.4 L8.4 -2 L3.8 1.8 L5.2 7.6 L0 4.4 L-5.2 7.6 L-3.8 1.8 L-8.4 -2 L-2.4 -2.4Z" style="stroke:var(--pu)" stroke-width="1.4"/></svg>
+<svg id="chalkboard-ov-spark" class="ch" viewBox="-5 -5 10 10" aria-hidden="true"><path pathLength="1" d="M0 -3.6 l1 2.6 l2.6 1 l-2.6 1 l-1 2.6 l-1 -2.6 l-2.6 -1 l2.6 -1z" style="stroke:var(--ye)" stroke-width=".8"/></svg>
+
+<i class="dust" style="left:82vw;top:28vh;--s:22vw;--o:0s"></i>
+<i class="dust" style="left:70vw;top:56vh;--s:14vw;--o:.7s"></i>
+<i class="dust" style="left:50vw;top:24vh;--s:24vw;--o:1s"></i>
+<i class="dust" style="left:34vw;top:46vh;--s:12vw;--o:1.8s"></i>
+<i class="dust" style="left:19vw;top:24vh;--s:20vw;--o:2.3s"></i>
+<i class="mote" style="left:80vw;top:30vh;--o:.2s;--dx:-2vw"></i>
+<i class="mote" style="left:66vw;top:40vh;--o:.6s;--dx:1vw"></i>
+<i class="mote" style="left:54vw;top:22vh;--o:1s;--dx:-1vw"></i>
+<i class="mote" style="left:44vw;top:32vh;--o:1.4s;--dx:2vw"></i>
+<i class="mote" style="left:30vw;top:26vh;--o:1.9s;--dx:-1.5vw"></i>
+<i class="mote" style="left:18vw;top:34vh;--o:2.4s;--dx:1vw"></i>
+<i class="mote" style="left:12vw;top:20vh;--o:2.6s;--dx:-1vw"></i>
+
+<svg id="chalkboard-ov-tray" viewBox="0 0 400 10" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="chalkboard-ov-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B88A55"/><stop offset="1" stop-color="#6E4C2E"/></linearGradient></defs><rect width="400" height="10" fill="url(#chalkboard-ov-wood)"/><path d="M0 .6 H400" stroke="#E2C08A" stroke-width="1" opacity=".8" vector-effect="non-scaling-stroke"/></svg>
+<svg id="chalkboard-ov-chalks" viewBox="0 0 44 4.4" aria-hidden="true"><g stroke="#12201A" stroke-opacity=".6" stroke-width=".5"><rect x="0" y=".2" width="14" height="4" rx="1.8" fill="#F7B7C4"/><rect x="18" y=".6" width="10" height="3.6" rx="1.6" fill="#F1EFE3"/><rect x="32" y=".2" width="12" height="4" rx="1.8" fill="#A7D8F0"/></g></svg>
+<div id="chalkboard-ov-eraser"><svg viewBox="313 155 36 15" aria-hidden="true"><g stroke="#12201A" stroke-opacity=".7" stroke-width="1"><rect x="314" y="156" width="34" height="11" rx="2.6" fill="#A7D8F0"/><rect x="314" y="164" width="34" height="5" rx="1.6" fill="#6E7A72"/></g><path d="M318 158.6 H344" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1" stroke-linecap="round"/></svg></div>
+
+<svg id="chalkboard-ov-ghost" viewBox="220 290 800 610" aria-hidden="true"><defs><linearGradient id="chalkboard-ov-body" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCEFE0"/></linearGradient><linearGradient id="chalkboard-ov-rim" x1="0" y1="0" x2="1" y2="0"><stop offset=".62" stop-color="#F7E08A" stop-opacity="0"/><stop offset="1" stop-color="#F7E08A" stop-opacity=".35"/></linearGradient><linearGradient id="chalkboard-ov-chalk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4C2"/><stop offset="1" stop-color="#F7E08A"/></linearGradient></defs>
+<ellipse cx="450" cy="892" rx="170" ry="9" fill="#12201A" opacity=".4"/>
+<path class="squig" pathLength="1" d="M770 520 Q810 470 850 510 T930 500 T1000 480" fill="none" style="stroke:var(--ye)" stroke-width="16" stroke-linecap="round" opacity=".9"/>
+<g style="fill:var(--ye)"><circle class="crumb" cx="760" cy="530" r="6" style="--cd:2.6s"/><circle class="crumb" cx="776" cy="522" r="4.5" style="--cd:3.4s"/></g>
+<g class="bob">
+<path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#chalkboard-ov-body)" stroke="#12201A" stroke-opacity=".3" stroke-width="12"/>
+<path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#chalkboard-ov-rim)"/>
+<path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z" fill="#12201A"/>
+<path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#12201A"/>
+<g transform="rotate(-14 400 598)"><ellipse cx="400" cy="598" rx="46" ry="20" fill="#F7E08A" opacity=".55"/><ellipse cx="392" cy="594" rx="26" ry="10" fill="#F7E08A" opacity=".5"/></g>
+<g fill="#B9C6BC"><circle cx="372" cy="580" r="7"/><circle cx="420" cy="612" r="6"/><circle cx="430" cy="586" r="5"/></g>
+<ellipse cx="600" cy="590" rx="26" ry="14" fill="#F7B7C4" opacity=".55"/>
+<g stroke="#12201A" stroke-opacity=".4" stroke-width="12" stroke-linejoin="round"><rect x="615" y="552" width="170" height="46" rx="14" fill="url(#chalkboard-ov-chalk)" transform="rotate(-42 700 575)"/><ellipse cx="640" cy="636" rx="38" ry="30" fill="#FFFFFF" transform="rotate(-30 640 636)"/></g>
+<path d="M664 598 L744 526" stroke="#FFFFFF" stroke-opacity=".65" stroke-width="9" stroke-linecap="round"/>
+</g></svg>
+<script>
+(function(){
+  var svgs = function(){ return Array.prototype.slice.call(document.querySelectorAll('svg')); };
+  var reduced = false;
+  function smil(){ svgs().forEach(function(s){ if (!s.pauseAnimations) return;
+    if (document.hidden || reduced) s.pauseAnimations(); else s.unpauseAnimations(); }); }
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); smil(); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    reduced = !!d.reducedMotion; document.body.classList.toggle('reduced', reduced); smil();
+  });
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

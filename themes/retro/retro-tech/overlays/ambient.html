@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- retro-tech always-on ambient overlay (layer: behind).
+Scene: A quiet desk corner: two faint floppy disks rest in the bottom-right corner on a faint wooden desk edge along the bottom, with one small teal sparkle that glints now and then; the middle stays empty.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives at the edges.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (the same floppies a little stronger on the putty paper, a darker wood edge); reducedMotion -> body.reduced (one still frame).
+     Performance: the desk edge and floppies are still <svg>s; the sparkle is its own tiny <svg>, opacity only (1 loop).
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>retro-tech ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+body{pointer-events:none;--a:.2;--edge:#B08A62;--eo:.10;--tw:#9FEAE4}
+body.light{--a:.26;--edge:#8C6A48;--eo:.10;--tw:#0F7A75}
+#retro-tech-amb-edge{left:0;bottom:0;width:100vw;height:3vh;opacity:var(--eo)}
+#retro-tech-amb-disks{right:clamp(18px,3vw,60px);bottom:clamp(10px,2vh,24px);width:clamp(96px,8vw,150px);height:auto;opacity:var(--a)}
+.retro-tech-amb-tw{right:clamp(110px,10.5vw,200px);bottom:clamp(70px,10vh,120px);width:7px;opacity:.5;animation:retro-tech-amb-tw 9s ease-in-out infinite}
+@keyframes retro-tech-amb-tw{0%,100%{opacity:.5}50%{opacity:.05}}
+</style></head>
+<body>
+<svg id="retro-tech-amb-edge" viewBox="0 0 1200 20" preserveAspectRatio="none" aria-hidden="true"><rect y="3" width="1200" height="17" fill="var(--edge)" opacity=".5"/><path d="M0 2 H1200" stroke="var(--edge)" stroke-width="3"/></svg>
+<svg id="retro-tech-amb-disks" viewBox="455 222 112 90" aria-hidden="true"><defs><linearGradient id="rta-case" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4ECD9"/><stop offset="0.5" stop-color="#E3D6BA"/><stop offset="1" stop-color="#B9AA8A"/></linearGradient><linearGradient id="rta-screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F5E5A"/><stop offset="0.6" stop-color="#174744"/><stop offset="1" stop-color="#0F3230"/></linearGradient><linearGradient id="rta-disk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3C6FB0"/><stop offset="1" stop-color="#22467A"/></linearGradient><linearGradient id="rta-desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8C6A48"/><stop offset="0.25" stop-color="#7A5A3C"/><stop offset="1" stop-color="#4E3826"/></linearGradient><radialGradient id="rta-scr" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#9FEAE4" stop-opacity=".35"/><stop offset="1" stop-color="#9FEAE4" stop-opacity="0"/></radialGradient></defs><g transform="translate(500 236) rotate(0) scale(0.9)"><path d="M0 3 Q0 0 3 0 H54 L60 6 V57 Q60 60 57 60 H3 Q0 60 0 57Z" fill="url(#rta-disk)" stroke="#0E1E36" stroke-opacity=".55" stroke-width="1.5"/><rect x="14" y="0" width="30" height="18" rx="1" fill="#C9CFD6"/><rect x="16" y="1.5" width="26" height="15" fill="#AEB6BF"/><rect x="33" y="3" width="6" height="11" fill="#22467A"/><rect x="8" y="27" width="44" height="30" rx="2" fill="#FFF8E6"/><path d="M13 35 h30 M13 42 h22 M13 49 h26" stroke="#8C98A8" stroke-width="1.6" stroke-linecap="round"/><rect x="3" y="51" width="4" height="4" fill="#0E1E36" opacity=".6"/><path d="M2 3 H54" stroke="#FFFFFF" stroke-opacity=".25" stroke-width="1.5"/></g><g transform="translate(466 258) rotate(-12) scale(0.7)"><path d="M0 3 Q0 0 3 0 H54 L60 6 V57 Q60 60 57 60 H3 Q0 60 0 57Z" fill="url(#rta-disk)" stroke="#0E1E36" stroke-opacity=".55" stroke-width="1.5"/><rect x="14" y="0" width="30" height="18" rx="1" fill="#C9CFD6"/><rect x="16" y="1.5" width="26" height="15" fill="#AEB6BF"/><rect x="33" y="3" width="6" height="11" fill="#22467A"/><rect x="8" y="27" width="44" height="30" rx="2" fill="#FFF8E6"/><path d="M13 35 h30 M13 42 h22 M13 49 h26" stroke="#8C98A8" stroke-width="1.6" stroke-linecap="round"/><rect x="3" y="51" width="4" height="4" fill="#0E1E36" opacity=".6"/><path d="M2 3 H54" stroke="#FFFFFF" stroke-opacity=".25" stroke-width="1.5"/></g></svg>
+<svg class="retro-tech-amb-tw" viewBox="-3 -3 6 6" aria-hidden="true"><path d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="var(--tw)"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

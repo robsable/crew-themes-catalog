@@ -1,0 +1,230 @@
+<!doctype html>
+<!-- Coffee House always-on scene (overlay, layer "behind": fullscreen transparent iframe under the chat, click-through).
+Scene: A rainy café window: slow raindrops trickle down the side edges over warm blurred street-light bokeh, and the beret ghost is a faint reflection in the glass, holding a tiny cup.
+     Light mode: a gentle drizzle on a bright morning window (pale sky and sun bokeh, darker drop rims).
+     The middle of the screen is left empty; all detail sits in the side bands and the bottom-left corner.
+     Listens for: postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode -> palette; reducedMotion -> one still frame, no motion.
+     Canvas redraws at most 30/s, driven by the clock; all motion stops while the tab is hidden. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+html, body { margin:0; height:100%; background:transparent; overflow:hidden }
+body { pointer-events:none }
+canvas { position:fixed; inset:0; width:100%; height:100%; display:block }
+#coffee-house-amb-ghost { position:fixed; left:clamp(8px,1.6vw,26px); bottom:clamp(10px,2vh,24px); width:clamp(34px,4.4vw,60px); height:auto;
+  opacity:.2; filter:blur(.5px); animation:coffee-house-amb-bob 11s ease-in-out infinite }
+body.light #coffee-house-amb-ghost { opacity:.24 }
+.gh-line { stroke:#F2E6D8 }
+body.light .gh-line { stroke:#6B5646 }
+.gh-fill { fill:#F2E6D8 }
+body.light .gh-fill { fill:#FFFCF6 }
+.gh-ink { fill:#F2E6D8 }
+body.light .gh-ink { fill:#2B1D14 }
+@keyframes coffee-house-amb-bob { 0%,100% { transform:translateY(0) } 50% { transform:translateY(-2px) } }
+body.paused * { animation-play-state:paused !important }
+body.reduced * { animation:none !important }
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#coffee-house-amb-ghost{translate:120px 0}
+</style>
+</head>
+<body>
+<svg id="coffee-house-amb-ghost" viewBox="200 250 480 640" aria-hidden="true">
+<g stroke-linejoin="round" stroke-linecap="round">
+<path class="gh-fill gh-line" fill-opacity=".35" stroke-width="22" d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z"/>
+<g class="gh-ink"><ellipse cx="470" cy="521" rx="27" ry="42"/><ellipse cx="557" cy="521" rx="27" ry="42"/></g>
+<path d="M300 690 Q470 720 650 676 L620 790 Q470 830 310 800 Z" fill="#D9A066" fill-opacity=".55" class="gh-line" stroke-width="18"/>
+<g transform="rotate(-12 480 360)" class="gh-line" stroke-width="20"><path d="M478 296 L484 250 L508 252 L500 300Z" fill="#B3261E" fill-opacity=".7"/><ellipse cx="490" cy="356" rx="190" ry="68" fill="#C9473A" fill-opacity=".7"/></g>
+<!-- tiny cup held in front -->
+<g transform="translate(400 600)">
+<path d="M130 18 Q176 16 172 48 Q168 74 128 70" fill="none" class="gh-line" stroke-width="16"/>
+<path d="M20 0 H140 L128 86 Q126 100 110 100 H50 Q34 100 32 86 Z" class="gh-fill gh-line" fill-opacity=".8" stroke-width="16"/>
+<ellipse cx="80" cy="2" rx="60" ry="12" fill="#8A4F1E" fill-opacity=".8" class="gh-line" stroke-width="12"/>
+<path d="M60 -30 Q48 -52 64 -72 M96 -34 Q84 -56 100 -78" fill="none" class="gh-line" stroke-width="10" stroke-opacity=".5"/>
+</g>
+</g>
+</svg>
+<canvas id="coffee-house-amb-glass"></canvas>
+<script>
+(() => {
+  const cv = document.getElementById('coffee-house-amb-glass'), cx = cv.getContext('2d');
+  const PAL = {
+    dark: {
+      bokeh: ['217,160,102', '242,196,109', '240,138,122', '242,196,109', '157,195,230'], bokehA: .18,
+      fog: '242,230,216', fogA: .035,
+      body: 'rgba(242,230,216,.09)', rim: 'rgba(0,0,0,.35)', hi: 'rgba(255,248,236,.42)', trail: '242,230,216', trailA: .07, bead: 'rgba(242,230,216,.14)'
+    },
+    light: {
+      bokeh: ['242,196,109', '157,195,230', '217,160,102', '157,195,230', '242,196,109'], bokehA: .2,
+      fog: '255,255,255', fogA: .25,
+      body: 'rgba(138,79,30,.06)', rim: 'rgba(43,29,20,.22)', hi: 'rgba(255,255,255,.95)', trail: '107,86,70', trailA: .08, bead: 'rgba(107,86,70,.2)'
+    }
+  };
+  let mode = 'dark', reduced = false, W = 0, H = 0, band = 90;
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const drops = [], beads = [], bokeh = [];
+  function build() {
+    seed = 7; drops.length = beads.length = bokeh.length = 0;
+    band = Math.max(56, Math.min(150, W * .11));
+    const side = i => i % 2 ? 1 : 0;
+    const xIn = (s, k) => s ? W - band * k : band * k;
+    for (let i = 0; i < 18; i++) {
+      const s = side(i), k = Math.pow(rnd(), 1.4) * .92 + .04;
+      drops.push({ s, k, r: 1.6 + rnd() * 2.4, y0: rnd() * (H + 80), v: 5 + rnd() * 9, T: 4 + rnd() * 7, ph: rnd() * 10, wob: rnd() * 6 });
+    }
+    for (let i = 0; i < 70; i++) { const s = side(i); beads.push({ s, k: Math.pow(rnd(), 1.2), y: rnd() * H, r: .5 + rnd() * 1.3 }); }
+    for (let i = 0; i < 10; i++) {
+      const s = side(i);
+      bokeh.push({ s, k: .15 + rnd() * .85, y: H * (.12 + rnd() * .82), r: 14 + rnd() * 26, c: i % 5, T: 13 + rnd() * 14, ph: rnd() * 30 });
+    }
+    drops.forEach(d => d.x = xIn(d.s, d.k));
+    beads.forEach(b => b.x = xIn(b.s, b.k));
+    bokeh.forEach(b => b.x = xIn(b.s, b.k));
+  }
+  function resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); build(); draw(clock());
+  }
+  function draw(t) {
+    const p = PAL[mode];
+    cx.clearRect(0, 0, W, H);
+    // condensation haze at the window edges
+    for (const s of [0, 1]) {
+      const g = cx.createLinearGradient(s ? W : 0, 0, s ? W - band * 1.2 : band * 1.2, 0);
+      g.addColorStop(0, `rgba(${p.fog},${p.fogA})`); g.addColorStop(1, `rgba(${p.fog},0)`);
+      cx.fillStyle = g; cx.fillRect(s ? W - band * 1.2 : 0, 0, band * 1.2, H);
+    }
+    // street-light / morning-sun bokeh
+    for (const b of bokeh) {
+      const a = p.bokehA * (.55 + .45 * Math.sin((t + b.ph) * 2 * Math.PI / b.T));
+      const g = cx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+      const c = p.bokeh[b.c];
+      g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(.6, `rgba(${c},${a * .7})`); g.addColorStop(1, `rgba(${c},0)`);
+      cx.fillStyle = g; cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.fill();
+    }
+    // still beads
+    cx.fillStyle = p.bead;
+    for (const b of beads) { cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.fill(); }
+    // trickling drops: stick-slip descent, slow
+    for (const d of drops) {
+      const w = 2 * Math.PI / d.T, u = t + d.ph;
+      const prog = d.v * (u - .85 * Math.sin(w * u) / w);
+      const y = ((d.y0 + prog) % (H + 80)) - 40;
+      const x = d.x + Math.sin(prog * .05 + d.wob) * 1.6;
+      const len = d.r * 9 + 18;
+      const tg = cx.createLinearGradient(0, y - len, 0, y);
+      tg.addColorStop(0, `rgba(${p.trail},0)`); tg.addColorStop(1, `rgba(${p.trail},${p.trailA})`);
+      cx.strokeStyle = tg; cx.lineWidth = d.r * .7; cx.lineCap = 'round';
+      cx.beginPath(); cx.moveTo(x - Math.sin((prog - len) * .05 + d.wob) * 1.2, y - len); cx.quadraticCurveTo(x, y - len * .5, x, y); cx.stroke();
+      cx.fillStyle = p.body; cx.strokeStyle = p.rim; cx.lineWidth = .7;
+      cx.beginPath(); cx.ellipse(x, y, d.r * .9, d.r * 1.15, 0, 0, 7); cx.fill();
+      cx.beginPath(); cx.ellipse(x, y, d.r * .9, d.r * 1.15, 0, .2, Math.PI - .2); cx.stroke();
+      cx.fillStyle = p.hi; cx.beginPath(); cx.arc(x - d.r * .3, y - d.r * .45, d.r * .28, 0, 7); cx.fill();
+    }
+  }
+  // clock that only advances while visible
+  let base = 0, since = performance.now(), running = false, raf = 0, last = -1e9;
+  const clock = () => (base + (running ? performance.now() - since : 0)) / 1000;
+  function tick(now) {
+    raf = requestAnimationFrame(tick);
+    if (now - last < 1000 / 30) return;
+    last = now; draw(clock());
+  }
+  function sync() {
+    const want = !reduced && !document.hidden;
+    document.body.classList.toggle('paused', document.hidden);
+    document.body.classList.toggle('reduced', reduced);
+    if (want && !running) { since = performance.now(); running = true; raf = requestAnimationFrame(tick); }
+    else if (!want && running) { base += performance.now() - since; running = false; cancelAnimationFrame(raf); }
+    draw(reduced ? 20 : clock());
+  }
+  document.addEventListener('visibilitychange', sync);
+  addEventListener('resize', resize);
+  addEventListener('message', e => {
+    const d = e.data || {};
+    if (d.type !== 'theme:state') return;
+    mode = d.mode === 'light' ? 'light' : 'dark';
+    document.body.classList.toggle('light', mode === 'light');
+    reduced = !!d.reducedMotion;
+    sync();
+  });
+  resize(); sync();
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

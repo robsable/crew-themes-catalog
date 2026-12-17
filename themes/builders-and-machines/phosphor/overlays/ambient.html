@@ -1,0 +1,152 @@
+<!doctype html>
+<!-- phosphor always-on ambient overlay (layer: behind).
+     Scene: Dark is a live CRT with faint scanlines, a slow refresh band, soft flicker and a vignette, plus a tiny ghost glyph and blinking cursor in the corner; light is a green-bar printout feeding up line by line between tractor holes, with a dot-matrix ghost doodle that scrolls by now and then.
+     Layer: fullscreen transparent iframe BEHIND the chat, always running. Detail sits at the edges; the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> paper printout palette; reducedMotion -> one still frame, no motion. Defaults to dark.
+     Canvas redraws at most 30 times a second, driven by the clock; everything pauses while the document is hidden.
+     Self-contained: inline CSS + canvas, no network, no sound. -->
+<html lang="en"><head><meta charset="utf-8"><title>phosphor ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+canvas,#scan,#vig{position:fixed;inset:0;width:100%;height:100%;display:block}
+/* dark: CRT scanlines (static) + vignette with a faint phosphor edge glow */
+#scan{background:repeating-linear-gradient(to bottom,rgba(57,255,106,.035) 0,rgba(57,255,106,.035) 1px,rgba(0,0,0,.18) 1px,rgba(0,0,0,.18) 2px,transparent 2px,transparent 3px)}
+#vig{background:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%);
+  box-shadow:inset 0 0 70px rgba(57,255,106,.06),inset 0 0 0 1px rgba(57,255,106,.05)}
+body.light #scan,body.light #vig{display:none}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas><div id="scan"></div><div id="vig"></div>
+<script>
+(function(){
+  var BODY='M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z';
+  var EYE1='M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.04 469.28 561.04H469.12Z';
+  var EYE2='M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z';
+
+  /* Rasterise the loader ghost into a cell grid: 0 empty, 1 body, 2 eye. rows = grid height. */
+  function bitmap(rows){
+    var s=rows/560, cols=Math.ceil(450*s)+2, oc=document.createElement('canvas'); oc.width=cols; oc.height=rows+2;
+    var g=oc.getContext('2d'), out=[];
+    function mask(paths){
+      g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cols,rows+2);
+      g.setTransform(s,0,0,s,1-226*s,1-322*s); g.fillStyle='#000';
+      paths.forEach(function(p){ g.fill(new Path2D(p)); });
+      return g.getImageData(0,0,cols,rows+2).data;
+    }
+    var b=mask([BODY]), e=mask([EYE1,EYE2]);
+    for(var y=0;y<rows+2;y++){ var r=[]; for(var x=0;x<cols;x++){ var i=(y*cols+x)*4+3;
+      r.push(e[i]>90?2:(b[i]>120?1:0)); } out.push(r); }
+    return out;
+  }
+  var GLYPH=bitmap(22), DOODLE=bitmap(30);
+
+  var cv=document.getElementById('c'), cx=cv.getContext('2d'), W=0, H=0;
+  var light=false, reduced=false, T=0, prev=0, last=0, raf=0, seed=1;
+  function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+  function size(){ var d=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight;
+    cv.width=Math.round(W*d); cv.height=Math.round(H*d); cx.setTransform(d,0,0,d,0,0); }
+
+  /* ---------- dark: CRT ---------- */
+  function drawGlyph(x,y,c,blink,alpha){
+    cx.save(); cx.globalAlpha=alpha; cx.fillStyle='#39FF6A'; cx.shadowColor='rgba(57,255,106,.8)'; cx.shadowBlur=5;
+    for(var r=0;r<GLYPH.length;r++) for(var k=0;k<GLYPH[r].length;k++){ var v=GLYPH[r][k];
+      if(v===1||(v===2&&blink)) cx.fillRect(x+k*c,y+r*c,c-.4,c-.4); }
+    cx.restore();
+  }
+  function crt(t){
+    // flicker: a whisper-thin green wash that breathes unevenly
+    var fl=.010+.006*Math.sin(t*1.7)+.004*Math.sin(t*13.1+Math.sin(t*.9)*3);
+    cx.fillStyle='rgba(57,255,106,'+fl.toFixed(4)+')'; cx.fillRect(0,0,W,H);
+    // refresh band rolling down: 14 s cycle, soft gradient with a brighter lower lip
+    var bh=Math.max(90,H*.16), p=(t%14)/14, by=-bh+p*(H+bh*2);
+    var gr=cx.createLinearGradient(0,by-bh,0,by);
+    gr.addColorStop(0,'rgba(57,255,106,0)'); gr.addColorStop(.8,'rgba(57,255,106,.05)'); gr.addColorStop(1,'rgba(57,255,106,.075)');
+    cx.fillStyle=gr; cx.fillRect(0,by-bh,W,bh);
+    cx.fillStyle='rgba(156,245,156,.06)'; cx.fillRect(0,by,W,1.5);
+    // sparse phosphor noise specks
+    seed=(Math.floor(t*15)%9973)+1;
+    for(var i=0;i<46;i++){ var a=.03+rnd()*.07; cx.fillStyle='rgba(156,245,156,'+a.toFixed(3)+')';
+      cx.fillRect(rnd()*W|0,rnd()*H|0,1+(rnd()*2|0),1); }
+    // bottom-right corner: prompt chevron, ghost glyph, block cursor
+    var c=Math.max(1.4,Math.min(2,H/420)), gw=GLYPH[0].length*c, gh=GLYPH.length*c;
+    var x0=W-18-gw-c*14, y0=H-14-gh;
+    cx.save(); cx.globalAlpha=.5; cx.fillStyle='#39FF6A'; cx.shadowColor='rgba(57,255,106,.7)'; cx.shadowBlur=4;
+    // ">" chevron as cells
+    var cy0=y0+gh-c*9;
+    for(var j=0;j<4;j++){ cx.fillRect(x0-c*10+j*c,cy0+j*c,c*1.6,c*1.1); cx.fillRect(x0-c*10+j*c,cy0+(7-j)*c,c*1.6,c*1.1); }
+    cx.restore();
+    var bt=t%5.2, blink=bt>4.95;                       // eyes close briefly every ~5 s
+    var bob=(Math.floor(t*1.2)%2)*c;                     // one-cell hop, stepped like a terminal glyph
+    drawGlyph(x0,y0-bob,c,blink,.62);
+    if(Math.floor(t/.55)%2===0){ cx.save(); cx.globalAlpha=.55; cx.fillStyle='#39FF6A'; cx.shadowColor='rgba(57,255,106,.8)'; cx.shadowBlur=6;
+      cx.fillRect(x0+gw+c*3,y0+gh-c*9,c*5,c*8); cx.restore(); }
+  }
+
+  /* ---------- light: green-bar printout ---------- */
+  var DOODLE_Y0=null, DOODLE_EVERY=1500;
+  function paper(t){
+    var line=18, bar=line*2, step=3.2;                       // the printer advances one line every 3.2 s
+    var n=Math.floor(t/step), f=(t%step)/step, e=f<.14?(1-Math.cos(f/.14*Math.PI))/2:1;
+    var off=(n+e)*line;
+    var m=Math.max(22,Math.min(36,W*.028));                  // tractor-feed margin strip
+    // green bars between the margins
+    cx.fillStyle='rgba(30,122,46,.075)';
+    var k0=Math.floor(off/bar);
+    for(var k=k0;k*bar-off<H;k++) if(k%2===0) cx.fillRect(m,k*bar-off,W-2*m,bar);
+    // page perforation every 22 bars
+    var page=bar*22; cx.strokeStyle='rgba(79,107,79,.22)'; cx.lineWidth=1; cx.setLineDash([3,4]);
+    for(var py=Math.ceil(off/page)*page;py-off<H;py+=page){ cx.beginPath(); cx.moveTo(0,py-off+.5); cx.lineTo(W,py-off+.5); cx.stroke(); }
+    // margin perforations
+    cx.beginPath(); cx.moveTo(m+.5,0); cx.lineTo(m+.5,H); cx.moveTo(W-m-.5,0); cx.lineTo(W-m-.5,H); cx.stroke(); cx.setLineDash([]);
+    // tractor holes down both edges, 1/2 inch apart
+    var hs=24, r=Math.max(3,m*.16);
+    cx.fillStyle='rgba(79,107,79,.10)'; cx.strokeStyle='rgba(79,107,79,.25)';
+    for(var hy=-((off%hs))+hs/2;hy<H+hs;hy+=hs){
+      [m/2,W-m/2].forEach(function(hx){ cx.beginPath(); cx.arc(hx,hy,r,0,7); cx.fill(); cx.stroke(); }); }
+    // faint printed line numbers in the left gutter
+    cx.fillStyle='rgba(31,58,31,.16)';
+    for(var L=Math.floor(off/line);L*line-off<H;L++){ var yy=L*line-off+6; if(L%4) continue;
+      var s=String(1000+L%9000).slice(1); for(var q=0;q<s.length;q++) dotDigit(s.charCodeAt(q)-48,m+8+q*7,yy); }
+    // the dot-matrix ghost doodle, printed on the paper near the right margin
+    if(DOODLE_Y0===null) DOODLE_Y0=H*.5;
+    var dc=2.6, dw=DOODLE[0].length*dc, dh=(DOODLE.length+8)*dc;
+    for(var i=Math.ceil((off-dh-DOODLE_Y0)/DOODLE_EVERY);i<=Math.floor((off+H-DOODLE_Y0)/DOODLE_EVERY);i++)
+      doodle(W-m-dw-18,DOODLE_Y0+i*DOODLE_EVERY-off,dc);
+  }
+  var DIG=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001001001001','111101111101111','111101111001111'];
+  function dotDigit(d,x,y){ var p=DIG[d]; for(var i=0;i<15;i++) if(p[i]==='1'){ cx.beginPath(); cx.arc(x+(i%3)*1.9,y+((i/3)|0)*1.9,.75,0,7); cx.fill(); } }
+  function doodle(x,y,c){
+    var R=DOODLE.length;
+    for(var r=0;r<R;r++) for(var k=0;k<DOODLE[r].length;k++){ var v=DOODLE[r][k]; if(!v) continue;
+      var edge=false;
+      if(v===1){ var nb=[[0,1],[0,-1],[1,0],[-1,0]];
+        for(var q=0;q<4;q++){ var rr=r+nb[q][0], kk=k+nb[q][1]; if(rr<0||rr>=R||!DOODLE[rr][kk]) edge=true; } }
+      var a = v===2 ? .42 : edge ? .34 : ((r+k)%2 ? 0 : .12);   // outline solid, body dithered, eyes inked
+      if(!a) continue; cx.fillStyle='rgba(31,58,31,'+a+')';
+      cx.beginPath(); cx.arc(x+k*c,y+r*c,c*.42,0,7); cx.fill(); }
+    // a little printed "boo" in dots under the doodle
+    cx.fillStyle='rgba(31,58,31,.22)';
+    var B=['110011100111','101010100101','110010100101','101010100101','110011100111'];
+    var bx=x+c*3, by=y+(R+2)*c;
+    for(var i=0;i<5;i++) for(var j=0;j<12;j++) if(B[i][j]==='1'){ cx.beginPath(); cx.arc(bx+j*1.9,by+i*1.9,.75,0,7); cx.fill(); }
+  }
+
+  function draw(t){ cx.clearRect(0,0,W,H); if(light) paper(t); else crt(t); }
+  /* clock-driven loop, capped at 30 redraws a second (timer, so it stops cleanly when hidden) */
+  function frame(){
+    raf=0; if(document.hidden||reduced) return;
+    var now=performance.now(); T+=Math.min(now-(prev||now),100)/1000; prev=now; draw(T);
+    raf=setTimeout(frame,34);
+  }
+  function stop(){ if(raf) clearTimeout(raf); raf=0; }
+  function start(){ prev=0; if(reduced){ stop(); draw(6); return; } if(!raf&&!document.hidden) raf=setTimeout(frame,34); }
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) stop(); else start(); });
+  window.addEventListener('resize',function(){ size(); draw(reduced?6:T); });
+  window.addEventListener('message',function(e){ var d=e.data||{}; if(d.type!=='theme:state') return;
+    light=d.mode==='light'; reduced=!!d.reducedMotion; document.body.classList.toggle('light',light);
+    draw(reduced?6:T); start(); });
+  size(); draw(0); start();
+})();
+</script>
+</body></html>

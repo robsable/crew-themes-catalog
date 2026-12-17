@@ -1,0 +1,227 @@
+<!doctype html>
+<!-- day-cycle idle-scene overlay.
+     Scene: evening hills. Three rolling hill bands rise from the bottom edge over ~6 s (far, mid, front), the dashed sun path
+       fades in across the top, three sunset-lit clouds fade in (4-12 s) and drift slowly, and the sunglasses ghost rises from
+       behind the front hill to lounge on the slope (bottom left). Grass tufts pop up along the hills (10-24 s) and little
+       flowers open (20-30 s). Loops: ghost rocks gently, blinks, a glint runs over its sunglasses, grass sways, clouds drift.
+     Not drawn here (the continuous 'daycycle' overlay already does): sky tint, sun / moon disc, stars, shimmer.
+       The dashed arc follows the same path as that overlay's sun so the sun rides on it.
+     Trigger: shown fullscreen above the app (transparent iframe, click-through) after 60 s idle; hidden on any input.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (lighter hills and tints); reducedMotion -> body.reduced (one finished still frame).
+     Local clock: body.night between 18:30 and 06:00 cools the cloud lighting (checked every 5 min, no frame loop).
+     Pauses all CSS animation while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS, no network. -->
+<html data-anim-fps="15" lang="en"><head><meta charset="utf-8"><title>day-cycle idle scene</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+svg{position:fixed;display:block;overflow:visible}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+:root{--bh:clamp(140px,28vh,400px)}
+
+#day-cycle-ov-veil{position:fixed;inset:0;background:rgba(14,20,48,.24);animation:day-cycle-ov-fade 3s ease-out both}
+body.light #day-cycle-ov-veil{background:rgba(23,35,61,.07)}
+@keyframes day-cycle-ov-fade{from{opacity:0}}
+
+/* dashed sun path: same curve as the daycycle overlay's sun (x 8%..92%, y 16% -> 6% -> 16%) */
+#day-cycle-ov-arc{inset:0;width:100vw;height:100vh;overflow:hidden}
+.day-cycle-ov-arc{fill:none;stroke:#FFD166;stroke-width:1.4;stroke-dasharray:2 9;stroke-linecap:round;opacity:.32;
+  vector-effect:non-scaling-stroke;animation:day-cycle-ov-arcin 6s ease-out 3s both}
+body.light .day-cycle-ov-arc{stroke:#C2410C;opacity:.28}
+@keyframes day-cycle-ov-arcin{from{opacity:0}}
+
+/* hills */
+.day-cycle-ov-band{left:0;bottom:0;width:100vw;height:var(--bh)}
+.day-cycle-ov-rise{animation:day-cycle-ov-rise var(--dur,4s) cubic-bezier(.2,.7,.3,1) var(--del,0s) both}
+@keyframes day-cycle-ov-rise{from{transform:translateY(46px);opacity:0}to{transform:translateY(0);opacity:1}}
+.day-cycle-ov-far0{stop-color:#4A3F78}.day-cycle-ov-far1{stop-color:#263160}
+.day-cycle-ov-mid0{stop-color:#2E3A72}.day-cycle-ov-mid1{stop-color:#18214A}
+.day-cycle-ov-front{fill:#0E1430;opacity:.94}
+.day-cycle-ov-rimA{stroke:#FF9E6D}.day-cycle-ov-rimB{stroke:#FFD166}
+body.light .day-cycle-ov-far0{stop-color:#E3D7F2}body.light .day-cycle-ov-far1{stop-color:#CCD6EF}
+body.light .day-cycle-ov-mid0{stop-color:#B9C8EB}body.light .day-cycle-ov-mid1{stop-color:#A3B5E0}
+body.light .day-cycle-ov-front{fill:#9DAEDB;opacity:.92}
+body.light .day-cycle-ov-rimA{stroke:#C2410C}body.light .day-cycle-ov-rimB{stroke:#E08A00}
+.day-cycle-ov-tufts{stroke:#6FD8A4;stroke-width:.9;stroke-linecap:round;fill:none}
+body.light .day-cycle-ov-tufts{stroke:#1E7A4E}
+.day-cycle-ov-flw{fill:#FFD166}
+body.light .day-cycle-ov-flw{fill:#E08A00}
+.day-cycle-ov-pop{transform-box:fill-box;transform-origin:50% 100%;animation:day-cycle-ov-pop 1.6s ease-out var(--del) both}
+@keyframes day-cycle-ov-pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.day-cycle-ov-sway{transform-box:fill-box;transform-origin:50% 100%;animation:day-cycle-ov-sway var(--sd,5s) ease-in-out var(--sl,0s) infinite}
+@keyframes day-cycle-ov-sway{0%,100%{transform:rotate(0)}35%{transform:rotate(-7deg)}70%{transform:rotate(5deg)}}
+
+/* clouds */
+.day-cycle-ov-cloud{animation:day-cycle-ov-fade 5s ease-out var(--del) both}
+.day-cycle-ov-drift{animation:day-cycle-ov-drift var(--dd) ease-in-out var(--dl) infinite alternate}
+@keyframes day-cycle-ov-drift{from{transform:translateX(0)}to{transform:translateX(var(--dx))}}
+#day-cycle-ov-c1{left:max(136px,11.5vw);top:46vh;width:13.5vw;opacity:.72}
+#day-cycle-ov-c2{left:77vw;top:55vh;width:11.5vw;opacity:.66}
+#day-cycle-ov-c3{left:59vw;top:10vh;width:9vw;opacity:.42}
+.day-cycle-ov-cl0{stop-color:#F4F8FF}.day-cycle-ov-cl1{stop-color:#FFD9C2}
+.day-cycle-ov-crim{stroke:#FF9E6D}
+body.night .day-cycle-ov-cl1{stop-color:#B8BFDA}body.night .day-cycle-ov-crim{stroke:#9AA3C7}
+body.light .day-cycle-ov-cl0{stop-color:#FFFFFF}
+.day-cycle-ov-cedge{fill:none;stroke:none}
+body.light .day-cycle-ov-cedge{stroke:#BFCADD;stroke-width:1.2}
+body.light #day-cycle-ov-c1,body.light #day-cycle-ov-c2{opacity:.9}
+body.light #day-cycle-ov-c3{opacity:.7}
+
+/* ghost */
+#day-cycle-ov-ghost{left:16.9vw;bottom:calc(var(--bh)*11/76);height:calc(var(--bh)*90/76);aspect-ratio:1;transform:translateX(-50%)}
+.day-cycle-ov-gup{animation:day-cycle-ov-gup 4s cubic-bezier(.25,.8,.3,1.05) 7s both}
+@keyframes day-cycle-ov-gup{0%{transform:translateY(66px);opacity:0}30%{opacity:1}100%{transform:translateY(0);opacity:1}}
+.day-cycle-ov-rock{transform-origin:66px 186px;animation:day-cycle-ov-rock 7s ease-in-out 11s infinite}
+@keyframes day-cycle-ov-rock{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
+.day-cycle-ov-blink{transform-box:fill-box;transform-origin:50% 60%;animation:day-cycle-ov-blink 5.5s ease-in-out 12s infinite}
+@keyframes day-cycle-ov-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.day-cycle-ov-glint{opacity:0;animation:day-cycle-ov-glint 9s ease-in-out 14s infinite}
+@keyframes day-cycle-ov-glint{0%,80%,100%{opacity:0}86%{opacity:.95}92%{opacity:0}}
+.day-cycle-ov-gedge{fill:none;stroke:none}
+body.light .day-cycle-ov-gsh{opacity:.16}
+body.light .day-cycle-ov-gedge{stroke:#17233D;stroke-opacity:.28;stroke-width:12}
+
+/* Clear of Kiro Crew's left menu rail: nothing that matters in the left 130px. */
+#day-cycle-ov-ghost{translate:82px 0}
+</style></head>
+<body>
+<div id="day-cycle-ov-veil"></div>
+
+<svg id="day-cycle-ov-arc" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="day-cycle-ov-arc" d="M8 16Q50 -4 92 16"/></svg>
+
+<svg id="day-cycle-ov-c3" class="day-cycle-ov-cloud" style="--del:12s" viewBox="225 9 37 18" aria-hidden="true"><defs><linearGradient id="day-cycle-ov-cg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="day-cycle-ov-cl0"/><stop offset="1" class="day-cycle-ov-cl1"/></linearGradient></defs>
+<g class="day-cycle-ov-drift" style="--dd:70s;--dl:12s;--dx:-6px"><path d="M227.2 19.2a7.2 4.8 0 1 0 14.4 0a7.2 4.8 0 1 0 -14.4 0M232.6 16.2a9.0 6.0 0 1 0 18.0 0a9.0 6.0 0 1 0 -18.0 0M241.8 17.4a7.6 5.1 0 1 0 15.3 0a7.6 5.1 0 1 0 -15.3 0M250.0 19.8a5.4 3.6 0 1 0 10.8 0a5.4 3.6 0 1 0 -10.8 0" class="day-cycle-ov-cedge"/><path d="M227.2 19.2a7.2 4.8 0 1 0 14.4 0a7.2 4.8 0 1 0 -14.4 0M232.6 16.2a9.0 6.0 0 1 0 18.0 0a9.0 6.0 0 1 0 -18.0 0M241.8 17.4a7.6 5.1 0 1 0 15.3 0a7.6 5.1 0 1 0 -15.3 0M250.0 19.8a5.4 3.6 0 1 0 10.8 0a5.4 3.6 0 1 0 -10.8 0" fill="url(#day-cycle-ov-cg3)"/><path d="M228.4 21.6Q244.0 24.6 260.2 21.6" fill="none" class="day-cycle-ov-crim" stroke-width="0.8" stroke-linecap="round" opacity=".55"/></g></svg>
+<svg id="day-cycle-ov-c1" class="day-cycle-ov-cloud" style="--del:4s" viewBox="43 99 54 25" aria-hidden="true"><defs><linearGradient id="day-cycle-ov-cg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="day-cycle-ov-cl0"/><stop offset="1" class="day-cycle-ov-cl1"/></linearGradient></defs>
+<g class="day-cycle-ov-drift" style="--dd:60s;--dl:4s;--dx:9px"><path d="M44.8 113.8a10.8 7.2 0 1 0 21.6 0a10.8 7.2 0 1 0 -21.6 0M52.9 109.3a13.5 9.0 0 1 0 27.0 0a13.5 9.0 0 1 0 -27.0 0M66.6 111.1a11.5 7.7 0 1 0 23.0 0a11.5 7.7 0 1 0 -23.0 0M79.0 114.7a8.1 5.4 0 1 0 16.2 0a8.1 5.4 0 1 0 -16.2 0" class="day-cycle-ov-cedge"/><path d="M44.8 113.8a10.8 7.2 0 1 0 21.6 0a10.8 7.2 0 1 0 -21.6 0M52.9 109.3a13.5 9.0 0 1 0 27.0 0a13.5 9.0 0 1 0 -27.0 0M66.6 111.1a11.5 7.7 0 1 0 23.0 0a11.5 7.7 0 1 0 -23.0 0M79.0 114.7a8.1 5.4 0 1 0 16.2 0a8.1 5.4 0 1 0 -16.2 0" fill="url(#day-cycle-ov-cg1)"/><path d="M46.6 117.4Q70.0 121.9 94.3 117.4" fill="none" class="day-cycle-ov-crim" stroke-width="1.3" stroke-linecap="round" opacity=".55"/></g></svg>
+<svg id="day-cycle-ov-c2" class="day-cycle-ov-cloud" style="--del:8s" viewBox="296 117 44 20" aria-hidden="true"><defs><linearGradient id="day-cycle-ov-cg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="day-cycle-ov-cl0"/><stop offset="1" class="day-cycle-ov-cl1"/></linearGradient></defs>
+<g class="day-cycle-ov-drift" style="--dd:48s;--dl:8s;--dx:-8px"><path d="M297.0 129.5a9.0 6.0 0 1 0 18.0 0a9.0 6.0 0 1 0 -18.0 0M303.8 125.8a11.2 7.5 0 1 0 22.5 0a11.2 7.5 0 1 0 -22.5 0M315.2 127.2a9.6 6.4 0 1 0 19.1 0a9.6 6.4 0 1 0 -19.1 0M325.5 130.2a6.8 4.5 0 1 0 13.5 0a6.8 4.5 0 1 0 -13.5 0" class="day-cycle-ov-cedge"/><path d="M297.0 129.5a9.0 6.0 0 1 0 18.0 0a9.0 6.0 0 1 0 -18.0 0M303.8 125.8a11.2 7.5 0 1 0 22.5 0a11.2 7.5 0 1 0 -22.5 0M315.2 127.2a9.6 6.4 0 1 0 19.1 0a9.6 6.4 0 1 0 -19.1 0M325.5 130.2a6.8 4.5 0 1 0 13.5 0a6.8 4.5 0 1 0 -13.5 0" fill="url(#day-cycle-ov-cg2)"/><path d="M298.5 132.5Q318.0 136.2 338.2 132.5" fill="none" class="day-cycle-ov-crim" stroke-width="1.0" stroke-linecap="round" opacity=".55"/></g></svg>
+
+<!-- back hills: far + mid, tufts and flowers on the mid hill -->
+<svg id="day-cycle-ov-back" class="day-cycle-ov-band" viewBox="0 140 384 76" preserveAspectRatio="none" aria-hidden="true"><defs>
+<linearGradient id="day-cycle-ov-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="day-cycle-ov-far0"/><stop offset="1" class="day-cycle-ov-far1"/></linearGradient>
+<linearGradient id="day-cycle-ov-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="day-cycle-ov-mid0"/><stop offset="1" class="day-cycle-ov-mid1"/></linearGradient></defs>
+<g class="day-cycle-ov-rise" style="--del:0s;--dur:4s"><path d="M0 170 Q50 148 104 160 T210 156 Q270 140 330 154 T384 150 V230 H0Z" fill="url(#day-cycle-ov-far)" opacity=".9"/><path d="M0 170 Q50 148 104 160 T210 156 Q270 140 330 154 T384 150" fill="none" class="day-cycle-ov-rimA" stroke-width="1" opacity=".45"/></g>
+<g class="day-cycle-ov-rise" style="--del:1s;--dur:4s"><path d="M0 178 Q40 160 92 172 Q150 186 214 180 Q290 170 336 178 T384 174 V230 H0Z" fill="url(#day-cycle-ov-mid)"/><path d="M0 178 Q40 160 92 172 Q150 186 214 180 Q290 170 336 178 T384 174" fill="none" class="day-cycle-ov-rimB" stroke-width=".9" opacity=".35"/>
+<g class="day-cycle-ov-tufts" opacity=".6">
+<g class="day-cycle-ov-pop" style="--del:10s"><path class="day-cycle-ov-sway" style="--sd:5s" d="M122 182 q-1 -3 -2.5 -4 M122 182 q.5 -3.5 0 -5 M122 182 q1.5 -2.5 3 -3.5"/></g>
+<g class="day-cycle-ov-pop" style="--del:13s"><path class="day-cycle-ov-sway" style="--sd:6s;--sl:-2s" d="M168 186 q-1 -3 -2.5 -4 M168 186 q.5 -3.5 0 -5 M168 186 q1.5 -2.5 3 -3.5"/></g>
+<g class="day-cycle-ov-pop" style="--del:16s"><path class="day-cycle-ov-sway" style="--sd:5.5s;--sl:-1s" d="M262 178 q-1 -3 -2.5 -4 M262 178 q.5 -3.5 0 -5 M262 178 q1.5 -2.5 3 -3.5"/></g>
+<g class="day-cycle-ov-pop" style="--del:19s"><path class="day-cycle-ov-sway" style="--sd:6.5s;--sl:-3s" d="M300 176 q-1 -3 -2.5 -4 M300 176 q.5 -3.5 0 -5 M300 176 q1.5 -2.5 3 -3.5"/></g>
+<g class="day-cycle-ov-pop" style="--del:22s"><path class="day-cycle-ov-sway" style="--sd:5s;--sl:-4s" d="M352 179 q-1 -3 -2.5 -4 M352 179 q.5 -3.5 0 -5 M352 179 q1.5 -2.5 3 -3.5"/></g></g>
+<g class="day-cycle-ov-flw" opacity=".75"><circle class="day-cycle-ov-pop" style="--del:20s" cx="119" cy="177" r="1.1"/><circle class="day-cycle-ov-pop" style="--del:25s" cx="171" cy="180" r="1.1"/><circle class="day-cycle-ov-pop" style="--del:30s" cx="298" cy="171" r="1.1"/></g></g>
+</svg>
+
+<!-- the sunglasses ghost, lounging on the slope (tucked behind the front hill) -->
+<svg id="day-cycle-ov-ghost" viewBox="20 115 90 90" aria-hidden="true"><defs>
+<linearGradient id="day-cycle-ov-sh" x1="0" y1="0" x2="1" y2="1"><stop offset=".45" stop-color="#263160" stop-opacity="0"/><stop offset="1" stop-color="#263160" stop-opacity=".32"/></linearGradient>
+<linearGradient id="day-cycle-ov-lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#263160"/><stop offset="1" stop-color="#0E1430"/></linearGradient></defs>
+<g class="day-cycle-ov-gup"><g class="day-cycle-ov-rock">
+<g transform="translate(38 133) rotate(-42 27 27) scale(0.0761) translate(-150 -195)">
+<path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#0E1430" opacity=".4" class="day-cycle-ov-gsh" transform="translate(22 30)"/>
+<path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF"/>
+<path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#day-cycle-ov-sh)"/>
+<path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" class="day-cycle-ov-gedge"/>
+<g class="day-cycle-ov-blink"><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.440 495.2 520.72C495.2 546 485.44 561.040 469.28 561.04H469.12Z" fill="#0E1430"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#0E1430"/></g>
+<path d="M300 420 C330 400 610 400 642 420" stroke="#C2410C" stroke-width="14" fill="none" stroke-linecap="round"/>
+<g stroke="#C2410C" stroke-width="16" stroke-linejoin="round"><rect x="384" y="368" width="114" height="76" rx="32" fill="url(#day-cycle-ov-lens)"/><rect x="522" y="368" width="114" height="76" rx="32" fill="url(#day-cycle-ov-lens)"/><path d="M498 396 Q510 382 522 396" fill="none"/></g>
+<path d="M404 392 L432 384 M542 392 L570 384" stroke="#FFD166" stroke-width="12" stroke-linecap="round"/>
+<path class="day-cycle-ov-glint" d="M404 392 L432 384 M542 392 L570 384" stroke="#FFFDF2" stroke-width="12" stroke-linecap="round"/>
+</g></g></g></svg>
+
+<!-- front hill -->
+<svg id="day-cycle-ov-fronthill" class="day-cycle-ov-band" viewBox="0 140 384 76" preserveAspectRatio="none" aria-hidden="true">
+<g class="day-cycle-ov-rise" style="--del:2s;--dur:4s"><path d="M0 184 Q36 172 74 184 Q104 194 150 195 T280 193 T384 191 V230 H0Z" class="day-cycle-ov-front"/><path d="M0 184 Q36 172 74 184 Q104 194 150 195 T280 193 T384 191" fill="none" class="day-cycle-ov-rimA" stroke-width=".9" opacity=".35"/>
+<g class="day-cycle-ov-tufts" opacity=".5">
+<g class="day-cycle-ov-pop" style="--del:11.5s"><path class="day-cycle-ov-sway" style="--sd:6s;--sl:-1.5s" d="M14 181 q-1 -3 -2.5 -4 M14 181 q.5 -3.5 0 -5 M14 181 q1.5 -2.5 3 -3.5"/></g>
+<g class="day-cycle-ov-pop" style="--del:14.5s"><path class="day-cycle-ov-sway" style="--sd:5s;--sl:-2.5s" d="M86 189 q-1 -3 -2.5 -4 M86 189 q.5 -3.5 0 -5 M86 189 q1.5 -2.5 3 -3.5"/></g>
+<g class="day-cycle-ov-pop" style="--del:17.5s"><path class="day-cycle-ov-sway" style="--sd:6.5s" d="M212 196 q-1 -3 -2.5 -4 M212 196 q.5 -3.5 0 -5 M212 196 q1.5 -2.5 3 -3.5"/></g>
+<g class="day-cycle-ov-pop" style="--del:24s"><path class="day-cycle-ov-sway" style="--sd:5.5s;--sl:-3.5s" d="M338 193 q-1 -3 -2.5 -4 M338 193 q.5 -3.5 0 -5 M338 193 q1.5 -2.5 3 -3.5"/></g></g></g>
+</svg>
+<script>
+(function(){
+  var b = document.body;
+  function clock(){ var d = new Date(), h = d.getHours() + d.getMinutes() / 60;
+    b.classList.toggle('night', h >= 18.5 || h < 6); }
+  clock(); setInterval(clock, 300000);
+  document.addEventListener('visibilitychange', function(){ b.classList.toggle('paused', document.hidden); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    b.classList.toggle('light', d.mode === 'light');
+    b.classList.toggle('reduced', !!d.reducedMotion);
+  });
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

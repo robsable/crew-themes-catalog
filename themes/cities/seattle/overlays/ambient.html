@@ -1,0 +1,135 @@
+<!doctype html>
+<!-- seattle always-on ambient overlay (layer: behind).
+Scene: Soft rain drifts down in the bottom corners and under a small grey cloud in the upper-right corner; little evergreens stand on a misty shore in the bottom-left, and in the bottom-right the raincoat ghost floats beside a pine with a steaming coffee while raindrops ring the puddles.
+     Layer: behind the chat, fullscreen transparent click-through iframe, always running. Kept faint and slow; detail lives in the bottom corners and the upper-right corner, the middle stays quiet.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}
+       mode 'light' -> body.light (pale clouds, softer slate rain, greener shore); reducedMotion -> body.reduced (one still frame, no motion).
+     CSS animation only (rain fall, puddle rings, cloud drift, tree sway, ghost bob, steam).
+     Pauses everything while the tab is hidden (visibilitychange). Self-contained: inline SVG + CSS + JS, no network. -->
+<html lang="en"><head><meta charset="utf-8"><title>seattle ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none}
+svg{position:fixed;display:block;overflow:visible}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+body{--art:.62;--rain:#BFE0EA;--rop:.45}
+body.light{--art:.6;--rain:#4E8798;--rop:.28}
+.seattle-am-mist{position:fixed;bottom:0;width:36vw;height:28vh}
+.seattle-am-mist.l{left:0;background:radial-gradient(ellipse 80% 70% at 0% 100%,rgba(134,188,203,.09),rgba(134,188,203,0) 75%)}
+.seattle-am-mist.r{right:0;background:radial-gradient(ellipse 80% 70% at 100% 100%,rgba(134,188,203,.09),rgba(134,188,203,0) 75%)}
+#seattle-am-bl{left:0;bottom:0;height:clamp(130px,22vh,220px);aspect-ratio:360/240;opacity:var(--art);overflow:hidden;-webkit-mask-image:radial-gradient(ellipse 100% 100% at 0% 100%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 100% 100% at 0% 100%,#000 55%,transparent 100%)}
+#seattle-am-br{right:0;bottom:0;height:clamp(130px,22vh,220px);aspect-ratio:300/240;opacity:var(--art);overflow:hidden;-webkit-mask-image:radial-gradient(ellipse 100% 100% at 100% 100%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 100% 100% at 100% 100%,#000 60%,transparent 100%)}
+#seattle-am-tr{right:0;top:48px;width:clamp(200px,22vw,320px);aspect-ratio:320/200;opacity:var(--art);overflow:hidden;-webkit-mask-image:radial-gradient(ellipse 100% 100% at 100% 0%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 100% 100% at 100% 0%,#000 45%,transparent 100%)}
+.seattle-am-rain{stroke:var(--rain);opacity:var(--rop)}
+.seattle-am-rf{animation:seattle-am-rf 2.6s linear infinite}
+@keyframes seattle-am-rf{from{transform:translate(0,0)}to{transform:translate(-62.4px,240px)}}
+.seattle-am-rf2{animation:seattle-am-rf2 2.8s linear infinite}
+@keyframes seattle-am-rf2{from{transform:translate(0,0)}to{transform:translate(-52px,200px)}}
+.seattle-am-s0{stop-color:#2C3A33}.seattle-am-s1{stop-color:#18221E}
+body.light .seattle-am-s0{stop-color:#7C9676}body.light .seattle-am-s1{stop-color:#5E7A5A}
+.seattle-am-rip{stroke:var(--rain)}
+.seattle-am-ring{transform-box:fill-box;transform-origin:50% 50%;animation:seattle-am-ring 3.2s ease-out infinite}
+@keyframes seattle-am-ring{from{opacity:.8;transform:scale(.2)}to{opacity:0;transform:scale(1.4)}}
+.seattle-am-cl{fill:#3A5058;opacity:.8}.seattle-am-clh{fill:#46606A}
+body.light .seattle-am-cl{fill:#C9D8DD}body.light .seattle-am-clh{fill:#DCE6E9}
+.seattle-am-drift{animation:seattle-am-drift 30s ease-in-out infinite}
+@keyframes seattle-am-drift{0%,100%{transform:translateX(0)}50%{transform:translateX(-14px)}}
+.seattle-am-sway{transform-box:fill-box;transform-origin:50% 100%;animation:seattle-am-sway 9s ease-in-out infinite}
+@keyframes seattle-am-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(.6deg)}}
+.seattle-am-bob{animation:seattle-am-bob 7s ease-in-out infinite}
+@keyframes seattle-am-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.seattle-am-steam{animation:seattle-am-steam 4.5s ease-in-out infinite}
+@keyframes seattle-am-steam{0%{opacity:0;transform:translateY(10px)}50%{opacity:.5}100%{opacity:0;transform:translateY(-30px)}}
+</style></head>
+<body>
+<div class="seattle-am-mist l"></div><div class="seattle-am-mist r"></div>
+<svg id="seattle-am-bl" viewBox="0 0 360 240" aria-hidden="true"><defs><linearGradient id="seattle-am-sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="seattle-am-s0"/><stop offset="1" class="seattle-am-s1"/></linearGradient></defs><g class="seattle-am-rain" stroke-width="1" stroke-linecap="round"><g class="seattle-am-rf" style="animation-duration:2.6s"><path d="M191.1 134.3l-4.2 16"/><path d="M390.4 111.8l-4.2 16"/><path d="M214.5 141l-4.2 16"/><path d="M78 122.9l-4.2 16"/><path d="M266.1 190.3l-4.2 16"/><path d="M39.8 72.8l-4.2 16"/><path d="M38.3 194.3l-4.2 16"/><path d="M292.9 10.1l-4.2 16"/><path d="M414.9 231.5l-4.2 16"/><path d="M276.2 147.7l-4.2 16"/><path d="M66.5 3.6l-4.2 16"/><path d="M223.2 14.3l-4.2 16"/><path d="M80.3 58.1l-4.2 16"/><path d="M12.7 111.3l-4.2 16"/><path d="M186.1 202.2l-4.2 16"/><path d="M219.3 153.7l-4.2 16"/><path d="M211.1 159l-4.2 16"/><path d="M193.2 66.8l-4.2 16"/><path d="M421.4 239l-4.2 16"/><path d="M354.9 169.9l-4.2 16"/><path d="M133.2 55.1l-4.2 16"/><path d="M122.1 16.9l-4.2 16"/><path d="M323.7 96.1l-4.2 16"/><path d="M357.6 92.8l-4.2 16"/><path d="M404.7 203.4l-4.2 16"/><path d="M0.2 50.3l-4.2 16"/><g transform="translate(62.4 -240)"><path d="M191.1 134.3l-4.2 16"/><path d="M390.4 111.8l-4.2 16"/><path d="M214.5 141l-4.2 16"/><path d="M78 122.9l-4.2 16"/><path d="M266.1 190.3l-4.2 16"/><path d="M39.8 72.8l-4.2 16"/><path d="M38.3 194.3l-4.2 16"/><path d="M292.9 10.1l-4.2 16"/><path d="M414.9 231.5l-4.2 16"/><path d="M276.2 147.7l-4.2 16"/><path d="M66.5 3.6l-4.2 16"/><path d="M223.2 14.3l-4.2 16"/><path d="M80.3 58.1l-4.2 16"/><path d="M12.7 111.3l-4.2 16"/><path d="M186.1 202.2l-4.2 16"/><path d="M219.3 153.7l-4.2 16"/><path d="M211.1 159l-4.2 16"/><path d="M193.2 66.8l-4.2 16"/><path d="M421.4 239l-4.2 16"/><path d="M354.9 169.9l-4.2 16"/><path d="M133.2 55.1l-4.2 16"/><path d="M122.1 16.9l-4.2 16"/><path d="M323.7 96.1l-4.2 16"/><path d="M357.6 92.8l-4.2 16"/><path d="M404.7 203.4l-4.2 16"/><path d="M0.2 50.3l-4.2 16"/></g></g></g><path d="M0 200 Q120 186 250 214 Q280 232 270 240 H0Z" fill="url(#seattle-am-sh)"/><g fill="none" stroke-width="1" class="seattle-am-rip"><ellipse class="seattle-am-ring" cx="290" cy="232" rx="9" ry="2.6"/><ellipse class="seattle-am-ring" style="animation-delay:-1.6s" cx="320" cy="226" rx="9" ry="2.6"/></g><g class="seattle-am-sway" style="animation-delay:-0s"><path d="M27.3 222 h5.3 v-19 h-5.3Z" fill="#2A2018"/><path d="M30 32 Q39.5 72.1 49 96.6 Q30 87.6 11 96.6 Q20.5 72.1 30 32Z" fill="#1E4036"/><path d="M30 66.2 Q43.8 106.3 57.6 130.8 Q30 121.8 2.4 130.8 Q16.2 106.3 30 66.2Z" fill="#29523F"/><path d="M30 100.4 Q48 140.5 66.1 165 Q30 156 -6.1 165 Q11.9 140.5 30 100.4Z" fill="#1E4036"/><path d="M30 134.6 Q52.3 174.7 74.7 199.2 Q30 190.2 -14.7 199.2 Q7.7 174.7 30 134.6Z" fill="#29523F"/></g><g class="seattle-am-sway" style="animation-delay:-2s"><path d="M90 226 h3.9 v-14 h-3.9Z" fill="#2A2018"/><path d="M92 86 Q99 115.5 106 133.6 Q92 126.9 78 133.6 Q85 115.5 92 86Z" fill="#173329"/><path d="M92 111.2 Q102.2 140.7 112.3 158.8 Q92 152.1 71.7 158.8 Q81.8 140.7 92 111.2Z" fill="#214437"/><path d="M92 136.4 Q105.3 165.9 118.6 184 Q92 177.3 65.4 184 Q78.7 165.9 92 136.4Z" fill="#173329"/><path d="M92 161.6 Q108.5 191.1 124.9 209.2 Q92 202.5 59.1 209.2 Q75.5 191.1 92 161.6Z" fill="#214437"/></g><g class="seattle-am-sway" style="animation-delay:-4s"><path d="M148.7 230 h2.7 v-9.6 h-2.7Z" fill="#2A2018"/><path d="M150 134 Q154.8 154.2 159.6 166.6 Q150 162.1 140.4 166.6 Q145.2 154.2 150 134Z" fill="#1E4036"/><path d="M150 151.3 Q157 171.5 163.9 183.9 Q150 179.4 136.1 183.9 Q143 171.5 150 151.3Z" fill="#29523F"/><path d="M150 168.6 Q159.1 188.8 168.2 201.2 Q150 196.6 131.8 201.2 Q140.9 188.8 150 168.6Z" fill="#1E4036"/><path d="M150 185.8 Q161.3 206.1 172.6 218.5 Q150 213.9 127.4 218.5 Q138.7 206.1 150 185.8Z" fill="#29523F"/></g></svg>
+<svg id="seattle-am-br" viewBox="0 0 300 240" aria-hidden="true"><defs><linearGradient id="seattle-am-sh2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="seattle-am-s0"/><stop offset="1" class="seattle-am-s1"/></linearGradient><linearGradient id="seattle-am-gbody" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDEBEF"/></linearGradient><linearGradient id="seattle-am-grim" x1="0" y1="0" x2="1" y2="0"><stop offset=".6" stop-color="#86BCCB" stop-opacity="0"/><stop offset="1" stop-color="#86BCCB" stop-opacity=".45"/></linearGradient><clipPath id="seattle-am-gclip"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z"/></clipPath></defs><g class="seattle-am-rain" stroke-width="1" stroke-linecap="round"><g class="seattle-am-rf" style="animation-duration:3s"><path d="M329.9 112.8l-4.2 16"/><path d="M355.3 95.4l-4.2 16"/><path d="M26.5 151.1l-4.2 16"/><path d="M282.1 64.7l-4.2 16"/><path d="M31.6 79.8l-4.2 16"/><path d="M349.4 181.9l-4.2 16"/><path d="M42.8 59.1l-4.2 16"/><path d="M36.6 14.4l-4.2 16"/><path d="M288.8 42.6l-4.2 16"/><path d="M202.7 107.4l-4.2 16"/><path d="M69.1 175.7l-4.2 16"/><path d="M47.5 154.5l-4.2 16"/><path d="M42.2 101l-4.2 16"/><path d="M77.1 64.8l-4.2 16"/><path d="M351.9 192.8l-4.2 16"/><path d="M110.2 212.4l-4.2 16"/><path d="M76.4 94.6l-4.2 16"/><path d="M309.6 154l-4.2 16"/><path d="M36.4 237.4l-4.2 16"/><path d="M77.3 62l-4.2 16"/><path d="M280 78.9l-4.2 16"/><path d="M107.4 17.6l-4.2 16"/><g transform="translate(62.4 -240)"><path d="M329.9 112.8l-4.2 16"/><path d="M355.3 95.4l-4.2 16"/><path d="M26.5 151.1l-4.2 16"/><path d="M282.1 64.7l-4.2 16"/><path d="M31.6 79.8l-4.2 16"/><path d="M349.4 181.9l-4.2 16"/><path d="M42.8 59.1l-4.2 16"/><path d="M36.6 14.4l-4.2 16"/><path d="M288.8 42.6l-4.2 16"/><path d="M202.7 107.4l-4.2 16"/><path d="M69.1 175.7l-4.2 16"/><path d="M47.5 154.5l-4.2 16"/><path d="M42.2 101l-4.2 16"/><path d="M77.1 64.8l-4.2 16"/><path d="M351.9 192.8l-4.2 16"/><path d="M110.2 212.4l-4.2 16"/><path d="M76.4 94.6l-4.2 16"/><path d="M309.6 154l-4.2 16"/><path d="M36.4 237.4l-4.2 16"/><path d="M77.3 62l-4.2 16"/><path d="M280 78.9l-4.2 16"/><path d="M107.4 17.6l-4.2 16"/></g></g></g><path d="M300 196 Q160 200 60 230 Q50 238 56 240 H300Z" fill="url(#seattle-am-sh2)"/><g fill="none" stroke-width="1" class="seattle-am-rip"><ellipse class="seattle-am-ring" style="animation-delay:-.8s" cx="96" cy="234" rx="8" ry="2.4"/></g><g class="seattle-am-sway" style="animation-delay:-3s"><path d="M259.5 214 h5 v-18 h-5Z" fill="#2A2018"/><path d="M262 34 Q271 71.9 280 95.2 Q262 86.6 244 95.2 Q253 71.9 262 34Z" fill="#1E4036"/><path d="M262 66.4 Q275.1 104.3 288.1 127.6 Q262 119 235.9 127.6 Q248.9 104.3 262 66.4Z" fill="#29523F"/><path d="M262 98.8 Q279.1 136.7 296.2 160 Q262 151.4 227.8 160 Q244.9 136.7 262 98.8Z" fill="#1E4036"/><path d="M262 131.2 Q283.1 169.1 304.3 192.4 Q262 183.8 219.7 192.4 Q240.8 169.1 262 131.2Z" fill="#29523F"/></g><ellipse cx="150" cy="226" rx="34" ry="4" fill="#04090B" opacity=".4"/><g class="seattle-am-bob"><g transform="translate(81 90) scale(0.15)"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#seattle-am-gbody)" stroke="#0A1114" stroke-opacity=".25" stroke-width="9"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#seattle-am-grim)"/><ellipse cx="470" cy="521" rx="25" ry="40" fill="#0A1114"/><ellipse cx="557" cy="521" rx="25" ry="40" fill="#0A1114"/><circle cx="478" cy="506" r="7" fill="#FFFFFF"/><circle cx="565" cy="506" r="7" fill="#FFFFFF"/><ellipse cx="420" cy="578" rx="22" ry="12" fill="#FF9B7A" opacity=".4"/><ellipse cx="606" cy="576" rx="20" ry="11" fill="#FF9B7A" opacity=".4"/><g clip-path="url(#seattle-am-gclip)"><path d="M150 650 Q460 700 760 640 V1000 H150Z" fill="#86BCCB"/><path d="M150 650 Q460 700 760 640" fill="none" stroke="#3D7385" stroke-width="14"/><path d="M460 690 V900" stroke="#3D7385" stroke-width="10"/><circle cx="490" cy="740" r="12" fill="#F2C46D" stroke="#0A1114" stroke-opacity=".4" stroke-width="5"/><circle cx="490" cy="800" r="12" fill="#F2C46D" stroke="#0A1114" stroke-opacity=".4" stroke-width="5"/><path d="M230 760 Q300 740 330 800" fill="none" stroke="#3D7385" stroke-width="10" opacity=".6"/></g><path d="M258 600 C220 220 700 180 668 560 L640 590 C640 360 300 360 296 590 Z" fill="#86BCCB" stroke="#0A1114" stroke-opacity=".35" stroke-width="9"/><path d="M296 590 C300 360 640 360 640 590" fill="none" stroke="#3D7385" stroke-width="12"/><path d="M330 380 Q420 310 520 318" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity=".35"/><path d="M296 590 Q300 640 340 650" fill="none" stroke="#F2C46D" stroke-width="9" stroke-linecap="round"/><g stroke="#0A1114" stroke-opacity=".4" stroke-width="9" stroke-linejoin="round"><path d="M662 620 L786 620 L770 790 L678 790 Z" fill="#F4EFE6"/><path d="M668 680 L780 680 L774 735 L674 735 Z" fill="#A86A3D"/><rect x="648" y="592" width="152" height="34" rx="14" fill="#E9E3D8"/><rect x="700" y="574" width="48" height="22" rx="8" fill="#E9E3D8"/></g><circle cx="724" cy="708" r="14" fill="#F2C46D" opacity=".8"/><g fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"><path class="seattle-am-steam" d="M704 560 q-20 -30 0 -60 q20 -30 0 -60"/><path class="seattle-am-steam" style="animation-delay:-1.4s" d="M748 560 q-20 -30 0 -60 q20 -30 0 -60"/></g><path d="M610 706 Q664 690 690 746 Q664 784 618 760 Q596 734 610 706Z" fill="#86BCCB" stroke="#0A1114" stroke-opacity=".35" stroke-width="9"/></g></g></svg>
+<svg id="seattle-am-tr" viewBox="0 0 320 200" aria-hidden="true"><g class="seattle-am-rain" stroke-width="1" stroke-linecap="round"><g class="seattle-am-rf2" style="animation-duration:2.8s"><path d="M33.5 116.5l-4.2 16"/><path d="M90.4 120.3l-4.2 16"/><path d="M138.3 90.6l-4.2 16"/><path d="M356.8 96.7l-4.2 16"/><path d="M213.7 173.3l-4.2 16"/><path d="M68 30.8l-4.2 16"/><path d="M337.9 163.6l-4.2 16"/><path d="M92.8 38l-4.2 16"/><path d="M275.1 188.1l-4.2 16"/><path d="M73.1 190l-4.2 16"/><path d="M328.2 120.7l-4.2 16"/><path d="M156.8 20.8l-4.2 16"/><path d="M14.4 192.5l-4.2 16"/><path d="M88.7 140.9l-4.2 16"/><path d="M95.6 164.7l-4.2 16"/><path d="M221.9 58.7l-4.2 16"/><path d="M65.3 144.1l-4.2 16"/><path d="M25.6 45.7l-4.2 16"/><path d="M208.1 170.5l-4.2 16"/><path d="M228.5 56l-4.2 16"/><path d="M341.3 40.8l-4.2 16"/><path d="M6.2 53.8l-4.2 16"/><path d="M165.8 12.1l-4.2 16"/><path d="M65.6 73.8l-4.2 16"/><g transform="translate(52 -200)"><path d="M33.5 116.5l-4.2 16"/><path d="M90.4 120.3l-4.2 16"/><path d="M138.3 90.6l-4.2 16"/><path d="M356.8 96.7l-4.2 16"/><path d="M213.7 173.3l-4.2 16"/><path d="M68 30.8l-4.2 16"/><path d="M337.9 163.6l-4.2 16"/><path d="M92.8 38l-4.2 16"/><path d="M275.1 188.1l-4.2 16"/><path d="M73.1 190l-4.2 16"/><path d="M328.2 120.7l-4.2 16"/><path d="M156.8 20.8l-4.2 16"/><path d="M14.4 192.5l-4.2 16"/><path d="M88.7 140.9l-4.2 16"/><path d="M95.6 164.7l-4.2 16"/><path d="M221.9 58.7l-4.2 16"/><path d="M65.3 144.1l-4.2 16"/><path d="M25.6 45.7l-4.2 16"/><path d="M208.1 170.5l-4.2 16"/><path d="M228.5 56l-4.2 16"/><path d="M341.3 40.8l-4.2 16"/><path d="M6.2 53.8l-4.2 16"/><path d="M165.8 12.1l-4.2 16"/><path d="M65.6 73.8l-4.2 16"/></g></g></g><g class="seattle-am-cl"><g class="seattle-am-drift"><ellipse cx="200" cy="26" rx="110" ry="18"/><ellipse cx="150" cy="34" rx="70" ry="14"/><ellipse cx="236" cy="16" rx="58" ry="14" class="seattle-am-clh"/></g></g></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>

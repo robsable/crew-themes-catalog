@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 206 48" width="206" height="48">
+  <svg x="-0.2" y="-0.2" width="48.4" height="48.4" viewBox="0 0 96 96">
+<defs>
+  <linearGradient id="day-cycle-ghost-sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0E1430"/><stop offset=".45" stop-color="#18214A"/>
+    <stop offset=".66" stop-color="#4A3F78"/><stop offset=".82" stop-color="#FF9E6D"/><stop offset="1" stop-color="#FFD166"/>
+  </linearGradient>
+  <radialGradient id="day-cycle-ghost-sun" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#FFF3CF"/><stop offset=".5" stop-color="#FFD166"/><stop offset="1" stop-color="#FF9E6D"/></radialGradient>
+  <radialGradient id="day-cycle-ghost-glow" cx=".5" cy=".5" r=".5"><stop offset=".5" stop-color="#FFD166" stop-opacity=".5"/><stop offset="1" stop-color="#FF9E6D" stop-opacity="0"/></radialGradient>
+  <linearGradient id="day-cycle-ghost-lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#263160"/><stop offset="1" stop-color="#0E1430"/></linearGradient>
+  <linearGradient id="day-cycle-ghost-sh" x1="0" y1="0" x2="1" y2="1"><stop offset=".45" stop-color="#263160" stop-opacity="0"/><stop offset="1" stop-color="#263160" stop-opacity=".32"/></linearGradient>
+  <clipPath id="day-cycle-ghost-clip"><rect x="4" y="4" width="88" height="88" rx="22"/></clipPath>
+  <mask id="day-cycle-ghost-moon"><rect width="96" height="96" fill="#000"/><circle cx="17" cy="25" r="6.5" fill="#FFF"/><circle cx="20.5" cy="22" r="5.6" fill="#000"/></mask>
+</defs>
+<rect x="4" y="4" width="88" height="88" rx="22" fill="#18214A"/>
+<g clip-path="url(#day-cycle-ghost-clip)">
+  <rect x="4" y="4" width="88" height="88" fill="url(#day-cycle-ghost-sky)"/>
+  <g fill="#E4E8F7"><circle cx="32" cy="11" r="1"/><circle cx="12" cy="46" r="1.1"></circle>
+    <circle cx="84" cy="22" r="1.2"></circle></g>
+  <circle cx="17" cy="25" r="6.5" fill="#E4E8F7" mask="url(#day-cycle-ghost-moon)"/>
+  <circle cx="74" cy="68" r="22" fill="url(#day-cycle-ghost-glow)"></circle>
+  <circle cx="74" cy="68" r="13" fill="url(#day-cycle-ghost-sun)"/>
+  <path d="M4 78 Q30 70 52 76 T92 74 V92 H4Z" fill="#263160"/>
+  <path d="M4 78 Q30 70 52 76 T92 74" fill="none" stroke="#FF9E6D" stroke-width="1.2" opacity=".7"/>
+  <path d="M4 86 Q36 80 66 86 T96 84 V96 H4Z" fill="#121A3A"/>
+</g>
+<svg x="8" y="3" width="80" height="80" viewBox="150 195 710 710" overflow="visible"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#0E1430" opacity="0.4" transform="translate(22 30)"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="#FFFFFF"/><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#day-cycle-ghost-sh)"/><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.040 469.28 561.04H469.12Z" fill="#0E1430"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#0E1430"/><path d="M300 420 C330 400 610 400 642 420" stroke="#C2410C" stroke-width="14" fill="none" stroke-linecap="round"/><g stroke="#C2410C" stroke-width="16" stroke-linejoin="round"><rect x="384" y="368" width="114" height="76" rx="32" fill="url(#day-cycle-ghost-lens)"/><rect x="522" y="368" width="114" height="76" rx="32" fill="url(#day-cycle-ghost-lens)"/><path d="M498 396 Q510 382 522 396" fill="none"/></g><path d="M404 392 L432 384 M542 392 L570 384" stroke="#FFD166" stroke-width="12" stroke-linecap="round"/></svg>
+</svg>
+  <text x="58" y="32" font-family="system-ui, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#C2410C">DAY CREW</text>
+</svg>

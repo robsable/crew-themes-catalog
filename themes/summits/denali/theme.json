@@ -1,0 +1,72 @@
+{
+  "slug": "denali",
+  "name": "Denali",
+  "emoji": "🌌",
+  "level": 2,
+  "formatVersion": 1,
+  "version": "1.0.0",
+  "branding": {
+    "botName": "DENALI CREW"
+  },
+  "codeTheme": {
+    "dark": "tokyo-night",
+    "light": "github-light"
+  },
+  "fonts": [
+    {
+      "family": "Space Grotesk",
+      "file": "space-grotesk-vf.woff2",
+      "weight": 400,
+      "role": "sans"
+    },
+    {
+      "family": "Space Grotesk",
+      "file": "space-grotesk-vf.woff2",
+      "weight": 500,
+      "role": "sans"
+    },
+    {
+      "family": "Space Grotesk",
+      "file": "space-grotesk-vf.woff2",
+      "weight": 600,
+      "role": "sans"
+    },
+    {
+      "family": "Space Grotesk",
+      "file": "space-grotesk-vf.woff2",
+      "weight": 700,
+      "role": "sans"
+    },
+    {
+      "family": "IBM Plex Mono",
+      "file": "ibm-plex-mono-400.woff2",
+      "weight": 400,
+      "role": "mono"
+    },
+    {
+      "family": "IBM Plex Mono",
+      "file": "ibm-plex-mono-700.woff2",
+      "weight": 700,
+      "role": "mono"
+    }
+  ],
+  "overlays": [
+    {
+      "id": "ambient",
+      "src": "overlays/ambient.html",
+      "position": "fullscreen",
+      "layer": "behind",
+      "animation": "continuous",
+      "trigger": "continuous"
+    },
+    {
+      "id": "scene",
+      "src": "overlays/scene.html",
+      "position": "fullscreen",
+      "layer": "above",
+      "zIndex": 40,
+      "animation": "continuous",
+      "trigger": "idle-60s"
+    }
+  ]
+}
