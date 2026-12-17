@@ -105,11 +105,11 @@ Each theme lives in a single folder, inside its collection's folder in [`themes/
 
 ---
 
-**[Food Trucks](themes/food-trucks/README.md)** · 15 themes
+**[Food Trucks](themes/food-trucks/README.md)** · 16 themes
 
-[![Food Trucks: Arepa Stand, Bubble Tea, Churro Cart, Crêpe Cart, Dosa Cart, Dumpling Cart, Falafel Truck, Ice Cream Truck, Kebab Cart, Lobster Shack, Pho Cart, Poutine Truck, Ramen Cart, Suya Grill, Taco Truck](docs/menu/food-trucks.png)](themes/food-trucks/README.md)
+[![Food Trucks: Arepa Stand, Banana Stand, Bubble Tea, Churro Cart, Crêpe Cart, Dosa Cart, Dumpling Cart, Falafel Truck, Ice Cream Truck, Kebab Cart, Lobster Shack, Pho Cart, Poutine Truck, Ramen Cart, Suya Grill, Taco Truck](docs/menu/food-trucks.png)](themes/food-trucks/README.md)
 
-[Arepa Stand](themes/food-trucks/arepa-stand/readme.md) · [Bubble Tea](themes/food-trucks/bubble-tea/readme.md) · [Churro Cart](themes/food-trucks/churro-cart/readme.md) · [Crêpe Cart](themes/food-trucks/crepe-cart/readme.md) · [Dosa Cart](themes/food-trucks/dosa-cart/readme.md) · [Dumpling Cart](themes/food-trucks/dumpling-cart/readme.md) · [Falafel Truck](themes/food-trucks/falafel-truck/readme.md) · [Ice Cream Truck](themes/food-trucks/ice-cream-truck/readme.md) · [Kebab Cart](themes/food-trucks/kebab-cart/readme.md) · [Lobster Shack](themes/food-trucks/lobster-shack/readme.md) · [Pho Cart](themes/food-trucks/pho-cart/readme.md) · [Poutine Truck](themes/food-trucks/poutine-truck/readme.md) · [Ramen Cart](themes/food-trucks/ramen-cart/readme.md) · [Suya Grill](themes/food-trucks/suya-grill/readme.md) · [Taco Truck](themes/food-trucks/taco-truck/readme.md)
+[Arepa Stand](themes/food-trucks/arepa-stand/readme.md) · [Banana Stand](themes/food-trucks/banana-stand/readme.md) · [Bubble Tea](themes/food-trucks/bubble-tea/readme.md) · [Churro Cart](themes/food-trucks/churro-cart/readme.md) · [Crêpe Cart](themes/food-trucks/crepe-cart/readme.md) · [Dosa Cart](themes/food-trucks/dosa-cart/readme.md) · [Dumpling Cart](themes/food-trucks/dumpling-cart/readme.md) · [Falafel Truck](themes/food-trucks/falafel-truck/readme.md) · [Ice Cream Truck](themes/food-trucks/ice-cream-truck/readme.md) · [Kebab Cart](themes/food-trucks/kebab-cart/readme.md) · [Lobster Shack](themes/food-trucks/lobster-shack/readme.md) · [Pho Cart](themes/food-trucks/pho-cart/readme.md) · [Poutine Truck](themes/food-trucks/poutine-truck/readme.md) · [Ramen Cart](themes/food-trucks/ramen-cart/readme.md) · [Suya Grill](themes/food-trucks/suya-grill/readme.md) · [Taco Truck](themes/food-trucks/taco-truck/readme.md)
 
 ---
 

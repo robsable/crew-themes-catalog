@@ -3939,6 +3939,38 @@
       }
     },
     {
+      "slug": "banana-stand",
+      "name": "Banana Stand",
+      "version": "1.0.1",
+      "level": 2,
+      "group": "Food Trucks",
+      "tags": [
+        "always-on",
+        "idle"
+      ],
+      "palette": {
+        "dark": [
+          "#12261A",
+          "#1B3626",
+          "#FFD93D",
+          "#F5F1DC"
+        ],
+        "light": [
+          "#FFFBEA",
+          "#FFFFFF",
+          "#7A5A00",
+          "#1E2A1C"
+        ]
+      },
+      "preview": "https://raw.githubusercontent.com/robsable/crew-themes-catalog/main/themes/food-trucks/banana-stand/branding/preview.png",
+      "source": {
+        "type": "github",
+        "url": "https://github.com/robsable/crew-themes-catalog",
+        "ref": "main",
+        "subdirectory": "themes/food-trucks/banana-stand"
+      }
+    },
+    {
       "slug": "bubble-tea",
       "name": "Bubble Tea",
       "version": "1.0.0",

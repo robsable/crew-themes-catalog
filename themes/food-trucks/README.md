@@ -1,6 +1,6 @@
 # Food Trucks
 
-Fifteen food trucks and carts from around the world for the Kiro Crew dashboard, from a taco truck and a ramen cart to a suya grill and a poutine truck. Each one has its own colors, fonts, ghost art, Thinking icons and scenes, in dark and light mode.
+Sixteen food trucks and carts from around the world for the Kiro Crew dashboard, from a taco truck and a ramen cart to a suya grill, a poutine truck and a Seattle community banana stand. Each one has its own colors, fonts, ghost art, Thinking icons and scenes, in dark and light mode.
 
 They install the same way as every theme; see [Install a theme](../../README.md#install-a-theme) in the main README.
 
@@ -18,15 +18,21 @@ Click a name to see everything that theme includes.
 <!-- gallery:start -->
 | Jump to |  |  |  |  |  |
 |---|---|---|---|---|---|
-| [🫔 Arepa Stand](#arepa-stand-tropical-coral-and-avocado-on-deep-sea-blue) | [🧋 Bubble Tea](#bubble-tea-taro-purple-on-late-night-plum) | [🍩 Churro Cart](#churro-cart-cinnamon-gold-on-berry-night) | [🥞 Crêpe Cart](#crêpe-cart-strawberry-pink-on-dark-chocolate) | [🫓 Dosa Cart](#dosa-cart-turmeric-gold-on-curry-brown-red) | [🥟 Dumpling Cart](#dumpling-cart-jade-on-deep-red-lacquer) |
-| [🧆 Falafel Truck](#falafel-truck-tahini-sand-on-deep-olive) | [🍦 Ice Cream Truck](#ice-cream-truck-mint-scoop-on-blueberry-dusk) | [🥙 Kebab Cart](#kebab-cart-paprika-on-late-night-charcoal) | [🦞 Lobster Shack](#lobster-shack-lobster-red-on-harbor-navy) | [🍲 Pho Cart](#pho-cart-basil-green-on-a-deep-plum-brown-dawn) | [🍟 Poutine Truck](#poutine-truck-maple-amber-on-snowy-spruce-night) |
-| [🍜 Ramen Cart](#ramen-cart-lantern-red-on-a-deep-night-market-indigo) | [🍢 Suya Grill](#suya-grill-pepper-red-on-a-night-green-roadside) | [🌮 Taco Truck](#taco-truck-fresh-lime-on-deep-dusk-teal) |  |  |  |
+| [🫔 Arepa Stand](#arepa-stand-tropical-coral-and-avocado-on-deep-sea-blue) | [🍌 Banana Stand](#banana-stand-banana-yellow-on-rainy-plaza-green) | [🧋 Bubble Tea](#bubble-tea-taro-purple-on-late-night-plum) | [🍩 Churro Cart](#churro-cart-cinnamon-gold-on-berry-night) | [🥞 Crêpe Cart](#crêpe-cart-strawberry-pink-on-dark-chocolate) | [🫓 Dosa Cart](#dosa-cart-turmeric-gold-on-curry-brown-red) |
+| [🥟 Dumpling Cart](#dumpling-cart-jade-on-deep-red-lacquer) | [🧆 Falafel Truck](#falafel-truck-tahini-sand-on-deep-olive) | [🍦 Ice Cream Truck](#ice-cream-truck-mint-scoop-on-blueberry-dusk) | [🥙 Kebab Cart](#kebab-cart-paprika-on-late-night-charcoal) | [🦞 Lobster Shack](#lobster-shack-lobster-red-on-harbor-navy) | [🍲 Pho Cart](#pho-cart-basil-green-on-a-deep-plum-brown-dawn) |
+| [🍟 Poutine Truck](#poutine-truck-maple-amber-on-snowy-spruce-night) | [🍜 Ramen Cart](#ramen-cart-lantern-red-on-a-deep-night-market-indigo) | [🍢 Suya Grill](#suya-grill-pepper-red-on-a-night-green-roadside) | [🌮 Taco Truck](#taco-truck-fresh-lime-on-deep-dusk-teal) |  |  |
 
 ---
 
 ### [Arepa Stand](arepa-stand/readme.md) | Tropical coral and avocado on deep sea blue.
 
 [![Arepa Stand: dark and light colors, chat, art and idle scene](../../docs/cards/arepa-stand.png)](arepa-stand/readme.md)
+
+---
+
+### [Banana Stand](banana-stand/readme.md) | Banana yellow on rainy plaza green.
+
+[![Banana Stand: dark and light colors, chat, art and idle scene](../../docs/cards/banana-stand.png)](banana-stand/readme.md)
 
 ---
 
