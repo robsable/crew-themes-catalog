@@ -1,6 +1,6 @@
 # World Wonders
 
-Six of the New Seven Wonders of the World, plus the Great Pyramid of Giza, Angkor Wat and Stonehenge, for the Kiro Crew dashboard. Each one has its own colors, fonts, ghost art, Thinking icons and scenes, in dark and light mode.
+The New Seven Wonders of the World, plus the Great Pyramid of Giza, Angkor Wat and Stonehenge, for the Kiro Crew dashboard. Each one has its own colors, fonts, ghost art, Thinking icons and scenes, in dark and light mode.
 
 They install the same way as every theme; see [Install a theme](../../README.md#install-a-theme) in the main README.
 
@@ -20,7 +20,7 @@ Click a name to see everything that theme includes.
 | Jump to |  |  |  |  |  |
 |---|---|---|---|---|---|
 | [🏰 Alhambra](#alhambra-carved-ivory-stucco-lobed-arches-and-star-tiles-in-a-palace-courtyard-at-dusk) | [🪷 Angkor Wat](#angkor-wat-lotus-bud-towers-dark-against-a-peach-sunrise-doubled-in-a-still-lotus-pond) | [🌄 Borobudur](#borobudur-grey-volcanic-stone-terraces-and-bell-stupas-rising-out-of-morning-mist-with-volcanoes-behind) | [🛕 Chichén Itzá](#chichén-itzá-pale-limestone-and-deep-jungle-green-at-the-equinox-sunset) | [🏟️ Colosseum](#colosseum-honey-travertine-glowing-against-a-violet-roman-dusk) | [🐪 Great Pyramid of Giza](#great-pyramid-of-giza-sand-gold-pyramids-under-a-deep-night-blue-sky) |
-| [🧱 Great Wall of China](#great-wall-of-china-brick-tan-and-lantern-red-over-misty-green-mountains) | [🦙 Machu Picchu](#machu-picchu-terrace-emerald-and-cloud-white-high-in-the-andes) | [🕯️ Petra](#petra-rose-red-sandstone-and-candle-gold-on-a-desert-night) | [🌄 Stonehenge](#stonehenge-a-ring-of-grey-sarsens-on-misty-grass-as-the-midsummer-sun-rises-through-the-trilithons) | [🕌 Taj Mahal](#taj-mahal-white-marble-warming-from-dawn-pink-to-gold-over-a-long-blue-pool) |  |
+| [🧱 Great Wall of China](#great-wall-of-china-brick-tan-and-lantern-red-over-misty-green-mountains) | [🦙 Machu Picchu](#machu-picchu-terrace-emerald-and-cloud-white-high-in-the-andes) | [🕯️ Petra](#petra-rose-red-sandstone-and-candle-gold-on-a-desert-night) | [🌄 Stonehenge](#stonehenge-a-ring-of-grey-sarsens-on-misty-grass-as-the-midsummer-sun-rises-through-the-trilithons) | [🕌 Taj Mahal](#taj-mahal-white-marble-warming-from-dawn-pink-to-gold-over-a-long-blue-pool) | [⛰️ The Redeemer](#the-redeemer-soapstone-white-and-guanabara-bay-green-under-a-golden-sky) |
 
 ---
 
@@ -88,4 +88,9 @@ Click a name to see everything that theme includes.
 
 [![Taj Mahal: dark and light colors, chat, art and idle scene](../../docs/cards/taj-mahal.png)](taj-mahal/readme.md)
 
+---
+
+### [The Redeemer](the-redeemer/readme.md) | Soapstone white and Guanabara bay green under a golden sky.
+
+[![The Redeemer: dark and light colors, chat, art and idle scene](../../docs/cards/the-redeemer.png)](the-redeemer/readme.md)
 <!-- gallery:end -->

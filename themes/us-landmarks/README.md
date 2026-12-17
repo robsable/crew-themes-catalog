@@ -1,6 +1,6 @@
 # US Landmarks
 
-Eleven famous American places for the Kiro Crew dashboard, from the Statue of Liberty to Kīlauea. Each one has its own colors, fonts, ghost art, Thinking icons and scenes, in dark and light mode.
+Twelve famous American places for the Kiro Crew dashboard, from the Statue of Liberty to Kīlauea. Each one has its own colors, fonts, ghost art, Thinking icons and scenes, in dark and light mode.
 
 They install the same way as every theme; see [Install a theme](../../README.md#install-a-theme) in the main README.
 
@@ -19,8 +19,8 @@ Click a name to see everything that theme includes.
 <!-- gallery:start -->
 | Jump to |  |  |  |  |  |
 |---|---|---|---|---|---|
-| [🐊 Everglades](#everglades-sawgrass-gold-and-mangrove-green-over-a-slow-river) | [🌇 Gateway Arch](#gateway-arch-stainless-silver-against-a-mississippi-sunset) | [🌲 General Sherman](#general-sherman-redwood-red-and-fern-green-in-a-quiet-giant-forest) | [🏜️ Grand Canyon](#grand-canyon-layered-rock-bands-in-sunlit-orange-with-violet-shadow) | [💧 Hoover Dam](#hoover-dam-lake-blue-and-art-deco-bronze-on-canyon-night-concrete) | [🌋 Kīlauea](#kīlauea-lava-orange-glowing-on-black-basalt) |
-| [🔔 Liberty Bell](#liberty-bell-bronze-on-philadelphia-brick-red-night) | [🏛️ Lincoln Memorial](#lincoln-memorial-marble-white-over-a-reflecting-pool-at-night) | [🌈 Niagara Falls](#niagara-falls-mist-white-and-river-green-with-a-rainbow-in-the-spray) | [♨️ Old Faithful](#old-faithful-hot-spring-teal-with-orange-mineral-rings) | [🗽 Statue of Liberty](#statue-of-liberty-copper-verdigris-green-over-a-harbor-at-dawn) |  |
+| [🐊 Everglades](#everglades-sawgrass-gold-and-mangrove-green-over-a-slow-river) | [🌇 Gateway Arch](#gateway-arch-stainless-silver-against-a-mississippi-sunset) | [🌲 General Sherman](#general-sherman-redwood-red-and-fern-green-in-a-quiet-giant-forest) | [🌉 Golden Gate Bridge](#golden-gate-bridge-international-orange-through-fog-grey) | [🏜️ Grand Canyon](#grand-canyon-layered-rock-bands-in-sunlit-orange-with-violet-shadow) | [💧 Hoover Dam](#hoover-dam-lake-blue-and-art-deco-bronze-on-canyon-night-concrete) |
+| [🌋 Kīlauea](#kīlauea-lava-orange-glowing-on-black-basalt) | [🔔 Liberty Bell](#liberty-bell-bronze-on-philadelphia-brick-red-night) | [🏛️ Lincoln Memorial](#lincoln-memorial-marble-white-over-a-reflecting-pool-at-night) | [🌈 Niagara Falls](#niagara-falls-mist-white-and-river-green-with-a-rainbow-in-the-spray) | [♨️ Old Faithful](#old-faithful-hot-spring-teal-with-orange-mineral-rings) | [🗽 Statue of Liberty](#statue-of-liberty-copper-verdigris-green-over-a-harbor-at-dawn) |
 
 ---
 
@@ -39,6 +39,12 @@ Click a name to see everything that theme includes.
 ### [General Sherman](general-sherman/readme.md) | Redwood red and fern green in a quiet giant forest.
 
 [![General Sherman: dark and light colors, chat, art and idle scene](../../docs/cards/general-sherman.png)](general-sherman/readme.md)
+
+---
+
+### [Golden Gate Bridge](golden-gate/readme.md) | International Orange through fog grey.
+
+[![Golden Gate Bridge: dark and light colors, chat, art and idle scene](../../docs/cards/golden-gate.png)](golden-gate/readme.md)
 
 ---
 

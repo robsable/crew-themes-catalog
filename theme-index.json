@@ -11336,6 +11336,38 @@
       }
     },
     {
+      "slug": "golden-gate",
+      "name": "Golden Gate Bridge",
+      "version": "1.0.0",
+      "level": 2,
+      "group": "US Landmarks",
+      "tags": [
+        "always-on",
+        "idle"
+      ],
+      "palette": {
+        "dark": [
+          "#141618",
+          "#202428",
+          "#F0643A",
+          "#F1F0EE"
+        ],
+        "light": [
+          "#F0F1F2",
+          "#FFFFFF",
+          "#B23A1C",
+          "#1C1E21"
+        ]
+      },
+      "preview": "https://raw.githubusercontent.com/robsable/crew-themes-catalog/main/themes/us-landmarks/golden-gate/branding/preview.png",
+      "source": {
+        "type": "github",
+        "url": "https://github.com/robsable/crew-themes-catalog",
+        "ref": "main",
+        "subdirectory": "themes/us-landmarks/golden-gate"
+      }
+    },
+    {
       "slug": "grand-canyon",
       "name": "Grand Canyon",
       "version": "1.0.0",
@@ -12391,6 +12423,38 @@
         "url": "https://github.com/robsable/crew-themes-catalog",
         "ref": "main",
         "subdirectory": "themes/world-wonders/taj-mahal"
+      }
+    },
+    {
+      "slug": "the-redeemer",
+      "name": "The Redeemer",
+      "version": "1.0.0",
+      "level": 2,
+      "group": "World Wonders",
+      "tags": [
+        "always-on",
+        "idle"
+      ],
+      "palette": {
+        "dark": [
+          "#0C1A1A",
+          "#152B2A",
+          "#3CC2A4",
+          "#EEF4F0"
+        ],
+        "light": [
+          "#F2F7F4",
+          "#FFFFFF",
+          "#137363",
+          "#132622"
+        ]
+      },
+      "preview": "https://raw.githubusercontent.com/robsable/crew-themes-catalog/main/themes/world-wonders/the-redeemer/branding/preview.png",
+      "source": {
+        "type": "github",
+        "url": "https://github.com/robsable/crew-themes-catalog",
+        "ref": "main",
+        "subdirectory": "themes/world-wonders/the-redeemer"
       }
     },
     {

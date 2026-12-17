@@ -185,19 +185,19 @@ Each theme lives in a single folder, inside its collection's folder in [`themes/
 
 ---
 
-**[US Landmarks](themes/us-landmarks/README.md)** · 11 themes
+**[US Landmarks](themes/us-landmarks/README.md)** · 12 themes
 
-[![US Landmarks: Everglades, Gateway Arch, General Sherman, Grand Canyon, Hoover Dam, Kīlauea, Liberty Bell, Lincoln Memorial, Niagara Falls, Old Faithful, Statue of Liberty](docs/menu/us-landmarks.png)](themes/us-landmarks/README.md)
+[![US Landmarks: Everglades, Gateway Arch, General Sherman, Golden Gate Bridge, Grand Canyon, Hoover Dam, Kīlauea, Liberty Bell, Lincoln Memorial, Niagara Falls, Old Faithful, Statue of Liberty](docs/menu/us-landmarks.png)](themes/us-landmarks/README.md)
 
-[Everglades](themes/us-landmarks/everglades/readme.md) · [Gateway Arch](themes/us-landmarks/gateway-arch/readme.md) · [General Sherman](themes/us-landmarks/general-sherman/readme.md) · [Grand Canyon](themes/us-landmarks/grand-canyon/readme.md) · [Hoover Dam](themes/us-landmarks/hoover-dam/readme.md) · [Kīlauea](themes/us-landmarks/kilauea/readme.md) · [Liberty Bell](themes/us-landmarks/liberty-bell/readme.md) · [Lincoln Memorial](themes/us-landmarks/lincoln-memorial/readme.md) · [Niagara Falls](themes/us-landmarks/niagara-falls/readme.md) · [Old Faithful](themes/us-landmarks/old-faithful/readme.md) · [Statue of Liberty](themes/us-landmarks/statue-of-liberty/readme.md)
+[Everglades](themes/us-landmarks/everglades/readme.md) · [Gateway Arch](themes/us-landmarks/gateway-arch/readme.md) · [General Sherman](themes/us-landmarks/general-sherman/readme.md) · [Golden Gate Bridge](themes/us-landmarks/golden-gate/readme.md) · [Grand Canyon](themes/us-landmarks/grand-canyon/readme.md) · [Hoover Dam](themes/us-landmarks/hoover-dam/readme.md) · [Kīlauea](themes/us-landmarks/kilauea/readme.md) · [Liberty Bell](themes/us-landmarks/liberty-bell/readme.md) · [Lincoln Memorial](themes/us-landmarks/lincoln-memorial/readme.md) · [Niagara Falls](themes/us-landmarks/niagara-falls/readme.md) · [Old Faithful](themes/us-landmarks/old-faithful/readme.md) · [Statue of Liberty](themes/us-landmarks/statue-of-liberty/readme.md)
 
 ---
 
-**[World Wonders](themes/world-wonders/README.md)** · 11 themes
+**[World Wonders](themes/world-wonders/README.md)** · 12 themes
 
-[![World Wonders: Chichén Itzá, Colosseum, Great Pyramid of Giza, Great Wall of China, Machu Picchu, Petra, Taj Mahal, Angkor Wat, Stonehenge, Alhambra, Borobudur](docs/menu/world-wonders.png)](themes/world-wonders/README.md)
+[![World Wonders: Chichén Itzá, Colosseum, Great Pyramid of Giza, Great Wall of China, Machu Picchu, Petra, Taj Mahal, The Redeemer, Angkor Wat, Stonehenge, Alhambra, Borobudur](docs/menu/world-wonders.png)](themes/world-wonders/README.md)
 
-[Chichén Itzá](themes/world-wonders/chichen-itza/readme.md) · [Colosseum](themes/world-wonders/colosseum/readme.md) · [Great Pyramid of Giza](themes/world-wonders/great-pyramid/readme.md) · [Great Wall of China](themes/world-wonders/great-wall/readme.md) · [Machu Picchu](themes/world-wonders/machu-picchu/readme.md) · [Petra](themes/world-wonders/petra/readme.md) · [Taj Mahal](themes/world-wonders/taj-mahal/readme.md) · [Angkor Wat](themes/world-wonders/angkor-wat/readme.md) · [Stonehenge](themes/world-wonders/stonehenge/readme.md) · [Alhambra](themes/world-wonders/alhambra/readme.md) · [Borobudur](themes/world-wonders/borobudur/readme.md)
+[Chichén Itzá](themes/world-wonders/chichen-itza/readme.md) · [Colosseum](themes/world-wonders/colosseum/readme.md) · [Great Pyramid of Giza](themes/world-wonders/great-pyramid/readme.md) · [Great Wall of China](themes/world-wonders/great-wall/readme.md) · [Machu Picchu](themes/world-wonders/machu-picchu/readme.md) · [Petra](themes/world-wonders/petra/readme.md) · [Taj Mahal](themes/world-wonders/taj-mahal/readme.md) · [The Redeemer](themes/world-wonders/the-redeemer/readme.md) · [Angkor Wat](themes/world-wonders/angkor-wat/readme.md) · [Stonehenge](themes/world-wonders/stonehenge/readme.md) · [Alhambra](themes/world-wonders/alhambra/readme.md) · [Borobudur](themes/world-wonders/borobudur/readme.md)
 
 ---
 
