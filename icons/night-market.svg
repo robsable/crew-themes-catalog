@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <svg x="-3.5" y="-3.5" width="71" height="71" viewBox="0 0 96 96">
+  <!-- Night Market ghost hero: the Kiro ghost holding a noodle bowl and lifting noodles with chopsticks, under a string of paper lanterns beside a striped food stall, deep aubergine night with fuchsia neon. Frame 1 is the complete still. -->
+  <defs>
+    <linearGradient id="night-market-hg-body" x1=".2" y1="0" x2=".9" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F3D9EE"/>
+    </linearGradient>
+    <linearGradient id="night-market-hg-rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset=".62" stop-color="#FFC94A" stop-opacity="0"/><stop offset="1" stop-color="#FFC94A" stop-opacity=".35"/>
+    </linearGradient>
+    <radialGradient id="night-market-hg-hl" cx=".22" cy=".12" r=".75">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".16"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="night-market-hg-clip"><rect x="4" y="4" width="88" height="88" rx="22"/></clipPath>
+    <linearGradient id="night-market-hg-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#120814"/><stop offset=".4" stop-color="#2A1430"/><stop offset=".72" stop-color="#4A2050"/><stop offset=".84" stop-color="#7A2E74"/>
+    </linearGradient>
+    <radialGradient id="night-market-hg-glow" cx=".5" cy=".5" r=".5"><stop offset=".2" stop-color="#FFC94A" stop-opacity=".6"/><stop offset="1" stop-color="#FF7A7A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="night-market-hg-neon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#E04FD0" stop-opacity=".55"/><stop offset="1" stop-color="#E04FD0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="22" fill="#2A1430"/>
+  <g clip-path="url(#night-market-hg-clip)">
+    <rect x="4" y="4" width="88" height="88" fill="url(#night-market-hg-sky)"/>
+    <g fill="#FBE9F7"><circle cx="22" cy="26" r=".8"></circle><circle cx="58" cy="8" r=".7" opacity=".7"/><circle cx="88" cy="30" r=".9"></circle></g>
+    <path d="M4 60 V44 H12 V38 H20 V50 H26 V60Z M56 60 V40 H64 V34 H72 V46 H80 V60Z" fill="#210F26"/>
+    <g fill="#FFC94A" opacity=".5"><rect x="14" y="41" width="2" height="2"/><rect x="14" y="46" width="2" height="2"/><rect x="66" y="37" width="2" height="2"/><rect x="74" y="49" width="2" height="2"/></g>
+    <ellipse cx="78" cy="64" rx="22" ry="14" fill="url(#night-market-hg-neon)"></ellipse>
+    <g stroke="#1A0D1E" stroke-opacity=".55" stroke-width=".8" stroke-linejoin="round">
+      <path d="M67 54 V80 M91 54 V80" stroke="#432448" stroke-opacity="1" stroke-width="2"/>
+      <rect x="64" y="66" width="30" height="14" fill="#432448"/>
+      <path d="M64 66 H94" stroke="#FF7AD9" stroke-opacity="1" stroke-width="1.4"/>
+      <path d="M62 48 H96 V54 H62Z" fill="#FBE9F7"/>
+      <path d="M62 48 H67.6 V54 H62Z M73.2 48 H78.8 V54 H73.2Z M84.4 48 H90 V54 H84.4Z" fill="#E04FD0" stroke="none"/>
+      <path d="M62 54 Q64.8 58 67.6 54 Q70.4 58 73.2 54 Q76 58 78.8 54 Q81.6 58 84.4 54 Q87.2 58 90 54 Q92.8 58 95.6 54" fill="#E04FD0"/>
+      <rect x="72" y="60" width="12" height="6" rx="1.2" fill="#8FCBF5"/>
+      <ellipse cx="78" cy="60" rx="6.6" ry="1.4" fill="#C3A2BE"/>
+      <rect x="86" y="61" width="5" height="5" rx=".8" fill="#FFB070"/>
+    </g>
+    <g fill="none" stroke="#FBE9F7" stroke-width="1" stroke-linecap="round" opacity=".6">
+      <path d="M76 57 Q74.5 54.5 76 52"></path>
+      <path d="M80 57 Q81.5 54.5 80 52"></path>
+    </g>
+    <path d="M4 78 H92 V92 H4Z" fill="#210F26"/>
+    <path d="M4 78 H92" stroke="#E04FD0" stroke-width=".8" opacity=".55"/>
+    <path d="M66 84 H90 M70 88 H86" stroke="#FF7AD9" stroke-width="1" opacity=".3"/>
+    <path d="M2 10 Q48 26 94 8" fill="none" stroke="#1A0D1E" stroke-width="1"/>
+    <g fill="#FFC94A"><circle cx="24" cy="15.6" r=".9"/><circle cx="40" cy="17.4" r=".9"/><circle cx="54" cy="17.6" r=".9"/></g>
+    <g><path d="M13 13.4 V17.360000000000003" stroke="#1A0D1E" stroke-width="0.81"/>
+      <ellipse cx="13" cy="24.200000000000003" rx="5.9399999999999995" ry="6.84" fill="#5A2438" stroke="#1A0D1E" stroke-opacity=".6" stroke-width="0.7200000000000001"/>
+      <g><circle cx="13" cy="24.200000000000003" r="11.700000000000001" fill="url(#night-market-hg-glow)"/><ellipse cx="13" cy="24.200000000000003" rx="5.9399999999999995" ry="6.84" fill="#FF7A7A"/>
+      <ellipse cx="13" cy="24.200000000000003" rx="2.7" ry="5.58" fill="#FFF1C8" opacity=".45"/></g>
+      <path d="M7.42 24.200000000000003 Q13 26.000000000000004 18.58 24.200000000000003 M10.66 17.720000000000002 Q8.86 24.200000000000003 10.66 30.680000000000003 M15.34 17.720000000000002 Q17.14 24.200000000000003 15.34 30.680000000000003" fill="none" stroke="#1A0D1E" stroke-opacity=".35" stroke-width="0.63"/>
+      <rect x="9.94" y="16.1" width="6.12" height="2.16" rx="0.54" fill="#C98E3A" stroke="#1A0D1E" stroke-opacity=".6" stroke-width="0.54"/>
+      <rect x="9.94" y="30.14" width="6.12" height="2.16" rx="0.54" fill="#C98E3A" stroke="#1A0D1E" stroke-opacity=".6" stroke-width="0.54"/>
+      <path d="M13 32.300000000000004 V35.900000000000006" stroke="#FFC94A" stroke-width="1.08" stroke-linecap="round"/></g>
+    <g><path d="M66 15.4 V19.360000000000003" stroke="#1A0D1E" stroke-width="0.81"/>
+      <ellipse cx="66" cy="26.200000000000003" rx="5.9399999999999995" ry="6.84" fill="#5A4020" stroke="#1A0D1E" stroke-opacity=".6" stroke-width="0.7200000000000001"/>
+      <g><circle cx="66" cy="26.200000000000003" r="11.700000000000001" fill="url(#night-market-hg-glow)"/><ellipse cx="66" cy="26.200000000000003" rx="5.9399999999999995" ry="6.84" fill="#FFC94A"/>
+      <ellipse cx="66" cy="26.200000000000003" rx="2.7" ry="5.58" fill="#FFF1C8" opacity=".45"/></g>
+      <path d="M60.42 26.200000000000003 Q66 28.000000000000004 71.58 26.200000000000003 M63.66 19.720000000000002 Q61.86 26.200000000000003 63.66 32.68000000000001 M68.34 19.720000000000002 Q70.14 26.200000000000003 68.34 32.68000000000001" fill="none" stroke="#1A0D1E" stroke-opacity=".35" stroke-width="0.63"/>
+      <rect x="62.94" y="18.1" width="6.12" height="2.16" rx="0.54" fill="#C98E3A" stroke="#1A0D1E" stroke-opacity=".6" stroke-width="0.54"/>
+      <rect x="62.94" y="32.14" width="6.12" height="2.16" rx="0.54" fill="#C98E3A" stroke="#1A0D1E" stroke-opacity=".6" stroke-width="0.54"/>
+      <path d="M66 34.300000000000004 V37.900000000000006" stroke="#FFC94A" stroke-width="1.08" stroke-linecap="round"/></g>
+    <g><path d="M84 11.6 V15.120000000000003" stroke="#1A0D1E" stroke-width="0.7200000000000001"/>
+      <ellipse cx="84" cy="21.200000000000003" rx="5.28" ry="6.08" fill="#4A1A48" stroke="#1A0D1E" stroke-opacity=".6" stroke-width="0.6400000000000001"/>
+      <g><circle cx="84" cy="21.200000000000003" r="10.4" fill="url(#night-market-hg-glow)"/><ellipse cx="84" cy="21.200000000000003" rx="5.28" ry="6.08" fill="#E04FD0"/>
+      <ellipse cx="84" cy="21.200000000000003" rx="2.4000000000000004" ry="4.960000000000001" fill="#FFF1C8" opacity=".45"/></g>
+      <path d="M79.03999999999999 21.200000000000003 Q84 22.800000000000004 88.96000000000001 21.200000000000003 M81.92 15.440000000000001 Q80.32 21.200000000000003 81.92 26.960000000000004 M86.08 15.440000000000001 Q87.68 21.200000000000003 86.08 26.960000000000004" fill="none" stroke="#1A0D1E" stroke-opacity=".35" stroke-width="0.5599999999999999"/>
+      <rect x="81.28" y="14.000000000000004" width="5.44" height="1.92" rx="0.48" fill="#C98E3A" stroke="#1A0D1E" stroke-opacity=".6" stroke-width="0.48"/>
+      <rect x="81.28" y="26.480000000000004" width="5.44" height="1.92" rx="0.48" fill="#C98E3A" stroke="#1A0D1E" stroke-opacity=".6" stroke-width="0.48"/>
+      <path d="M84 28.400000000000002 V31.6" stroke="#FFC94A" stroke-width="0.96" stroke-linecap="round"/></g>
+    <ellipse cx="38" cy="80" rx="15" ry="2" fill="#120814" opacity=".55"/>
+    <g><g transform="translate(-7 -11) scale(0.1)">
+      <path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#night-market-hg-body)" stroke="#1A0D1E" stroke-opacity=".2" stroke-width="9"/>
+      <path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#night-market-hg-rim)"/>
+      <path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.040 469.28 561.04H469.12Z" fill="#1A0D1E"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#1A0D1E"/>
+      <g stroke-linejoin="round">
+      <g fill="#FF7AD9" opacity=".45"><ellipse cx="418" cy="584" rx="26" ry="13"/><ellipse cx="606" cy="590" rx="24" ry="12"/></g>
+      <g fill="none" stroke="#C3A2BE" stroke-width="10" stroke-linecap="round" opacity=".8">
+        <path d="M372 624 Q352 598 372 572 Q392 546 372 520"></path>
+        <path d="M418 616 Q400 594 418 570"></path></g>
+      <path d="M318 652 Q322 788 470 802 Q618 788 622 652 Z" fill="#E04FD0" stroke="#1A0D1E" stroke-opacity="0.3" stroke-width="10"/>
+      <path d="M326 694 Q470 734 614 694" fill="none" stroke="#FFC94A" stroke-width="14.0"/>
+      <g fill="#2A0628" opacity=".55"><circle cx="400" cy="740" r="9"/><circle cx="470" cy="752" r="9"/><circle cx="540" cy="740" r="9"/></g>
+      <path d="M332 712 Q350 748 410 762" fill="none" stroke="#FF7AD9" stroke-width="9.0" stroke-linecap="round" opacity=".55"/>
+      <path d="M424 798 H516 L506 822 H434Z" fill="#A8239A" stroke="#1A0D1E" stroke-opacity="0.3" stroke-width="10"/>
+      <ellipse cx="470" cy="652" rx="152" ry="30" fill="#FBE9F7" stroke="#1A0D1E" stroke-opacity="0.3" stroke-width="10"/>
+      <ellipse cx="470" cy="655" rx="134" ry="21" fill="#FFB070"/>
+      <g fill="none" stroke="#FFE7A8" stroke-width="9" stroke-linecap="round"><path d="M360 654 Q384 640 408 656 T452 654"/><path d="M430 664 Q452 650 474 664"/></g>
+      <ellipse cx="560" cy="650" rx="30" ry="15" fill="#FFFFFF" stroke="#1A0D1E" stroke-opacity="0.3" stroke-width="5"/><ellipse cx="562" cy="651" rx="14" ry="8" fill="#FFC94A"/>
+      <g transform="translate(400 662)"><ellipse rx="26" ry="11" fill="#FBE9F7" stroke="#1A0D1E" stroke-opacity="0.3" stroke-width="5"/><path d="M-12 0 Q-6 -7 2 -3 Q8 1 2 4 Q-4 6 -4 0" fill="none" stroke="#E04FD0" stroke-width="5" stroke-linecap="round"/></g>
+      <g fill="#8FE3B0" stroke="#1A0D1E" stroke-opacity="0.3" stroke-width="4"><circle cx="500" cy="640" r="9"/><circle cx="520" cy="664" r="8"/><circle cx="476" cy="650" r="7"/></g>
+      <g><g fill="none" stroke-linecap="round"><path d="M524 606 Q508 630 518 654 M534 614 Q546 636 530 658 M528 610 Q522 636 542 654" stroke="#C98E3A" stroke-width="15"/><path d="M524 606 Q508 630 518 654 M534 614 Q546 636 530 658 M528 610 Q522 636 542 654" stroke="#FFE7A8" stroke-width="8"/></g></g>
+      <g><g stroke-linecap="round"><path d="M708 466 L522 604 M720 490 L534 614" stroke="#1A0D1E" stroke-opacity="0.45" stroke-width="28"/><path d="M708 466 L522 604 M720 490 L534 614" stroke="#E7AE62" stroke-width="16"/><path d="M708 466 L660 502 M720 490 L672 526" stroke="#E04FD0" stroke-width="16"/></g></g>
+    </g>
+    </g></g>
+  </g>
+  <rect x="4" y="4" width="88" height="88" rx="22" fill="url(#night-market-hg-hl)"/>
+  <rect x="4.75" y="4.75" width="86.5" height="86.5" rx="21.25" fill="none" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="1.5"/>
+</svg>
+</svg>

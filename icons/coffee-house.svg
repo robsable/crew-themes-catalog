@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <svg x="-3.5" y="-3.5" width="71" height="71" viewBox="0 0 96 96">
+<!-- Coffee House hero: barista ghost in beret and apron beside a steaming latte. Frame 1 is the still. -->
+<defs>
+<clipPath id="coffee-house-hclip"><rect x="4" y="4" width="88" height="88" rx="22"/></clipPath>
+<linearGradient id="coffee-house-hwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A1A10"/><stop offset=".6" stop-color="#4A3020"/><stop offset="1" stop-color="#5A3A26"/></linearGradient>
+<radialGradient id="coffee-house-hglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#D9A066" stop-opacity=".45"/><stop offset="1" stop-color="#D9A066" stop-opacity="0"/></radialGradient>
+<radialGradient id="coffee-house-hbulb" cx=".5" cy=".5" r=".5"><stop offset=".25" stop-color="#F2C46D" stop-opacity=".7"/><stop offset="1" stop-color="#F2C46D" stop-opacity="0"/></radialGradient>
+<linearGradient id="coffee-house-hmug" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFCF6"/><stop offset=".6" stop-color="#F2E6D8"/><stop offset="1" stop-color="#D8C3A8"/></linearGradient>
+<linearGradient id="coffee-house-hsteam" gradientUnits="userSpaceOnUse" x1="0" y1="54" x2="0" y2="22"><stop offset="0" stop-color="#FFFCF6" stop-opacity=".85"/><stop offset="1" stop-color="#FFFCF6" stop-opacity="0"/></linearGradient>
+<linearGradient id="coffee-house-hwood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2418"/><stop offset="1" stop-color="#1E1611"/></linearGradient>
+<radialGradient id="coffee-house-hhl" cx=".22" cy=".12" r=".75"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".14"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+<linearGradient id="coffee-house-hbody" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F2E6D8"/></linearGradient><linearGradient id="coffee-house-hapron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3AE76"/><stop offset="1" stop-color="#C4844A"/></linearGradient><radialGradient id="coffee-house-hberet" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#C9473A"/><stop offset="1" stop-color="#8E2A22"/></radialGradient>
+</defs>
+<rect x="4" y="4" width="88" height="88" rx="22" fill="#3B2618"/>
+<g clip-path="url(#coffee-house-hclip)">
+<rect x="4" y="4" width="88" height="88" fill="url(#coffee-house-hwall)"/>
+<path d="M22 4 V78 M44 4 V78 M66 4 V78" stroke="#18120E" stroke-opacity=".18" stroke-width="1"/>
+<circle cx="60" cy="58" r="30" fill="url(#coffee-house-hglow)"/>
+<path d="M2 11 Q26 21 50 15 T96 13" fill="none" stroke="#18120E" stroke-opacity=".7" stroke-width=".8"/>
+<g>
+<circle cx="14" cy="15.6" r="4.5" fill="url(#coffee-house-hbulb)"></circle>
+<circle cx="38" cy="17.6" r="4.5" fill="url(#coffee-house-hbulb)"></circle>
+<circle cx="62" cy="12.9" r="4.5" fill="url(#coffee-house-hbulb)"></circle>
+<circle cx="84" cy="13.4" r="4.5" fill="url(#coffee-house-hbulb)"></circle>
+<g fill="#FFE6B0"><circle cx="14" cy="15.6" r="1.3"/><circle cx="38" cy="17.6" r="1.3"/><circle cx="62" cy="12.9" r="1.3"/><circle cx="84" cy="13.4" r="1.3"/></g>
+</g>
+<rect x="4" y="77" width="88" height="15" fill="url(#coffee-house-hwood)"/>
+<path d="M4 77.4 H92" stroke="#D9A066" stroke-opacity=".55" stroke-width="1"/>
+<path d="M10 84 H30 M44 88 H70 M76 83 H90" stroke="#18120E" stroke-opacity=".35" stroke-width=".8" stroke-linecap="round"/>
+<ellipse cx="32" cy="79.5" rx="15" ry="2" fill="#18120E" opacity=".45"/>
+<g fill="none" stroke="url(#coffee-house-hsteam)" stroke-linecap="round">
+<path d="M61 53 C57.6 48.3 64.4 44.2 61 39.5 C57.6 34.8 63.7 30.7 61 26" stroke-width="2.2"></path>
+<path d="M67.5 52 C63.7 46.6 71.3 41.9 67.5 36.5 C63.7 31.1 70.5 26.4 67.5 21" stroke-width="2.6"></path>
+<path d="M74 53 C71 48.6 77 44.9 74 40.5 C71 36.1 76.4 32.4 74 28" stroke-width="2"></path>
+</g>
+<ellipse cx="67" cy="79.2" rx="17" ry="2.8" fill="#18120E" opacity=".5"/>
+<ellipse cx="67" cy="77.6" rx="16" ry="2.9" fill="#E4D5C0" stroke="#18120E" stroke-opacity=".3" stroke-width=".7"/>
+<ellipse cx="67" cy="77.2" rx="10" ry="1.6" fill="#B8A48F" opacity=".6"/>
+<path d="M78.4 61.5 Q86.5 61 86.5 67 Q86.5 73.5 77.6 73.4" fill="none" stroke="#18120E" stroke-opacity=".35" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M78.4 61.5 Q86.5 61 86.5 67 Q86.5 73.5 77.6 73.4" fill="none" stroke="#E4D5C0" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M55 57 H79 V69 Q79 77.4 70.6 77.4 H63.4 Q55 77.4 55 69 Z" fill="url(#coffee-house-hmug)" stroke="#18120E" stroke-opacity=".35" stroke-width=".8"/>
+<path d="M55 65 H79 V68.4 H55Z" fill="#D9A066"/>
+<path d="M55 68.4 H79" stroke="#8A4F1E" stroke-opacity=".6" stroke-width=".6"/>
+<path d="M57.4 59.5 V70" stroke="#FFFFFF" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"/>
+<ellipse cx="67" cy="57" rx="12" ry="3.6" fill="#F2E6D8" stroke="#18120E" stroke-opacity=".3" stroke-width=".7"/>
+<ellipse cx="67" cy="57.2" rx="10.4" ry="2.8" fill="#C98A55"/>
+<ellipse cx="67" cy="57.4" rx="8.4" ry="2" fill="#E3B783"/>
+<path d="M67 59.1 C63.6 57.6 63.9 55.5 65.5 55.6 Q66.5 55.7 67 56.6 Q67.5 55.7 68.5 55.6 C70.1 55.5 70.4 57.6 67 59.1Z" fill="#FFFCF6"/>
+<g>
+<g transform="translate(-13.3 -12) scale(0.1)"><path d="M316.16 734.63C263.2 851.91 376 881.35 459.2 812.71C483.68 889.67 575.35 832.23 608.31 772.55C680.79 641.04 651.51 506.96 643.99 479.28C592.47 290.64 334.88 290.32 290.56 480.24C280.16 513.52 280 551.28 274.24 590.48C271.36 610.32 269.12 622.96 261.6 643.76C257.12 655.76 251.2 666.32 241.6 684.24C226.88 712.08 233.12 765.67 309.28 737.83L316.48 734.63H316.16Z" fill="url(#coffee-house-hbody)" stroke="#18120E" stroke-opacity=".3" stroke-width="10"/><path d="M412 612 L300 566 M538 606 L632 556 M262 668 Q300 676 336 680 M616 662 L648 654" stroke="#8A4F1E" stroke-width="13" stroke-linecap="round"/><path d="M408 606 Q474 618 542 600 L552 668 Q600 664 618 660 Q626 740 600 778 Q470 812 346 788 Q318 740 332 676 Q370 680 400 676 Z" fill="url(#coffee-house-hapron)" stroke="#18120E" stroke-opacity=".3" stroke-width="10" stroke-linejoin="round"/><path d="M334 680 Q400 684 474 690 Q550 680 618 662" fill="none" stroke="#8A4F1E" stroke-width="16" stroke-linecap="round"/><rect x="436" y="712" width="80" height="44" rx="10" fill="#C4844A" stroke="#8A4F1E" stroke-width="7"/><path d="M476 712 V756" stroke="#8A4F1E" stroke-width="5"/><path d="M346 788 Q470 812 600 778" fill="none" stroke="#F2C46D" stroke-opacity=".5" stroke-width="6"/><path d="M469.12 561.04C448 561.04 444.8 535.76 444.8 520.72C444.8 507.12 447.2 496.4 451.84 489.52C455.84 483.44 461.76 480.4 469.12 480.4C476.48 480.4 482.88 483.44 487.36 489.68C492.48 496.72 495.2 507.44 495.2 520.72C495.2 546 485.44 561.040 469.28 561.04H469.12Z" fill="#18120E"/><path d="M555.99 561.04C534.88 561.04 531.67 535.76 531.67 520.72C531.67 507.12 534.08 496.4 538.72 489.52C542.72 483.44 548.63 480.4 555.99 480.4C563.35 480.4 569.75 483.44 574.23 489.68C579.35 496.72 582.07 507.44 582.07 520.72C582.07 546 572.31 561.04 556.15 561.04H555.99Z" fill="#18120E"/><g fill="#FFFFFF" opacity=".9"><circle cx="478" cy="502" r="8"/><circle cx="565" cy="502" r="8"/></g><g fill="#F08A7A" opacity=".35"><ellipse cx="412" cy="574" rx="26" ry="14"/><ellipse cx="616" cy="570" rx="22" ry="13"/></g><g transform="rotate(-12 480 360)" stroke="#18120E" stroke-opacity=".3" stroke-width="10" stroke-linejoin="round"><path d="M480 292 L486 262 Q500 258 504 270 L498 296Z" fill="#8E2A22"/><ellipse cx="490" cy="356" rx="178" ry="62" fill="url(#coffee-house-hberet)"/><path d="M330 372 Q490 420 650 366 L646 392 Q490 444 334 398 Z" fill="#7A231C"/><path d="M380 326 Q440 300 520 302" fill="none" stroke="#F08A7A" stroke-opacity=".75" stroke-width="14" stroke-linecap="round"/></g></g>
+<ellipse cx="54.6" cy="63.4" rx="4.3" ry="3.3" fill="#FFFFFF" stroke="#18120E" stroke-opacity=".3" stroke-width=".8"/>
+<path d="M53.2 61.6 Q55.4 61 57 62" fill="none" stroke="#F2E6D8" stroke-width=".8" stroke-linecap="round"/>
+
+</g>
+</g>
+<rect x="4" y="4" width="88" height="88" rx="22" fill="url(#coffee-house-hhl)"/>
+<rect x="4.75" y="4.75" width="86.5" height="86.5" rx="21.25" fill="none" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="1.5"/>
+</svg>
+</svg>
